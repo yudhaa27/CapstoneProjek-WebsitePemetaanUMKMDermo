@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ClusterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\UmkmController;
@@ -34,6 +35,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
-    // CRUD UMKM
+    // CRUD UMKM & Smart Location Resolver
+    Route::post('/umkm/resolve-location', [UmkmController::class, 'resolveLocation'])->name('umkm.resolve-location');
     Route::resource('umkm', UmkmController::class);
+
+    // K-Modes Clustering
+    Route::get('/cluster', [ClusterController::class, 'index'])->name('cluster.index');
+    Route::post('/cluster/run', [ClusterController::class, 'run'])->name('cluster.run');
 });

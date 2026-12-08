@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BusinessCategory;
+use App\Models\ClusterRun;
 use App\Models\Umkm;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,22 @@ class PublicController extends Controller
             $q->where('status', 'published');
         }])->get();
 
-        return view('public.home', compact('totalUmkm', 'totalCategories', 'recentUmkms', 'categories'));
+        $readyForClusterCount = Umkm::readyForClustering()->count();
+        $latestClusterRun = ClusterRun::where('status', 'completed')->latest()->first() 
+            ?? ClusterRun::latest()->first();
+        $clusterCount = $latestClusterRun?->cluster_count ?? 3;
+        $clusterCost = $latestClusterRun?->cost;
+
+        return view('public.home', compact(
+            'totalUmkm', 
+            'totalCategories', 
+            'recentUmkms', 
+            'categories',
+            'readyForClusterCount',
+            'latestClusterRun',
+            'clusterCount',
+            'clusterCost'
+        ));
     }
 
     /**
@@ -35,7 +51,14 @@ class PublicController extends Controller
     public function map(Request $request): View
     {
         $categories = BusinessCategory::orderBy('name')->get();
-        return view('public.map', compact('categories'));
+        $latestRun = ClusterRun::where('status', 'completed')->latest()->first() 
+            ?? ClusterRun::latest()->first();
+
+        $clusters = $latestRun 
+            ? $latestRun->assignments()->select('cluster_label')->distinct()->pluck('cluster_label')
+            : collect();
+
+        return view('public.map', compact('categories', 'clusters', 'latestRun'));
     }
 
     /**
@@ -50,6 +73,13 @@ class PublicController extends Controller
 
         if ($request->filled('category')) {
             $query->where('category_id', $request->input('category'));
+        }
+
+        if ($request->filled('cluster')) {
+            $cluster = $request->input('cluster');
+            $query->whereHas('latestClusterAssignment', function ($q) use ($cluster) {
+                $q->where('cluster_label', $cluster);
+            });
         }
 
         if ($request->filled('search')) {
@@ -76,6 +106,11 @@ class PublicController extends Controller
                 'photo_url' => $item->photo_path ? asset('storage/' . $item->photo_path) : null,
                 'detail_url' => route('public.detail', $item->slug),
                 'cluster_label' => $item->latestClusterAssignment?->cluster_label,
+                'product_type_label' => $item->product_type_label,
+                'market_reach_label' => $item->market_reach_label,
+                'service_type_label' => $item->service_type_label,
+                'business_legality_label' => $item->business_legality_label,
+                'ownership_status_label' => $item->ownership_status_label,
             ];
         });
 
@@ -91,7 +126,7 @@ class PublicController extends Controller
      */
     public function list(Request $request): View
     {
-        $query = Umkm::with('category')->where('status', 'published');
+        $query = Umkm::with(['category', 'latestClusterAssignment'])->where('status', 'published');
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -110,12 +145,26 @@ class PublicController extends Controller
             $query->where('business_scale', $request->input('scale'));
         }
 
+        if ($request->filled('cluster')) {
+            $cluster = $request->input('cluster');
+            $query->whereHas('latestClusterAssignment', function ($q) use ($cluster) {
+                $q->where('cluster_label', $cluster);
+            });
+        }
+
         $umkms = $query->latest()->paginate(9)->withQueryString();
         $categories = BusinessCategory::withCount(['umkms' => function ($q) {
             $q->where('status', 'published');
         }])->get();
 
-        return view('public.list', compact('umkms', 'categories'));
+        $latestRun = ClusterRun::where('status', 'completed')->latest()->first() 
+            ?? ClusterRun::latest()->first();
+
+        $clusters = $latestRun 
+            ? $latestRun->assignments()->select('cluster_label')->distinct()->pluck('cluster_label')
+            : collect();
+
+        return view('public.list', compact('umkms', 'categories', 'clusters'));
     }
 
     /**

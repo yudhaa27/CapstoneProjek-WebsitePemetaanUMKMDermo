@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Pemetaan UMKM Kelurahan Dermo') - Sistem Informasi Geografis</title>
     <meta name="description" content="Sistem Informasi Pemetaan dan Direktori UMKM Kelurahan Dermo, Kecamatan Mojoroto, Kota Kediri.">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-kelurahan-dermo.png') }}">
 
     <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,32 +29,27 @@
 </head>
 <body class="flex flex-col min-h-screen bg-slate-50/50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
     <!-- Navbar Publik -->
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all">
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2EDF9] transition-all">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
                 <!-- Brand / Logo -->
-                <a href="{{ route('public.home') }}" class="flex items-center gap-3.5 group">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-blue-600 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                    </div>
+                <a href="{{ route('public.home') }}" class="flex items-center gap-3.5">
+                    <img src="{{ asset('images/logo-kelurahan-dermo.png') }}" alt="" width="500" height="500" class="size-11 shrink-0 object-contain">
                     <div>
-                        <span class="text-xl font-extrabold text-slate-900 tracking-tight block leading-tight">UMKM Dermo</span>
-                        <span class="text-xs font-semibold text-blue-600 block leading-none">Kel. Dermo • Kota Kediri</span>
+                        <span class="text-xl font-extrabold text-[#0B2A4A] tracking-tight block leading-tight">UMKM Dermo</span>
+                        <span class="text-xs font-semibold text-[#1E5AA8] block leading-none">Kel. Dermo • Kota Kediri</span>
                     </div>
                 </a>
 
                 <!-- Desktop Navigation -->
                 <nav class="hidden md:flex items-center gap-2">
-                    <a href="{{ route('public.home') }}" class="px-4 py-2 rounded-full text-sm font-semibold transition-colors {{ request()->routeIs('public.home') ? 'text-blue-700 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+                    <a href="{{ route('public.home') }}" class="px-4 py-2 rounded-full text-sm font-semibold transition-colors {{ request()->routeIs('public.home') ? 'text-[#1E5AA8] bg-[#EAF3FB]' : 'text-slate-600 hover:text-[#0B2A4A] hover:bg-[#F2F7FC]' }}">
                         Beranda
                     </a>
-                    <a href="{{ route('public.map') }}" class="px-4 py-2 rounded-full text-sm font-semibold transition-colors {{ request()->routeIs('public.map') ? 'text-blue-700 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+                    <a href="{{ route('public.map') }}" class="px-4 py-2 rounded-full text-sm font-semibold transition-colors {{ request()->routeIs('public.map') ? 'text-[#1E5AA8] bg-[#EAF3FB]' : 'text-slate-600 hover:text-[#0B2A4A] hover:bg-[#F2F7FC]' }}">
                         Peta Persebaran
                     </a>
-                    <a href="{{ route('public.list') }}" class="px-4 py-2 rounded-full text-sm font-semibold transition-colors {{ request()->routeIs('public.list*') ? 'text-blue-700 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+                    <a href="{{ route('public.list') }}" class="px-4 py-2 rounded-full text-sm font-semibold transition-colors {{ request()->routeIs('public.list*') ? 'text-[#1E5AA8] bg-[#EAF3FB]' : 'text-slate-600 hover:text-[#0B2A4A] hover:bg-[#F2F7FC]' }}">
                         Katalog UMKM
                     </a>
                 </nav>
@@ -61,12 +57,12 @@
                 <!-- Auth / Admin Portal CTA -->
                 <div class="hidden md:flex items-center gap-3">
                     @auth
-                        <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/20 transition">
+                        <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-[#1E5AA8] hover:bg-[#164785] text-white shadow-md shadow-[#1E5AA8]/20 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                             Panel Admin
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 transition">
+                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-[#0B2A4A] hover:text-[#0B2A4A] hover:bg-[#EAF3FB]/60 border border-slate-200/90 transition">
                             <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
                             Login Pengelola
                         </a>
@@ -107,9 +103,7 @@
                 <!-- Col 1: About -->
                 <div class="md:col-span-2 space-y-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/20">
-                            D
-                        </div>
+                        <img src="{{ asset('images/logo-kelurahan-dermo.png') }}" alt="" width="500" height="500" class="size-12 shrink-0 object-contain">
                         <span class="text-xl font-bold text-white tracking-tight">SIG Pemetaan UMKM Dermo</span>
                     </div>
                     <p class="text-sm text-slate-400 max-w-md leading-relaxed">

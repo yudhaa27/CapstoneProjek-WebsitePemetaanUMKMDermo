@@ -74,6 +74,74 @@
                 </div>
             </div>
 
+            <!-- Kartu Khusus 5 Atribut Clustering K-Modes -->
+            <div class="p-6 rounded-2xl bg-[#F5FAFF] border border-[#DCE7F2] shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DCE7F2] pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-[#1E5AA8] text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-[#0B2A4A]">Atribut Clustering K-Modes (Kategori Baku)</h3>
+                            <p class="text-xs text-[#4A607A]">5 Variabel kategorikal yang digunakan dalam segmentasi machine learning K-Modes</p>
+                        </div>
+                    </div>
+
+                    @if($umkm->latestClusterAssignment)
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#1E5AA8] text-white shadow-sm">
+                            <span class="w-2 h-2 rounded-full bg-[#4FA3E0] animate-pulse"></span>
+                            {{ $umkm->latestClusterAssignment->cluster_label }}
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                            Belum Terklaster
+                        </span>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
+                    <!-- 1. Jenis Produk -->
+                    <div class="p-3.5 rounded-xl bg-white border border-[#DCE7F2]">
+                        <span class="text-[10px] font-bold text-[#4A607A] uppercase tracking-wider block">1. Jenis Produk</span>
+                        <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                            {{ $umkm->product_type_label ?? 'Belum diisi' }}
+                        </span>
+                    </div>
+
+                    <!-- 2. Jangkauan Pemasaran -->
+                    <div class="p-3.5 rounded-xl bg-white border border-[#DCE7F2]">
+                        <span class="text-[10px] font-bold text-[#4A607A] uppercase tracking-wider block">2. Jangkauan</span>
+                        <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            {{ $umkm->market_reach_label ?? 'Belum diisi' }}
+                        </span>
+                    </div>
+
+                    <!-- 3. Jenis Pelayanan -->
+                    <div class="p-3.5 rounded-xl bg-white border border-[#DCE7F2]">
+                        <span class="text-[10px] font-bold text-[#4A607A] uppercase tracking-wider block">3. Pelayanan</span>
+                        <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            {{ $umkm->service_type_label ?? 'Belum diisi' }}
+                        </span>
+                    </div>
+
+                    <!-- 4. Legalitas Usaha -->
+                    <div class="p-3.5 rounded-xl bg-white border border-[#DCE7F2]">
+                        <span class="text-[10px] font-bold text-[#4A607A] uppercase tracking-wider block">4. Legalitas</span>
+                        <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $umkm->business_legality === 'memiliki_legalitas' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                            {{ $umkm->business_legality_label ?? 'Belum diisi' }}
+                        </span>
+                    </div>
+
+                    <!-- 5. Status Kepemilikan -->
+                    <div class="p-3.5 rounded-xl bg-white border border-[#DCE7F2]">
+                        <span class="text-[10px] font-bold text-[#4A607A] uppercase tracking-wider block">5. Kepemilikan</span>
+                        <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                            {{ $umkm->ownership_status_label ?? 'Belum diisi' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
             <!-- Mini Map Titik Lokasi -->
             @if($umkm->latitude && $umkm->longitude)
                 <div class="border-t border-slate-100 pt-6">

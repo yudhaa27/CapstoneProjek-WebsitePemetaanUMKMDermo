@@ -1,0 +1,195 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\BusinessCategory;
+use App\Models\ClusterRun;
+use App\Models\Umkm;
+use App\Models\User;
+use App\Services\KModesService;
+use Tests\TestCase;
+
+class UmkmClusteringAttributesTest extends TestCase
+{
+    protected User $admin;
+    protected BusinessCategory $category;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::first() ?? User::factory()->create([
+            'email' => 'admin@dermo.test',
+            'name' => 'Admin Dermo',
+            'password' => bcrypt('password'),
+        ]);
+
+        $this->category = BusinessCategory::first() ?? BusinessCategory::create([
+            'name' => 'Kuliner',
+            'slug' => 'kuliner',
+        ]);
+    }
+
+    /**
+     * Test 1: Halaman Create UMKM memuat 5 atribut clustering K-Modes
+     */
+    public function test_create_form_displays_kmodes_categorical_attributes(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.umkm.create'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Atribut Kategorikal Clustering K-Modes');
+        $response->assertSee('name="product_type"', false);
+        $response->assertSee('name="market_reach"', false);
+        $response->assertSee('name="service_type"', false);
+        $response->assertSee('name="business_legality"', false);
+        $response->assertSee('name="ownership_status"', false);
+    }
+
+    /**
+     * Test 2: Validasi gagal jika atribut wajib clustering belum diisi
+     */
+    public function test_validation_fails_when_clustering_attributes_are_missing(): void
+    {
+        $response = $this->actingAs($this->admin)->post(route('admin.umkm.store'), [
+            'name' => 'UMKM Tanpa Atribut',
+            'category_id' => $this->category->id,
+            'address' => 'Jl. Dermo RT 01 RW 01',
+            'business_scale' => 'mikro',
+            'sales_channel' => 'offline',
+            'status' => 'published',
+            // product_type, market_reach, service_type, business_legality, ownership_status sengaja dikosongkan
+        ]);
+
+        $response->assertSessionHasErrors([
+            'product_type',
+            'market_reach',
+            'service_type',
+            'business_legality',
+            'ownership_status',
+        ]);
+    }
+
+    /**
+     * Test 3: Tambah UMKM baru dengan kelima atribut clustering berhasil disimpan ke database
+     */
+    public function test_store_umkm_with_all_clustering_attributes_succeeds(): void
+    {
+        $payload = [
+            'name' => 'Batik Tulis Sekar Dermo',
+            'category_id' => $this->category->id,
+            'description' => 'Batik motif khas Dermo dengan pewarna alami',
+            'address' => 'Jl. Sekar Dermo No. 10',
+            'latitude' => -7.804100,
+            'longitude' => 111.985200,
+            'business_scale' => 'kecil',
+            'sales_channel' => 'gabungan',
+            'product_type' => 'pakaian',
+            'market_reach' => 'nasional',
+            'service_type' => 'offline_dan_online',
+            'business_legality' => 'memiliki_legalitas',
+            'ownership_status' => 'milik_sendiri',
+            'public_phone' => '081234567899',
+            'status' => 'published',
+        ];
+
+        $response = $this->actingAs($this->admin)->post(route('admin.umkm.store'), $payload);
+
+        $response->assertRedirect(route('admin.umkm.index'));
+        $this->assertDatabaseHas('umkms', [
+            'name' => 'Batik Tulis Sekar Dermo',
+            'product_type' => 'pakaian',
+            'market_reach' => 'nasional',
+            'service_type' => 'offline_dan_online',
+            'business_legality' => 'memiliki_legalitas',
+            'ownership_status' => 'milik_sendiri',
+        ]);
+    }
+
+    /**
+     * Test 4: Halaman Edit dan Update data atribut clustering
+     */
+    public function test_edit_and_update_umkm_clustering_attributes(): void
+    {
+        $umkm = Umkm::where('name', 'Batik Tulis Sekar Dermo')->first() ?? Umkm::create([
+            'name' => 'Batik Tulis Sekar Dermo',
+            'slug' => 'batik-tulis-sekar-dermo',
+            'category_id' => $this->category->id,
+            'address' => 'Jl. Sekar Dermo No. 10',
+            'business_scale' => 'kecil',
+            'sales_channel' => 'gabungan',
+            'product_type' => 'pakaian',
+            'market_reach' => 'nasional',
+            'service_type' => 'offline_dan_online',
+            'business_legality' => 'memiliki_legalitas',
+            'ownership_status' => 'milik_sendiri',
+            'status' => 'published',
+        ]);
+
+        $editResponse = $this->actingAs($this->admin)->get(route('admin.umkm.edit', $umkm->id));
+        $editResponse->assertStatus(200);
+        $editResponse->assertSee('value="pakaian"', false);
+
+        // Update attributes: perluas jangkauan ke internasional
+        $updateResponse = $this->actingAs($this->admin)->put(route('admin.umkm.update', $umkm->id), [
+            'name' => 'Batik Tulis Sekar Dermo Ekspor',
+            'category_id' => $this->category->id,
+            'address' => 'Jl. Sekar Dermo No. 10',
+            'business_scale' => 'menengah',
+            'sales_channel' => 'gabungan',
+            'product_type' => 'pakaian',
+            'market_reach' => 'internasional',
+            'service_type' => 'offline_dan_online',
+            'business_legality' => 'memiliki_legalitas',
+            'ownership_status' => 'milik_sendiri',
+            'status' => 'published',
+        ]);
+
+        $updateResponse->assertRedirect(route('admin.umkm.index'));
+        $this->assertDatabaseHas('umkms', [
+            'id' => $umkm->id,
+            'market_reach' => 'internasional',
+            'business_scale' => 'menengah',
+        ]);
+    }
+
+    /**
+     * Test 5: Data UMKM lama tetap dapat diakses di detail publik dan admin
+     */
+    public function test_existing_umkms_remain_accessible(): void
+    {
+        $umkm = Umkm::first();
+        $this->assertNotNull($umkm);
+
+        // Akses admin show
+        $adminShow = $this->actingAs($this->admin)->get(route('admin.umkm.show', $umkm->id));
+        $adminShow->assertStatus(200);
+        $adminShow->assertSee($umkm->name);
+
+        // Akses public detail
+        $publicDetail = $this->get(route('public.detail', $umkm->slug));
+        $publicDetail->assertStatus(200);
+        $publicDetail->assertSee($umkm->name);
+    }
+
+    /**
+     * Test 6: Integrasi clustering K-Modes memproses kelima atribut dan menyimpan ke database
+     */
+    public function test_kmodes_clustering_processes_attributes_and_saves_results(): void
+    {
+        $service = app(KModesService::class);
+        $run = $service->runClustering(3, $this->admin->id);
+
+        $this->assertInstanceOf(ClusterRun::class, $run);
+        $this->assertEquals('completed', $run->status);
+        $this->assertEquals('k-modes', $run->algorithm);
+        $this->assertGreaterThan(0, $run->assignments->count());
+
+        // Verifikasi setiap assignment memiliki cluster_label yang valid
+        foreach ($run->assignments as $assignment) {
+            $this->assertNotEmpty($assignment->cluster_label);
+            $this->assertNotNull($assignment->umkm);
+            $this->assertTrue($assignment->umkm->hasCompleteClusteringAttributes());
+        }
+    }
+}

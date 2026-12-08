@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Panel') - SIG Pemetaan UMKM Dermo</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-kelurahan-dermo.png') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,9 +28,7 @@
             <!-- Header Brand -->
             <div class="h-16 px-6 flex items-center justify-between border-b border-slate-800">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white font-bold text-sm">
-                        AD
-                    </div>
+                    <img src="{{ asset('images/logo-kelurahan-dermo.png') }}" alt="" width="500" height="500" class="size-10 shrink-0 object-contain">
                     <div>
                         <span class="font-bold text-white tracking-tight text-sm block">Admin SIG Dermo</span>
                         <span class="text-[11px] text-emerald-400 block font-medium">Kelurahan Dermo</span>
@@ -50,6 +49,11 @@
                 <a href="{{ route('admin.umkm.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('admin.umkm.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                     <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                     Manajemen UMKM
+                </a>
+
+                <a href="{{ route('admin.cluster.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('admin.cluster.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+                    Clustering K-Modes
                 </a>
 
                 <div class="pt-4 px-3 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">

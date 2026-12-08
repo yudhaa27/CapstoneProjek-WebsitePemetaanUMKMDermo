@@ -61,8 +61,8 @@
                 <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-semibold border-b border-slate-200">
                     <tr>
                         <th class="px-6 py-4">Usaha & Alamat</th>
-                        <th class="px-6 py-4">Kategori</th>
-                        <th class="px-6 py-4">Skala / Kanal</th>
+                        <th class="px-6 py-4">Kategori & Produk</th>
+                        <th class="px-6 py-4">Klaster K-Modes</th>
                         <th class="px-6 py-4">Koordinat Peta</th>
                         <th class="px-6 py-4">Status</th>
                         <th class="px-6 py-4 text-right">Aksi</th>
@@ -77,12 +77,12 @@
                                     @if($item->photo_path)
                                         <img src="{{ asset('storage/' . $item->photo_path) }}" alt="{{ $item->name }}" class="w-11 h-11 rounded-lg object-cover border border-slate-200">
                                     @else
-                                        <div class="w-11 h-11 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm border border-emerald-100">
+                                        <div class="w-11 h-11 rounded-lg bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center font-bold text-sm border border-[#DCE7F2]">
                                             {{ strtoupper(substr($item->name, 0, 1)) }}
                                         </div>
                                     @endif
                                     <div>
-                                        <a href="{{ route('admin.umkm.show', $item->id) }}" class="font-bold text-slate-900 hover:text-emerald-600 transition">
+                                        <a href="{{ route('admin.umkm.show', $item->id) }}" class="font-bold text-slate-900 hover:text-[#1E5AA8] transition">
                                             {{ $item->name }}
                                         </a>
                                         <p class="text-xs text-slate-500 truncate max-w-xs">{{ $item->address }}</p>
@@ -93,17 +93,36 @@
                                 </div>
                             </td>
 
-                            <!-- Kategori -->
+                            <!-- Kategori & Produk -->
                             <td class="px-6 py-4">
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                                    {{ $item->category?->name ?? 'Belum Ditentukan' }}
-                                </span>
+                                <div class="space-y-1">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                        {{ $item->category?->name ?? 'Umum' }}
+                                    </span>
+                                    @if($item->product_type)
+                                        <div class="text-[11px] text-[#4A607A] flex items-center gap-1">
+                                            <span class="font-medium">Produk:</span>
+                                            <span class="font-semibold text-slate-800">{{ $item->product_type_label }}</span>
+                                        </div>
+                                    @endif
+                                </div>
                             </td>
 
-                            <!-- Skala & Metode Penjualan -->
+                            <!-- Klaster K-Modes & Jangkauan -->
                             <td class="px-6 py-4 text-xs">
-                                <p class="font-semibold text-slate-800 capitalize">{{ $item->business_scale }}</p>
-                                <p class="text-slate-400 capitalize">{{ $item->sales_channel }}</p>
+                                @if($item->latestClusterAssignment)
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold bg-[#EAF3FB] text-[#1E5AA8] border border-[#DCE7F2]">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#1E5AA8]"></span>
+                                        {{ $item->latestClusterAssignment->cluster_label }}
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full font-medium bg-amber-50 text-amber-700 text-[11px]">
+                                        Belum Terklaster
+                                    </span>
+                                @endif
+                                <div class="mt-1 text-[11px] text-[#4A607A]">
+                                    {{ $item->market_reach_label ?? '-' }} • {{ $item->service_type_label ?? '-' }}
+                                </div>
                             </td>
 
                             <!-- Koordinat Peta -->

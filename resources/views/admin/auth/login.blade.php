@@ -1,88 +1,93 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-900">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Pengelola - SIG Pemetaan UMKM Dermo</title>
+    <title>Login Pengelola | SIG UMKM Dermo</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-kelurahan-dermo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
-<body class="h-full flex items-center justify-center p-4 antialiased">
-    <div class="w-full max-w-md">
-        <!-- Logo / Brand Header -->
-        <div class="text-center mb-8">
-            <div class="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 items-center justify-center text-white shadow-xl shadow-emerald-500/20 mb-4">
-                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-            </div>
-            <h1 class="text-2xl font-bold text-white tracking-tight">Portal Pengelola SIG</h1>
-            <p class="text-sm text-slate-400 mt-1">Sistem Informasi Pemetaan UMKM Kelurahan Dermo</p>
-        </div>
-
-        <!-- Login Card -->
-        <div class="bg-slate-800/80 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-8 shadow-2xl">
-            @if(session('info'))
-                <div class="p-3 mb-6 rounded-lg bg-sky-950/60 border border-sky-600/40 text-sky-300 text-xs font-medium">
-                    {{ session('info') }}
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="p-3 mb-6 rounded-lg bg-red-950/60 border border-red-600/40 text-red-300 text-xs font-medium">
-                    {{ $errors->first() }}
-                </div>
-            @endif
-
-            <form action="{{ route('login.post') }}" method="POST" class="space-y-5">
-                @csrf
-
+<body class="min-h-dvh bg-neutral-bg font-sans text-slate-900 antialiased">
+    <main class="mx-auto flex min-h-dvh max-w-lg items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+        <section class="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-primary/5" aria-labelledby="login-title">
+            <header class="flex items-center gap-4 border-b border-[#e7d6a4] bg-[#0B2A4A] px-6 py-5 sm:px-8">
+                <img src="{{ asset('images/logo-kelurahan-dermo.png') }}" alt="Logo Dermo Bercahaya" width="500" height="500" class="size-18 shrink-0 object-contain sm:size-20">
                 <div>
-                    <label for="email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Alamat Email</label>
-                    <div class="relative">
-                        <input type="email" id="email" name="email" value="{{ old('email', 'admin@dermo.kelurahan.id') }}" required autocomplete="email" autofocus
-                            class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition">
-                    </div>
+                    <p class="text-base font-bold text-white">SIG UMKM Dermo</p>
+                    <p class="mt-1 text-sm text-white">Kelurahan Dermo</p>
                 </div>
+            </header>
 
-                <div>
-                    <label for="password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Kata Sandi</label>
-                    <div class="relative">
-                        <input type="password" id="password" name="password" value="password" required autocomplete="current-password"
-                            class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition">
+            <div class="px-6 py-6 sm:px-8 sm:py-8">
+                <h1 id="login-title" class="text-2xl leading-tight font-bold tracking-tight text-primary sm:text-[1.75rem]">Masuk sebagai pengelola</h1>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">Gunakan akun pengelola untuk mengakses dashboard.</p>
+
+                @if(session('info'))
+                    <p role="status" class="mt-5 rounded-lg bg-sky-100 px-3 py-2.5 text-sm text-primary">
+                        {{ session('info') }}
+                    </p>
+                @endif
+
+                <form action="{{ route('login.post') }}" method="POST" class="mt-6">
+                    @csrf
+
+                    <div>
+                        <label for="email" class="mb-1.5 block text-sm font-semibold">Alamat email</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="username"
+                            @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
+                            class="min-h-11 w-full rounded-xl border border-slate-400 bg-white px-3.5 py-2 text-base text-slate-900 focus:border-secondary focus:outline-2 focus:outline-secondary aria-invalid:border-red-600">
+                        @error('email')
+                            <p id="email-error" role="alert" class="mt-1.5 text-sm text-red-700">{{ $message }}</p>
+                        @enderror
                     </div>
-                </div>
 
-                <div class="flex items-center justify-between text-xs">
-                    <label class="flex items-center gap-2 text-slate-400 cursor-pointer select-none">
-                        <input type="checkbox" name="remember" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-800">
-                        Ingat Saya
+                    <div class="mt-4">
+                        <label for="password" class="mb-1.5 block text-sm font-semibold">Kata sandi</label>
+                        <div class="relative">
+                            <input type="password" id="password" name="password" required autocomplete="current-password"
+                                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
+                                class="min-h-11 w-full rounded-xl border border-slate-400 bg-white py-2 pr-32 pl-3.5 text-base text-slate-900 focus:border-secondary focus:outline-2 focus:outline-secondary aria-invalid:border-red-600">
+                            <button type="button" id="password-toggle" hidden aria-controls="password"
+                                class="absolute inset-y-0 right-1 rounded-lg px-2.5 text-sm font-semibold text-secondary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary">
+                                Tampilkan
+                            </button>
+                        </div>
+                        @error('password')
+                            <p id="password-error" role="alert" class="mt-1.5 text-sm text-red-700">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <label class="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-700">
+                        <input type="checkbox" name="remember" @checked(old('remember')) class="size-4 accent-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        Ingat saya
                     </label>
-                    <span class="text-slate-500 text-[11px]">Akun Khusus Admin Kelurahan</span>
-                </div>
 
-                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-500/25 transition duration-150">
-                    Masuk ke Dashboard
-                </button>
-            </form>
+                    <button type="submit" class="mt-2 min-h-11 w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-secondary">
+                        Masuk
+                    </button>
+                </form>
 
-            <div class="mt-6 pt-6 border-t border-slate-700/60 text-center">
-                <a href="{{ route('public.home') }}" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-emerald-400 transition font-medium">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                    Kembali ke Halaman Publik
+                <a href="{{ route('public.home') }}" class="mt-4 inline-flex min-h-11 items-center gap-2 rounded text-sm font-medium text-secondary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
+                   Kembali ke beranda
                 </a>
             </div>
-        </div>
+        </section>
+    </main>
 
-        <div class="mt-6 text-center text-xs text-slate-500">
-            Kredensial Default Percobaan: <code class="text-emerald-400">admin@dermo.kelurahan.id</code> / <code class="text-emerald-400">password</code>
-        </div>
-    </div>
+    <script>
+        const passwordInput = document.getElementById('password');
+        const passwordToggle = document.getElementById('password-toggle');
+
+        passwordToggle.hidden = false;
+        passwordToggle.addEventListener('click', () => {
+            const showPassword = passwordInput.type === 'password';
+            passwordInput.type = showPassword ? 'text' : 'password';
+            passwordToggle.textContent = showPassword ? 'Sembunyikan' : 'Tampilkan';
+        });
+    </script>
 </body>
 </html>

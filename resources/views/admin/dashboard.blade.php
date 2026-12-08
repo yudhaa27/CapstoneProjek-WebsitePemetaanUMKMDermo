@@ -95,10 +95,25 @@
                 </div>
             </div>
 
-            <!-- Notice K-Modes (Sesuai Panduan) -->
-            <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-                <span class="font-semibold text-slate-800 block mb-1">💡 Catatan K-Modes (Iterasi 4):</span>
-                Variabel kategorikal seperti skala usaha, kategori, dan metode penjualan akan menjadi atribut masukan algoritma clustering.
+            <!-- Integrasi K-Modes Live Widget -->
+            <div class="mt-6 p-4 rounded-2xl bg-[#F5FAFF] border border-[#DCE7F2] text-xs">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-bold text-[#0B2A4A] flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#1E5AA8]"></span>
+                        Clustering K-Modes Terintegrasi
+                    </span>
+                    @if($latestClusterRun)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3FB] text-[#1E5AA8] border border-[#DCE7F2]">
+                            {{ $latestClusterRun->cluster_count }} Klaster
+                        </span>
+                    @endif
+                </div>
+                <p class="text-[#4A607A] leading-relaxed mb-3">
+                    5 Atribut kategorikal (Jenis Produk, Jangkauan, Pelayanan, Legalitas, Kepemilikan) siap diproses algoritma K-Modes.
+                </p>
+                <a href="{{ route('admin.cluster.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1E5AA8] hover:bg-[#0B2A4A] text-white font-semibold text-[11px] transition">
+                    Buka Panel K-Modes &rarr;
+                </a>
             </div>
         </div>
 

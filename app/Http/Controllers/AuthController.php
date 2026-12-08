@@ -6,16 +6,31 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class AuthController extends Controller
 {
     /**
      * Tampilkan formulir login admin
      */
-    public function showLogin(): View|RedirectResponse
+    public function showLogin(Request $request): View|Response|HttpResponse
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return $this->leaveLogin($request, redirect()->route('admin.dashboard'));
+        }
+
+        if (config('frontend.react_auth_login')) {
+            return Inertia::render('Auth/Login', [
+                'logoUrl' => asset('images/logo-kelurahan-dermo.png'),
+                'loginUrl' => route('login.post'),
+                'homeUrl' => route('public.home'),
+                'csrfToken' => $request->session()->token(),
+                'info' => $request->session()->get('info'),
+                'oldEmail' => $request->old('email'),
+                'remember' => (bool) $request->old('remember', false),
+            ]);
         }
 
         return view('admin.auth.login');
@@ -24,7 +39,7 @@ class AuthController extends Controller
     /**
      * Proses autentikasi login
      */
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request): HttpResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -40,13 +55,21 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.dashboard'))
+            $redirect = redirect()->intended(route('admin.dashboard'))
                 ->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!');
+
+            return $this->leaveLogin($request, $redirect);
         }
 
         return back()->withErrors([
             'email' => 'Email atau password yang Anda masukkan salah.',
         ])->onlyInput('email');
+    }
+
+    private function leaveLogin(Request $request, RedirectResponse $redirect): HttpResponse
+    {
+        // Login and the admin area have separate Blade documents and body classes.
+        return $request->header('X-Inertia') ? Inertia::location($redirect) : $redirect;
     }
 
     /**

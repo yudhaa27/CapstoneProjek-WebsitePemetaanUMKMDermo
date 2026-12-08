@@ -20,6 +20,7 @@ class PublicFrontendMigrationTest extends TestCase
             'frontend.react_public_home' => true,
             'frontend.react_public_catalog' => true,
             'frontend.react_public_map' => false,
+            'frontend.react_auth_login' => false,
         ]);
         $this->withoutVite();
         $this->artisan('migrate')->assertSuccessful();

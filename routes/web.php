@@ -8,6 +8,7 @@ use App\Http\Controllers\UmkmController;
 use App\Http\Middleware\HandleDashboardInertiaRequests;
 use App\Http\Middleware\HandleAdminManagementInertiaRequests;
 use App\Http\Middleware\HandlePublicInertiaRequests;
+use App\Http\Middleware\HandleLoginInertiaRequests;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,8 +31,10 @@ Route::middleware(HandlePublicInertiaRequests::class)->group(function () {
 // ==========================================
 // RUTE AUTENTIKASI ADMIN
 // ==========================================
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::middleware(HandleLoginInertiaRequests::class)->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+});
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ==========================================

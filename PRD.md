@@ -97,7 +97,7 @@ flowchart LR
 
 **Tindak lanjut terpisah**
 
-- [ ] Terapkan otorisasi peran `admin` di server untuk rute dan operasi admin. Group `/admin` saat ini menggunakan `auth`, sehingga aksesnya mengikuti status login. Tambahkan pengujian penolakan akun non-admin, termasuk pada operasi mutasi.
+- [x] Pemeriksaan role per rute dan pengujian akun non-admin diselesaikan pada Tahap 5. Lihat bagian 4.5.
 
 ### 4.2 Transisi frontend halaman publik
 
@@ -132,6 +132,19 @@ flowchart LR
 - **Windows.** Untuk pengujian server PHP bawaan dengan konfigurasi XAMPP `variables_order=GPCS`, jalankan server dengan `-d variables_order=EGPCS` agar proses Python mewarisi `SystemRoot`. Pengaturan pengujian ini dipakai tanpa mengubah `KModesService`, skrip Python, atau konfigurasi proyek.
 - **Rollback.** Set `REACT_ADMIN_UMKM=false` untuk seluruh halaman UMKM atau `REACT_ADMIN_CLUSTERING=false` untuk clustering di `.env`, jalankan `php artisan config:clear`, lalu muat ulang. Jika flag berubah saat tab React lama terbuka, navigasi kembali ke Blade memakai URL dan query semula. Flagnya independen dan dapat dikembalikan ke `true`.
 - **Tampilan.** Perbandingan 40 screenshot Blade dan React untuk daftar, tambah, edit, detail, serta clustering dilakukan pada 375, 768, 1024, dan 1440 px. Geometri yang diukur sama. Selisih piksel terbesar 0,012%.
+
+### 4.5 Transisi login, otorisasi, dan finalisasi
+
+**Status per 9 Desember 2026:** seluruh halaman yang tersedia telah dimigrasikan pada branch `feature/react-migration`. Login, beranda, katalog, detail publik, peta, Dashboard Admin, manajemen UMKM, dan clustering memakai React + Inertia secara default. Root Blade Inertia dan renderer Blade lama dipertahankan.
+
+- **Login.** Tetap memakai validasi dan sesi Laravel, CSRF, remember me, flash logout, dan redirect tujuan awal. Untuk mengganti renderer login, set `REACT_AUTH_LOGIN=false` lalu jalankan `php artisan config:clear`.
+- **Otorisasi.** Seluruh 11 definisi rute `/admin` menggunakan autentikasi dan pemeriksaan role `admin` dari kolom `users.role`, sebelum binding data dan controller. Pemeriksaan mencakup resolver koordinat, mutasi UMKM, dan training. Akun non-admin tetap dapat membuka halaman publik. Login pengelola hanya menerima akun admin.
+- **Tampilan.** Perbandingan Blade dan React mencakup semua halaman pada 375, 768, 1024, dan 1440 px. Login identik piksel pada empat lebar. Geometri bagian yang diukur pada halaman lain tetap sama.
+- **Pengujian akhir.** Build Vite lulus. Seluruh suite lulus dengan **25 tes dan 386 asersi**. Integrasi memakai PostgreSQL terisolasi, penyimpanan foto sementara, dan runner Python yang sama. Training Blade, React, dan retraining memberi 13 penempatan identik, dua klaster, dan cost 0,00 dengan seed 42. Chrome juga memverifikasi login, logout, CRUD, peta, dan navigasi berulang. Keenam instance peta yang dilepas dapat dikumpulkan kembali dan request aktif dibatalkan.
+- **Windows.** Konfigurasi yang lulus menggunakan PHP server dengan `variables_order=EGPCS` dan mewarisi `SystemRoot`. Catatan konfigurasi ada di README.
+- **Audit rilis.** Audit lockfile menemukan dua advisori npm dan 15 advisori Composer. Seeder yang sudah ada memiliki kredensial contoh dan tidak layak membuat akun produksi. Login belum punya limiter khusus. Resolver lokasi yang sudah ada tetap admin-only dan pembatasan tujuan eksternalnya menjadi tindak lanjut keamanan. Tinjau advisori dan pengaturan akun sebelum rilis produksi.
+- **Cleanup.** `REACT_ADMIN_CATEGORIES` dihapus karena tanpa konsumen dan tanpa rute kategori. Kandidat penghapusan setelah persetujuan adalah `resources/views/welcome.blade.php`, `public/preview.html`, dan `public/images/login-batik-dermo.png`. Entry `resources/js/app.js`, dependensi yang dipakai entry Blade, `resources/css/app.css`, template lama, dan tujuh flag aktif dipertahankan.
+- **Backlog.** Kelola kategori melalui CRUD admin dan tambahkan prediksi UMKM individual jika disetujui. Training yang tersedia tetap memakai `fit_predict`.
 
 ## 5. Sitemap dan navigasi
 

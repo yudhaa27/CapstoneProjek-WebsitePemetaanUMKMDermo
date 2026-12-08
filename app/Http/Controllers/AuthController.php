@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,7 @@ class AuthController extends Controller
      */
     public function showLogin(Request $request): View|Response|HttpResponse
     {
-        if (Auth::check()) {
+        if ($request->user()?->isAdmin()) {
             return $this->leaveLogin($request, redirect()->route('admin.dashboard'));
         }
 
@@ -52,7 +53,7 @@ class AuthController extends Controller
 
         $remember = $request->boolean('remember');
 
-        if (Auth::attempt($credentials, $remember)) {
+        if (Auth::attempt([...$credentials, 'role' => User::ADMIN_ROLE], $remember)) {
             $request->session()->regenerate();
 
             $redirect = redirect()->intended(route('admin.dashboard'))

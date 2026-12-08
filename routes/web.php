@@ -5,6 +5,7 @@ use App\Http\Controllers\ClusterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\UmkmController;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleDashboardInertiaRequests;
 use App\Http\Middleware\HandleAdminManagementInertiaRequests;
 use App\Http\Middleware\HandlePublicInertiaRequests;
@@ -40,7 +41,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // ==========================================
 // RUTE ADMIN (Memerlukan Autentikasi)
 // ==========================================
-Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->middleware(HandleDashboardInertiaRequests::class)
         ->name('dashboard');

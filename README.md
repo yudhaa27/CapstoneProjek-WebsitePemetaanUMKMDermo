@@ -5,7 +5,7 @@ Aplikasi untuk mendata UMKM, menampilkan direktori dan persebaran usaha di Kelur
 ## Arsitektur
 
 - Laravel 12 mengelola route, sesi, CSRF, validasi, akses admin, dan penyimpanan PostgreSQL.
-- React 19 dan Inertia menangani halaman publik, login, dan admin. Vite 6 serta Tailwind CSS membangun aset. Root Blade Inertia menyiapkan HTML awal. Template Blade lama masih menyediakan rollback.
+- React 19 + Inertia adalah frontend resmi untuk halaman publik, login, dan admin. Vite 6 serta Tailwind CSS membangun aset. Root Blade Inertia menyiapkan HTML awal. Template Blade lama menyediakan fallback sementara.
 - Leaflet 1.9.4 menampilkan peta utama dan peta mini. Peta utama dan beranda menggunakan `/api/peta-data`. Form admin memakai pemilih koordinat dan resolver lokasi yang sudah ada.
 - Laravel meneruskan lima atribut kategorikal ke skrip Python melalui stdin dan membaca hasil JSON. K-Modes memakai seed 42. Riwayat dan penempatan klaster disimpan di PostgreSQL. Implementasi saat ini menjalankan `fit_predict` untuk dataset pelatihan setiap kali training dijalankan.
 
@@ -18,9 +18,9 @@ Aplikasi untuk mendata UMKM, menampilkan direktori dan persebaran usaha di Kelur
 5. Pastikan `python` pada PATH proses PHP memiliki paket `kmodes==0.12.2`. Periksa dengan `python -c "from kmodes.kmodes import KModes"`.
 6. Jalankan `npm run build` dan `php artisan serve`. Untuk pengembangan dengan hot reload, jalankan `npm run dev` di terminal terpisah. Buka [beranda lokal](http://127.0.0.1:8000/) atau [login pengelola](http://127.0.0.1:8000/login).
 
-### K-Modes pada Windows
+### PHP dan K-Modes pada Windows
 
-PHP dan Python harus mewarisi `SystemRoot` yang valid. Pada pengujian dengan PHP XAMPP, `variables_order=GPCS` menyebabkan Python gagal menginisialisasi komponen jaringan Windows ketika dipanggil dari server web. Atur `variables_order=EGPCS` pada `php.ini` yang dipakai proses server dan mulai ulang server. Untuk PHP built-in server langsung, opsi setara adalah `php -d variables_order=EGPCS -S 127.0.0.1:8000 -t public`. Gunakan `php --ini` untuk memeriksa konfigurasi CLI.
+Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipakai server, aktifkan `extension=curl` untuk resolver tautan pendek dan set `variables_order=EGPCS` agar PHP dapat meneruskan lingkungan ke Python. Proses PHP dan Python harus mewarisi `SystemRoot` Windows. Mulai ulang server dan verifikasi cURL dengan `php --ri curl`. Untuk PHP built-in server dengan cURL yang belum aktif di konfigurasi, gunakan `php -d extension=curl -d variables_order=EGPCS -S 127.0.0.1:8000 -t public`.
 
 ## Rollback per kelompok
 

@@ -3,15 +3,15 @@
 
 | Informasi | Detail |
 |---|---|
-| Versi | 1.0 — baseline pengembangan |
-| Tanggal | 6 Desember 2026 |
+| Versi | 2.0 |
+| Tanggal | 9 Desember 2026 |
 | Proyek | Capstone Sistem Informasi |
 | Instansi | Universitas Nusantara PGRI Kediri |
 | Lokasi studi kasus | Kelurahan Dermo, Kota Kediri |
 | Metode pengembangan | Iterative |
-| Status | Rancangan kebutuhan; implementasi perlu diaudit |
+| Status | Migrasi dan hardening selesai. Merge menunggu persetujuan dan penanganan akun demo lama. |
 
-> Dokumen ini menjadi acuan pengembangan, bukan klaim bahwa semua fitur telah selesai. Struktur database merujuk pada ekspor PostgreSQL yang tersedia (`umkmdermo` dan `umkmdermo_erd.sql`). Source code Laravel belum diperiksa. Kebutuhan lapangan, hak publikasi data, dan kriteria penerimaan perlu disepakati bersama pengelola kelurahan.
+> Dokumen ini mencatat implementasi yang sudah diverifikasi dan kebutuhan yang masih berada di backlog. Ekspor PostgreSQL yang tersedia merupakan snapshot acuan struktur data.
 
 ## 1. Ringkasan produk
 
@@ -55,7 +55,7 @@ Admin wajib diotorisasi di server, bukan hanya melalui penyembunyian tombol. Pen
 | Prioritas | Fitur |
 |---|---|
 | P0 — fondasi | Autentikasi admin, CRUD UMKM, kategori, status publikasi, koordinat, foto, katalog, detail, pencarian, peta |
-| P1 — analisis Capstone | Dashboard statistik, pelatihan K-Modes, hasil dan riwayat, prediksi otomatis data baru, visualisasi cluster |
+| P1 — analisis Capstone | Dashboard statistik, pelatihan K-Modes, hasil dan riwayat, serta visualisasi cluster. Prediksi individual berada di backlog. |
 | P2 — pengembangan pendukung | Impor CSV/Excel, ekspor laporan, profil kelurahan, kontak, berita/agenda bila dibutuhkan |
 
 Di luar ruang lingkup: pembayaran, keranjang, checkout, pengiriman, marketplace transaksi, aplikasi mobile native, dan akun pemilik UMKM mandiri. Fitur berita/agenda bukan kewajiban MVP; konfirmasi sebelum menambah tabel.
@@ -65,23 +65,23 @@ Di luar ruang lingkup: pembayaran, keranjang, checkout, pengiriman, marketplace 
 | Lapisan | Teknologi | Tanggung jawab |
 |---|---|---|
 | Backend | Laravel (PHP) | MVC, routing, autentikasi, validasi, database, service |
-| View | Laravel Blade | Halaman publik dan admin |
+| Frontend resmi | React 19 + Inertia | Halaman publik, login, dan admin |
+| Template server | Blade | Root Inertia dan fallback sementara dengan tujuh feature flag |
 | Styling | Tailwind CSS | Desain responsif dan konsisten |
 | Aset | Vite + JavaScript | Build CSS/JS, interaksi halaman |
 | Database | PostgreSQL | Sumber data dan hasil analisis |
 | Peta | Leaflet | Marker, popup, filter dan legenda |
-| Clustering | Python + kmodes | Training dan prediksi |
-| Model artifact | joblib | Penyimpanan model versi tertentu di folder privat |
+| Clustering | Python + kmodes | Training ulang dataset dan assignment melalui `fit_predict` |
+| Penyimpanan hasil | PostgreSQL | Riwayat run, cost, dan assignment. Artefak model aktif berada di backlog. |
 | Version control | Git | Kolaborasi dan riwayat perubahan |
 
-Gunakan versi dependensi yang sudah terpasang dan terkunci di proyek. Tidak perlu React, SPA terpisah, atau layanan API Python untuk versi awal. Laravel memanggil executable Python melalui Process facade dengan JSON melalui stdin/stdout. Jika training berat, gunakan Laravel queue dan worker. PostgreSQL tetap diakses melalui Laravel.
+Laravel merutekan halaman Inertia dan mengirim props dari controller. Vite membangun aset React dan Tailwind. Laravel memanggil Python lewat Symfony Process dengan JSON melalui stdin/stdout. PostgreSQL diakses melalui Laravel. Versi dependensi ditetapkan dalam lockfile proyek.
 
 ```mermaid
 flowchart LR
-    A[Browser / Blade] <--> B[Laravel Controller dan Service]
+    A[Browser / React dan Inertia] <--> B[Laravel Controller dan Service]
     B <--> C[(PostgreSQL)]
     B <--> D[Python K-Modes]
-    D <--> E[Model privat joblib]
     A --> F[Leaflet]
 ```
 
@@ -169,6 +169,14 @@ flowchart LR
 - Cleanup menghapus `resources/views/welcome.blade.php`, `public/preview.html`, dan `public/images/login-batik-dermo.png` setelah audit referensi. Root Blade Inertia, template Blade fallback, dan entry lama untuk fallback dipertahankan.
 - Build Vite dan **33 tes dengan 508 asersi** lulus. Pengujian memakai PostgreSQL terisolasi, foto sementara, dan fixture sintetis. K-Modes tidak membuat berkas model. Training Blade, training React, dan retraining memberi 13 penempatan yang sama pada dua klaster dengan cost 0,00 dan seed 42.
 - Chrome memverifikasi login, katalog, CRUD, dan lifecycle peta. Delapan screenshot login Blade dan React pada 375, 768, 1024, dan 1440 px identik dengan baseline Tahap 5. Verifikasi resolver tautan pendek memakai respons redirect simulasi.
+
+### 4.7 Final review sebelum merge
+
+Build Vite, seluruh suite dengan PostgreSQL terisolasi, dan tujuh mekanisme rollback lulus. Audit ulang npm dan Composer melaporkan nol advisori pada lockfile. Pemeriksaan Git menunjukkan bahwa main lokal dan main di remote menunjuk ke commit yang sama. Simulasi menghasilkan fast-forward tanpa konflik.
+
+Pemeriksaan PostgreSQL yang dikonfigurasi aplikasi dilakukan dalam transaksi read-only. Satu akun demo lama masih memiliki role admin dan hash yang cocok dengan kata sandi bawaan historis. Nilai kredensial tidak dicatat. Penanganan akun tersebut memerlukan persetujuan terpisah sebelum merge. Seeder aktual hanya membuat akun admin jika diberi konfigurasi secara eksplisit pada lingkungan lokal atau testing.
+
+Konfigurasi PHP Windows tercantum di [README](README.md#php-dan-k-modes-pada-windows), termasuk cURL untuk tautan pendek, `variables_order=EGPCS`, dan pewarisan `SystemRoot`. Mekanisme rollback Blade tetap berlaku sementara.
 
 ## 5. Sitemap dan navigasi
 
@@ -283,23 +291,16 @@ Sumber dataset: PostgreSQL `umkms`. Laravel mengambil ID dan atribut yang diperl
 
 Definisi operasional dan pilihan kategori harus divalidasi dengan data lapangan. Jangan menyamakan `service_type` dengan `sales_channel` tanpa kesepakatan. Gunakan dropdown terkontrol, normalisasi spasi/kategori, dan perlakuan nilai kosong yang konsisten. Jangan masukkan nama, ID, koordinat atau nomor telepon ke fitur clustering. Kategori usaha tidak otomatis identik dengan cluster.
 
-### 9.2 Training awal
+### 9.2 Training yang tersedia
 
-1. Admin memilih dataset eligible dan nilai k berdasarkan evaluasi.
-2. Laravel membuat `cluster_runs` berstatus pending/running dan menyiapkan input JSON dengan lima fitur.
-3. Python memvalidasi data, jumlah baris dan pola unik; k minimal 2 dan tidak melebihi jumlah pola unik yang layak.
-4. Jalankan `KModes.fit_predict()` dengan parameter terdokumentasi, misalnya init Huang, n_init 5, random_state 42 sebagai titik awal eksperimen.
-5. Simpan artifact versi unik secara privat; kembalikan label, cost, mode dan metadata melalui JSON.
-6. Laravel memvalidasi output (ID, jumlah, label, status), menyimpan assignment secara transaksional, lalu menandai run berhasil.
-7. Aktifkan model melalui mekanisme yang disetujui hanya setelah artifact dan assignment konsisten. Jika gagal, catat error dan pertahankan model lama.
+1. Admin memilih nilai k. Laravel memilih UMKM yang memenuhi kriteria kesiapan lima atribut.
+2. Laravel membuat run berstatus berjalan dan mengirim dataset ke Python sebagai JSON.
+3. Skrip menjalankan KModes.fit_predict() dengan inisialisasi Huang, n_init=5, dan random_state=42.
+4. Laravel menyimpan assignment secara transaksional bersama cost dan status run. Detail kegagalan internal dicatat pada log aplikasi.
 
-K-Modes adalah unsupervised learning; label tidak disediakan sebelum training. Jarak default berupa jumlah ketidakcocokan kategori; centroid berupa mode kategorikal. Nomor cluster tidak menunjukkan peringkat kualitas UMKM.
+### 9.3 Retraining dan backlog prediksi individual
 
-### 9.3 Prediksi dan retraining
-
-Saat UMKM baru disimpan atau atribut clustering diubah, Laravel memanggil Python `predict()` dengan artifact aktif dan preprocessing identik. Hasil dipetakan ke label cluster sesuai versi model. Jika belum ada model, data tidak lengkap atau proses gagal, tandai belum dikelompokkan/menunggu retry; jangan menggagalkan penyimpanan data valid. Tentukan mekanisme retry dan status pada tahap implementasi. Jangan tampilkan assignment usang seolah sesuai data terbaru.
-
-Retraining dilakukan secara terkendali ketika dataset bertambah atau distribusi berubah; admin meninjau hasil sebelum aktivasi. Label cluster dapat berubah antarrun, sehingga tidak boleh diasumsikan identik dengan label model lama. Simpan metadata versi, fitur, parameter, waktu dan snapshot/hash dataset; bedakan jumlah data training dengan jumlah anggota setelah prediksi. Muat artifact joblib hanya dari proses tepercaya, bukan dari upload pengguna.
+Training berikutnya memproses ulang dataset yang tersedia. Label cluster dapat berubah antarrun. Prediksi untuk satu UMKM, model aktif, artefak model, dan mekanisme retry masih berada di backlog.
 
 ### 9.4 Evaluasi algoritma
 
@@ -490,8 +491,8 @@ Gunakan Laravel Feature/Unit Test dan pengujian Python untuk bagian kritis, blac
 Gunakan PRD ini sebagai konteks produk, bukan perintah membangun ulang proyek. Untuk setiap tugas:
 
 1. Baca hanya file relevan, periksa struktur existing dan versi dependensi.
-2. Kerjakan fitur yang diminta; pertahankan stack Laravel Blade + Vite + Tailwind + PostgreSQL.
-3. Jangan menambah React, mengganti database, membuat project baru atau mengganti desain global tanpa instruksi.
+2. Pertahankan Laravel, React + Inertia, Vite, Tailwind, dan PostgreSQL.
+3. Pertahankan fallback Blade sementara. Perubahan database, desain global, dan penghapusan fallback memerlukan persetujuan.
 4. Gunakan nama kolom aktual. Jika perlu migration baru, jelaskan alasan, dampak dan rencana rollback; jangan mengubah database operasional secara destruktif.
 5. Jangan mengakses atau mencetak kredensial `.env`; jangan memasukkan data sensitif ke repo.
 6. Pertahankan fitur yang sudah berfungsi. Gunakan komponen existing dan hindari kode duplikat.
@@ -501,7 +502,8 @@ Gunakan PRD ini sebagai konteks produk, bukan perintah membangun ulang proyek. U
 ## 19. Keputusan yang masih terbuka
 
 - Daftar kategori dan pilihan resmi untuk lima atribut clustering.
-- Status implementasi aktual setiap fitur dan versi dependensi.
+- CRUD kategori di dashboard pengelola.
+- Prediksi cluster untuk satu UMKM dan pengelolaan model aktif.
 - Aturan publikasi, verifikasi dan hak akses pihak kelurahan/KIM.
 - Jumlah k terbaik berdasarkan eksperimen dataset nyata.
 - Mekanisme model aktif, penyimpanan metadata, retry dan preservasi histori.

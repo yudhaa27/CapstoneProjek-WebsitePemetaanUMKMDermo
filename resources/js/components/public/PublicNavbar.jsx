@@ -33,29 +33,24 @@ function NavigationLinks({ urls, currentRoute, mobile, onNavigate }) {
     });
 }
 
-function ManagementLink({ urls, authenticated, mobile }) {
+function ManagementLink({ href, mobile }) {
     const shape = mobile ? 'rounded-xl px-4' : 'rounded-full border px-4';
-    const colors = authenticated
-        ? 'border-transparent bg-[#1E5AA8] text-white hover:bg-[#164785] active:bg-[#12386A]'
-        : 'border-[#DCE8F5] text-[#0B2A4A] hover:bg-[#F2F7FC] active:bg-[#EAF3FB]';
 
     return (
         <a
-            href={authenticated ? urls.dashboard : urls.login}
-            className={'inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-sm font-semibold motion-safe:transition-colors ' +
-                shape + ' ' + colors + ' ' + focusStyle}
+            href={href}
+            className={'inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-transparent bg-[#1E5AA8] text-sm font-semibold text-white hover:bg-[#164785] active:bg-[#12386A] motion-safe:transition-colors ' +
+                shape + ' ' + focusStyle}
         >
             <svg aria-hidden="true" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                {authenticated
-                    ? <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
-                    : <path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2"/>}
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
             </svg>
-            {authenticated ? 'Panel Admin' : 'Masuk Pengelola'}
+            Panel Admin
         </a>
     );
 }
 
-export default function PublicNavbar({ urls, logo, authenticated, currentRoute }) {
+export default function PublicNavbar({ urls, logo, canAccessAdmin, currentRoute }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const toggleRef = useRef(null);
 
@@ -87,9 +82,11 @@ export default function PublicNavbar({ urls, logo, authenticated, currentRoute }
                         <NavigationLinks urls={urls} currentRoute={currentRoute} />
                     </nav>
 
-                    <div className="hidden lg:block">
-                        <ManagementLink urls={urls} authenticated={authenticated} />
-                    </div>
+                    {canAccessAdmin && (
+                        <div className="hidden lg:block">
+                            <ManagementLink href={urls.dashboard} />
+                        </div>
+                    )}
 
                     <button
                         type="button"
@@ -117,9 +114,11 @@ export default function PublicNavbar({ urls, logo, authenticated, currentRoute }
                             <div className="space-y-1">
                                 <NavigationLinks urls={urls} currentRoute={currentRoute} mobile onNavigate={closeMobileMenu} />
                             </div>
-                            <div className="mt-2 pt-2 border-t border-[#E2EDF9]">
-                                <ManagementLink urls={urls} authenticated={authenticated} mobile />
-                            </div>
+                            {canAccessAdmin && (
+                                <div className="mt-2 pt-2 border-t border-[#E2EDF9]">
+                                    <ManagementLink href={urls.dashboard} mobile />
+                                </div>
+                            )}
                         </nav>
                     </div>
                 </div>

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Middleware\HandlePublicInertiaRequests;
 use App\Models\BusinessCategory;
 use App\Models\Umkm;
+use App\Models\User;
 use Tests\TestCase;
 
 class PublicFrontendMigrationTest extends TestCase
@@ -32,7 +33,7 @@ class PublicFrontendMigrationTest extends TestCase
         $response = $this->get(route('public.home'), $this->inertiaHeaders())
             ->assertOk()
             ->assertJsonPath('component', 'Public/Home')
-            ->assertJsonPath('props.layout.authenticated', false)
+            ->assertJsonPath('props.layout.canAccessAdmin', false)
             ->assertJsonPath('props.totalUmkm', '00')
             ->assertJsonPath('props.mapDataUrl', route('api.map.data'))
             ->assertJsonMissingPath('props.recentUmkms');
@@ -89,6 +90,38 @@ class PublicFrontendMigrationTest extends TestCase
             ->assertJsonPath('url', '/umkm?category=' . $category->id . '&page=2');
         $this->get($detailUrl)->assertOk()->assertViewIs('public-inertia')
             ->assertInertia(fn ($page) => $page->component('Public/Detail'));
+    }
+
+    public function test_public_layout_offers_dashboard_navigation_only_to_admins(): void
+    {
+        $category = BusinessCategory::create(['name' => 'Batik Uji', 'slug' => 'batik-uji']);
+        $business = $this->business('batik-uji', $category);
+        $urls = [
+            route('public.home'),
+            route('public.list'),
+            route('public.detail', $business->slug),
+            route('public.map'),
+        ];
+
+        foreach ([null, 'member', User::ADMIN_ROLE] as $role) {
+            if ($role !== null) {
+                $this->actingAs(User::factory()->create(['role' => $role]));
+            }
+            $isAdmin = $role === User::ADMIN_ROLE;
+
+            foreach ($urls as $url) {
+                $response = $this->get($url, $this->inertiaHeaders())
+                    ->assertOk()
+                    ->assertJsonPath('props.layout.canAccessAdmin', $isAdmin)
+                    ->assertJsonMissingPath('props.layout.urls.login');
+
+                if ($isAdmin) {
+                    $response->assertJsonPath('props.layout.urls.dashboard', route('admin.dashboard'));
+                } else {
+                    $response->assertJsonMissingPath('props.layout.urls.dashboard');
+                }
+            }
+        }
     }
 
     private function inertiaHeaders(): array

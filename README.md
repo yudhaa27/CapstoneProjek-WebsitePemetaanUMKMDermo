@@ -20,7 +20,7 @@ Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan ke
 3. Untuk database lokal kosong yang sudah disiapkan, jalankan `php artisan migrate`. Portal pengelolaan memakai akun dengan `users.role = admin`. Untuk membuat akun lokal melalui `php artisan db:seed`, isi `LOCAL_SEED_ADMIN_EMAIL` dan `LOCAL_SEED_ADMIN_PASSWORD` di `.env` lokal. Seeder admin hanya berjalan di lingkungan `local` dan `testing` dengan kedua nilai tersebut. Akun yang sudah ada tetap utuh.
 4. Untuk upload yang baru disiapkan, jalankan `php artisan storage:link` agar foto dari disk publik dapat diakses.
 5. Pastikan `python` pada PATH proses PHP memiliki paket `kmodes==0.12.2`. Periksa dengan `python -c "from kmodes.kmodes import KModes"`.
-6. Jalankan `npm run build` dan `php artisan serve`. Untuk pengembangan dengan hot reload, jalankan `npm run dev` di terminal terpisah. Buka [beranda lokal](http://127.0.0.1:8000/) atau [login pengelola](http://127.0.0.1:8000/login).
+6. Jalankan `npm run build` dan `php artisan serve`. Untuk pengembangan dengan hot reload, jalankan `npm run dev` di terminal terpisah. Buka [beranda lokal](http://127.0.0.1:8000/) atau akses langsung [login pengelola](http://127.0.0.1:8000/admin/login). `GET /login` mengarahkan bookmark lama ke URL baru. Form mengirim kredensial ke `POST /admin/login`.
 
 ### PHP dan K-Modes pada Windows
 

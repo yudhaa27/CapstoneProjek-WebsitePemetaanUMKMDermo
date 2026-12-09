@@ -29,7 +29,6 @@ export default function PublicFooter({ urls, logo, year }) {
                             <li><Link href={urls.home} className={navLinkStyle}>Beranda</Link></li>
                             <li><Link href={urls.map} className={navLinkStyle}>Peta UMKM</Link></li>
                             <li><Link href={urls.catalog} className={navLinkStyle}>Katalog UMKM</Link></li>
-                            <li><a href={urls.login} className={navLinkStyle}>Masuk Pengelola</a></li>
                         </ul>
                     </nav>
 

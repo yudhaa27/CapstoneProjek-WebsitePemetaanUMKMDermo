@@ -30,7 +30,8 @@ class LoginMigrationTest extends TestCase
         $this->get($intended)->assertRedirect($login);
 
         $this->get($login)->assertOk()
-            ->assertSee('<title>Login Pengelola | SIG UMKM Dermo</title>', false);
+            ->assertSee('<title>Login Pengelola | SIG UMKM Dermo</title>', false)
+            ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
 
         $this->from($login)->post(route('login.post'), [
             'email' => $admin->email,
@@ -41,6 +42,7 @@ class LoginMigrationTest extends TestCase
         $this->get($login, $this->headers())
             ->assertOk()
             ->assertJsonPath('component', 'Auth/Login')
+            ->assertJsonPath('props.loginUrl', route('login.post'))
             ->assertJsonPath('props.oldEmail', $admin->email)
             ->assertJsonPath('props.errors.email', 'Email atau password yang Anda masukkan salah.')
             ->assertJsonMissingPath('props.password')
@@ -59,6 +61,14 @@ class LoginMigrationTest extends TestCase
         $this->get($login, $this->headers())->assertJsonPath('props.info', 'Anda telah berhasil keluar.');
     }
 
+    public function test_legacy_login_url_redirects_get_requests_without_accepting_credentials(): void
+    {
+        $this->assertSame('/admin/login', route('login', absolute: false));
+        $this->assertSame('/admin/login', route('login.post', absolute: false));
+        $this->get('/login')->assertRedirect(route('login'));
+        $this->post('/login')->assertMethodNotAllowed();
+        $this->assertGuest();
+    }
 
     public function test_login_exposes_session_flash_on_a_direct_visit(): void
     {

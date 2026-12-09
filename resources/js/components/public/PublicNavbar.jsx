@@ -16,8 +16,8 @@ export default function PublicNavbar({ urls, logo, authenticated, currentRoute }
                         <Link href={urls.home} onClick={() => setMenuOpen(false)} className="flex items-center gap-3.5">
                             <img src={logo} alt="" width="500" height="500" className="size-11 shrink-0 object-contain" />
                             <div>
-                                <span className="text-xl font-extrabold text-[#0B2A4A] tracking-tight block leading-tight">UMKM Dermo</span>
-                                <span className="text-xs font-semibold text-[#1E5AA8] block leading-none">Kel. Dermo • Kota Kediri</span>
+                                <span className="text-xl font-extrabold text-[#0B2A4A] tracking-tight block leading-tight">DERMORA</span>
+                                <span className="text-xs font-semibold text-[#1E5AA8] block leading-none">Dermo Mapping & Business Area</span>
                             </div>
                         </Link>
 

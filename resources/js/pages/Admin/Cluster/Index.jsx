@@ -1,6 +1,5 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../layouts/AdminLayout';
-import AdminLink from '../../../components/admin/AdminLink';
 import useGuardedSubmission from '../../../hooks/useGuardedSubmission';
 
 export default function Index({ runs, latestRun, readyCount, totalCount, runUrl }) {
@@ -143,9 +142,9 @@ export default function Index({ runs, latestRun, readyCount, totalCount, runUrl 
                                         <tr key={item.id} className="hover:bg-slate-50/70 transition">
                                             <td className="px-6 py-4">
                                                 <div className="font-bold text-slate-900">
-                                                    <AdminLink href={item.businessUrl} className="hover:text-[#1E5AA8]">
+                                                    <Link href={item.businessUrl} className="hover:text-[#1E5AA8]">
                                                         {item.name}
-                                                    </AdminLink>
+                                                    </Link>
                                                 </div>
                                                 <div className="text-xs text-slate-400 truncate max-w-xs">{item.address}</div>
                                             </td>

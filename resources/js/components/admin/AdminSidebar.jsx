@@ -1,4 +1,4 @@
-import AdminLink from './AdminLink';
+import { Link } from '@inertiajs/react';
 
 const linkStyle = 'flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-medium transition ';
 
@@ -12,13 +12,13 @@ export default function AdminSidebar({ links, user, logoUrl, csrfToken, section 
             <div>
                 {/* Header Brand */}
                 <div className="h-16 px-6 flex items-center justify-between border-b border-slate-800">
-                    <AdminLink section="dashboard" href={links.dashboard} className="flex items-center gap-2.5">
+                    <Link href={links.dashboard} className="flex items-center gap-2.5">
                         <img src={logoUrl} alt="" width="500" height="500" className="size-10 shrink-0 object-contain" />
                         <div>
                             <span className="font-bold text-white tracking-tight text-sm block">Admin SIG Dermo</span>
                             <span className="text-[11px] text-emerald-400 block font-medium">Kelurahan Dermo</span>
                         </div>
-                    </AdminLink>
+                    </Link>
                 </div>
 
                 {/* Navigation Links */}
@@ -26,20 +26,20 @@ export default function AdminSidebar({ links, user, logoUrl, csrfToken, section 
                     <div className="px-3 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
                         Menu Utama
                     </div>
-                    <AdminLink section="dashboard" href={links.dashboard} className={navClass("dashboard")}>
+                    <Link href={links.dashboard} className={navClass("dashboard")}>
                         <svg className="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                         Dashboard
-                    </AdminLink>
+                    </Link>
 
-                    <AdminLink section="businesses" href={links.businesses} className={navClass("businesses")}>
+                    <Link href={links.businesses} className={navClass("businesses")}>
                         <svg className="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                         Manajemen UMKM
-                    </AdminLink>
+                    </Link>
 
-                    <AdminLink section="cluster" href={links.cluster} className={navClass("cluster")}>
+                    <Link href={links.cluster} className={navClass("cluster")}>
                         <svg className="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
                         Clustering K-Modes
-                    </AdminLink>
+                    </Link>
 
                     <div className="pt-4 px-3 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
                         Sistem & Akses Cepat

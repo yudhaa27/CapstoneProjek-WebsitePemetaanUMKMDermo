@@ -1,5 +1,4 @@
-import PublicLink from '../../components/public/PublicLink';
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import CatalogCard from '../../components/public/CatalogCard';
 import CatalogPagination from '../../components/public/CatalogPagination';
 import PublicLayout from '../../layouts/PublicLayout';
@@ -61,15 +60,15 @@ export default function Catalog({ layout, businesses, categories, categoryTotal,
                     </div>
 
                     <div className="mt-8 pt-6 border-t border-[#DCE7F2]/80 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-                        <PublicLink group="catalog" href={filters.withoutCategory}
+                        <Link href={filters.withoutCategory}
                             className={"px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all " + pillClass(filters.allCategories)}>
                             Semua Kategori ({categoryTotal})
-                        </PublicLink>
+                        </Link>
                         {categories.map(cat => (
-                            <PublicLink group="catalog" href={cat.url} key={cat.id}
+                            <Link href={cat.url} key={cat.id}
                                 className={"px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all " + pillClass(filters.category === cat.id)}>
                                 {cat.name} ({cat.count})
-                            </PublicLink>
+                            </Link>
                         ))}
                     </div>
                 </div>
@@ -123,10 +122,10 @@ export default function Catalog({ layout, businesses, categories, categoryTotal,
                             </button>
 
                             {filters.active && (
-                                <PublicLink group="catalog" href={urls.catalog} title="Hapus Filter"
+                                <Link href={urls.catalog} title="Hapus Filter"
                                     className="h-11 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-semibold transition">
                                     Reset
-                                </PublicLink>
+                                </Link>
                             )}
                         </div>
                     </form>
@@ -138,27 +137,27 @@ export default function Catalog({ layout, businesses, categories, categoryTotal,
                             {Boolean(filters.search) && filters.search !== '0' && (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF3FB] text-[#1E5AA8] font-medium border border-[#DCE7F2]">
                                     Kata kunci: "<strong>{filters.search}</strong>"
-                                    <PublicLink group="catalog" href={filters.withoutSearch} className="hover:text-red-500 font-bold ml-1">&times;</PublicLink>
+                                    <Link href={filters.withoutSearch} className="hover:text-red-500 font-bold ml-1">&times;</Link>
                                 </span>
                             )}
 
                             {filters.categoryName && (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF3FB] text-[#1E5AA8] font-medium border border-[#DCE7F2]">
                                     Kategori: <strong>{filters.categoryName}</strong>
-                                    <PublicLink group="catalog" href={filters.withoutCategory} className="hover:text-red-500 font-bold ml-1">&times;</PublicLink>
+                                    <Link href={filters.withoutCategory} className="hover:text-red-500 font-bold ml-1">&times;</Link>
                                 </span>
                             )}
 
                             {Boolean(filters.cluster) && filters.cluster !== '0' && (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
                                     Klaster: <strong>{filters.cluster}</strong>
-                                    <PublicLink group="catalog" href={filters.withoutCluster} className="hover:text-red-500 font-bold ml-1">&times;</PublicLink>
+                                    <Link href={filters.withoutCluster} className="hover:text-red-500 font-bold ml-1">&times;</Link>
                                 </span>
                             )}
 
-                            <PublicLink group="catalog" href={urls.catalog} className="text-[#1E5AA8] hover:underline font-bold text-xs ml-auto">
+                            <Link href={urls.catalog} className="text-[#1E5AA8] hover:underline font-bold text-xs ml-auto">
                                 Hapus Semua Filter
-                            </PublicLink>
+                            </Link>
                         </div>
                     )}
                 </div>
@@ -188,10 +187,10 @@ export default function Catalog({ layout, businesses, categories, categoryTotal,
                                 Kami tidak menemukan unit usaha yang cocok dengan kriteria pencarian atau filter yang Anda pilih.
                             </p>
                             <div className="mt-6 flex items-center justify-center gap-3">
-                                <PublicLink group="catalog" href={urls.catalog}
+                                <Link href={urls.catalog}
                                     className="px-5 py-2.5 rounded-full bg-[#1E5AA8] hover:bg-[#164785] text-white text-xs font-bold shadow-md shadow-[#1E5AA8]/20 transition">
                                     Reset Semua Filter
-                                </PublicLink>
+                                </Link>
                                 <a href={urls.map}
                                     className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
                                     Buka Peta Spasial

@@ -19,8 +19,6 @@ class PublicMapMigrationTest extends TestCase
             'database.default' => 'sqlite',
             'database.connections.sqlite.database' => ':memory:',
             'database.connections.sqlite.url' => null,
-            'frontend.react_public_map' => true,
-            'frontend.react_public_home' => true,
         ]);
         $this->withoutVite();
         $this->artisan('migrate')->assertSuccessful();
@@ -39,47 +37,38 @@ class PublicMapMigrationTest extends TestCase
             ->assertHeader('X-Inertia', 'true')
             ->assertJsonPath('component', 'Public/Map')
             ->assertJsonPath('props.layout.currentRoute', 'public.map')
-            ->assertJsonPath('props.layout.react.map', true)
             ->assertJsonPath('props.mapDataUrl', route('api.map.data'))
             ->assertJsonPath('props.categories.0', ['id' => $category->id, 'name' => $category->name])
             ->assertJsonPath('props.clusters.0', $assignment->cluster_label)
             ->assertJsonMissingPath('props.latestRun');
 
-        foreach ([true, false] as $enabled) {
-            config(['frontend.react_public_map' => $enabled]);
-
-            $this->getJson(route('api.map.data', [
-                'category' => $category->id,
-                'cluster' => $assignment->cluster_label,
-            ]))
-                ->assertOk()
-                ->assertJsonPath('status', 'success')
-                ->assertJsonPath('count', 1)
-                ->assertJsonPath('data.0.id', $business->id)
-                ->assertJsonPath('data.0.lat', -7.8)
-                ->assertJsonPath('data.0.lng', 112)
-                ->assertJsonPath('data.0.detail_url', route('public.detail', $business->slug));
-        }
+        $this->getJson(route('api.map.data', [
+            'category' => $category->id,
+            'cluster' => $assignment->cluster_label,
+        ]))
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('data.0.id', $business->id)
+            ->assertJsonPath('data.0.lat', -7.8)
+            ->assertJsonPath('data.0.lng', 112)
+            ->assertJsonPath('data.0.detail_url', route('public.detail', $business->slug));
     }
 
-    public function test_map_rollback_preserves_query_and_leaves_other_renderers_enabled(): void
+
+    public function test_map_keeps_its_query_when_opened_directly_or_through_inertia(): void
     {
-        config(['frontend.react_public_map' => false]);
         $url = route('public.map', ['search' => 'batik uji']);
 
         $this->get($url)
             ->assertOk()
-            ->assertViewIs('public.map')
+            ->assertViewIs('public-inertia')
             ->assertHeader('Vary', 'X-Inertia');
 
         $this->get($url, $this->inertiaHeaders())
-            ->assertStatus(409)
-            ->assertHeader('X-Inertia-Location', $url);
-
-        $this->get(route('public.home'), $this->inertiaHeaders())
             ->assertOk()
-            ->assertJsonPath('component', 'Public/Home')
-            ->assertJsonPath('props.layout.react.map', false);
+            ->assertJsonPath('component', 'Public/Map')
+            ->assertJsonPath('url', '/peta?search=batik%20uji');
     }
 
     private function inertiaHeaders(): array

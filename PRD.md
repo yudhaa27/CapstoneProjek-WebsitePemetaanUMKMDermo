@@ -9,7 +9,7 @@
 | Instansi | Universitas Nusantara PGRI Kediri |
 | Lokasi studi kasus | Kelurahan Dermo, Kota Kediri |
 | Metode pengembangan | Iterative |
-| Status | Migrasi dan hardening selesai. Merge menunggu persetujuan dan penanganan akun demo lama. |
+| Status | Migrasi, hardening, dan cleanup frontend Blade selesai. Merge menunggu persetujuan dan penanganan akun demo lama. |
 
 > Dokumen ini mencatat implementasi yang sudah diverifikasi dan kebutuhan yang masih berada di backlog. Ekspor PostgreSQL yang tersedia merupakan snapshot acuan struktur data.
 
@@ -66,7 +66,7 @@ Di luar ruang lingkup: pembayaran, keranjang, checkout, pengiriman, marketplace 
 |---|---|---|
 | Backend | Laravel (PHP) | MVC, routing, autentikasi, validasi, database, service |
 | Frontend resmi | React 19 + Inertia | Halaman publik, login, dan admin |
-| Template server | Blade | Root Inertia dan fallback sementara dengan tujuh feature flag |
+| Template server | Blade | Tiga root HTML Inertia untuk publik, login, dan admin |
 | Styling | Tailwind CSS | Desain responsif dan konsisten |
 | Aset | Vite + JavaScript | Build CSS/JS, interaksi halaman |
 | Database | PostgreSQL | Sumber data dan hasil analisis |
@@ -75,7 +75,7 @@ Di luar ruang lingkup: pembayaran, keranjang, checkout, pengiriman, marketplace 
 | Penyimpanan hasil | PostgreSQL | Riwayat run, cost, dan assignment. Artefak model aktif berada di backlog. |
 | Version control | Git | Kolaborasi dan riwayat perubahan |
 
-Laravel merutekan halaman Inertia dan mengirim props dari controller. Vite membangun aset React dan Tailwind. Laravel memanggil Python lewat Symfony Process dengan JSON melalui stdin/stdout. PostgreSQL diakses melalui Laravel. Versi dependensi ditetapkan dalam lockfile proyek.
+Laravel merutekan seluruh halaman aplikasi ke React melalui Inertia dan mengirim props dari controller. Vite membangun aset React dan Tailwind. Laravel memanggil Python lewat Symfony Process dengan JSON melalui stdin/stdout. PostgreSQL diakses melalui Laravel. Versi dependensi ditetapkan dalam lockfile proyek.
 
 ```mermaid
 flowchart LR
@@ -85,13 +85,14 @@ flowchart LR
     A --> F[Leaflet]
 ```
 
+Bagian 4.1–4.7 mencatat riwayat transisi. Arsitektur aktif setelah cleanup dijelaskan pada bagian 4.8.
+
 ### 4.1 Transisi frontend Dashboard Admin
 
 **Status per 8 Desember 2026:** Tahap 0 dan 1 selesai pada branch `feature/react-migration`. `/admin/dashboard` memakai React dan Inertia secara default. Halaman lain melanjutkan Blade.
 
 - Dashboard dipilih sebagai halaman percontohan karena operasinya membaca data. Integrasi manual mempertahankan Vite 6.4.4 dan entry Blade. Dependensi tahap ini adalah React dan React DOM 19.3.1, `@inertiajs/react` 3.11.0, `inertiajs/inertia-laravel` 3.8.0, serta `@vitejs/plugin-react` 5.1.4.
 - URL, named route `admin.dashboard`, sesi web, desain, serta alur login dan logout mengikuti baseline. Controller Dashboard memberikan props yang dipilih secara eksplisit. Tautan ke halaman Blade memakai navigasi halaman penuh. PostgreSQL, Leaflet, dan layanan Python K-Modes mengikuti arsitektur pada bagian 4.
-- Rollback Dashboard memakai `REACT_ADMIN_DASHBOARD=false` pada `.env`. Bersihkan cache konfigurasi dengan `php artisan config:clear` atau bangun ulang dengan `php artisan config:cache` sesuai lingkungan. Buka ulang `/admin/dashboard` untuk merender Blade. Kunjungan Inertia dari tab lama ditangani dengan navigasi halaman penuh.
 - Verifikasi mencakup build Vite, tiga tes Laravel pada SQLite terisolasi, serta login, logout, dan perbandingan Blade/React di Chrome pada 375, 768, 1024, dan 1440 px. Ukuran dan posisi elemen yang diukur sama. Perbedaan piksel di layar desktop berada pada tabel dan kurang dari 0,3% tangkapan layar.
 - Aktivasi migrasi untuk halaman lain menunggu persetujuan terpisah.
 
@@ -106,7 +107,6 @@ flowchart LR
 - `PublicLayout` menggunakan navbar dan footer bersama. Beranda mempertahankan semua section, Bento Grid berisi lima foto dan artikel resmi, serta peta mini yang tetap mengambil marker dari `/api/peta-data`.
 - Katalog tetap memakai query dan pagination Laravel, dengan parameter `search`, `category`, `cluster`, `scale`, dan `page`. Detail mempertahankan galeri, lokasi Leaflet, WhatsApp, dan rekomendasi UMKM. Blade dan React berbagi sumber data galeri.
 - URL, named route, title, dan meta description mengikuti baseline. Title dan meta description tersedia pada HTML awal. Konten React dirender di browser dan tahap ini memakai setup tanpa layanan SSR.
-- Rollback dapat dilakukan per kelompok. Set `REACT_PUBLIC_HOME=false` untuk beranda atau `REACT_PUBLIC_CATALOG=false` untuk katalog dan detail di `.env`, jalankan `php artisan config:clear`, lalu muat ulang. Permintaan Inertia lama dipindahkan ke Blade pada URL dan query yang sama.
 - Build Vite lulus tanpa perubahan dependensi pada Tahap 2. Enam tes regresi Dashboard dan halaman publik lulus dengan 89 asersi di SQLite terisolasi. Pengujian Chrome menggunakan PostgreSQL sementara terpisah untuk pencarian `ILIKE`, filter dan pagination, galeri, mini peta, navigasi Blade ↔ Inertia, serta aset. Enam tujuan URL resmi Bento Grid memberi respons HTTP 200.
 - Perbandingan 24 tangkapan layar Blade dan React pada 375, 768, 1024, serta 1440 px menunjukkan ukuran dan posisi bagian yang diukur sama, dengan selisih piksel di bawah 0,5% per pasangan.
 - Input cari dan tab pada panel mini peta beranda memang bersifat statis pada baseline Blade. Tahap 2 mempertahankan perilaku asal. Fitur pencarian dan filter katalog tetap aktif.
@@ -119,7 +119,6 @@ flowchart LR
 - Integrasi React melepas instance Leaflet, layer, event marker, `ResizeObserver`, timer, dan request aktif saat halaman dilepas. Koordinat di luar rentang atau bukan angka diabaikan di frontend. Marker dengan ID yang sama ditampilkan sekali. Kegagalan request memakai pesan dan alur coba ulang yang sama.
 - Build Vite lulus tanpa dependensi tambahan. Delapan tes regresi Tahap 1–3 lulus dengan 127 asersi pada SQLite terisolasi. Pengujian Chrome memakai PostgreSQL sementara terpisah dan mencakup pencarian nama/alamat, filter, legenda, arsiran, marker, popup, zoom, resize, data kosong, data tidak valid, kegagalan request, serta navigasi Blade ↔ Inertia.
 - Perbandingan Blade dan React pada 375, 768, 1024, dan 1440 px memakai data, ukuran viewport, zoom, dan cakupan peta yang sama. Posisi serta ukuran bagian yang diukur sama, dengan selisih piksel di bawah 0,01%. Perbandingan tambahan pada 1440 px memakai kondisi popup dan arsiran aktif.
-- Rollback: set `REACT_PUBLIC_MAP=false` di `.env`, jalankan `php artisan config:clear`, lalu muat ulang `/peta`. Permintaan Inertia dari tab lama beralih ke Blade pada URL beserta query string semula. Set kembali ke `true` untuk mengaktifkan React. Flag beranda, katalog, dan Dashboard tetap independen.
 
 ### 4.4 Transisi manajemen admin dan clustering
 
@@ -130,14 +129,12 @@ flowchart LR
 - **4C — Clustering.** Halaman menampilkan kesiapan dataset, pengaturan `k`, hasil lima atribut, dan riwayat run. Form mencegah submit paralel dari halaman. Implementasi backend tetap memakai pelatihan ulang melalui `fit_predict` dengan random seed 42. Proyek belum memiliki endpoint prediksi mandiri atau penyimpanan berkas model. Pesan kegagalan internal untuk React memberi ringkasan, sementara detail tersedia di log.
 - **Verifikasi.** Build Vite dan seluruh suite lulus dengan 20 tes dan 287 asersi. Pengujian browser memakai PostgreSQL terpisah dan penyimpanan foto sementara. Dataset yang sama menghasilkan 13 penempatan identik pada dua klaster dengan cost 0,00 untuk training Blade, training React, dan retraining React. Dataset kosong memicu pesan kegagalan. Submit ganda dari UI menghasilkan satu request.
 - **Windows.** Untuk pengujian server PHP bawaan dengan konfigurasi XAMPP `variables_order=GPCS`, jalankan server dengan `-d variables_order=EGPCS` agar proses Python mewarisi `SystemRoot`. Pengaturan pengujian ini dipakai tanpa mengubah `KModesService`, skrip Python, atau konfigurasi proyek.
-- **Rollback.** Set `REACT_ADMIN_UMKM=false` untuk seluruh halaman UMKM atau `REACT_ADMIN_CLUSTERING=false` untuk clustering di `.env`, jalankan `php artisan config:clear`, lalu muat ulang. Jika flag berubah saat tab React lama terbuka, navigasi kembali ke Blade memakai URL dan query semula. Flagnya independen dan dapat dikembalikan ke `true`.
 - **Tampilan.** Perbandingan 40 screenshot Blade dan React untuk daftar, tambah, edit, detail, serta clustering dilakukan pada 375, 768, 1024, dan 1440 px. Geometri yang diukur sama. Selisih piksel terbesar 0,012%.
 
 ### 4.5 Transisi login, otorisasi, dan finalisasi
 
 **Status per 9 Desember 2026:** seluruh halaman yang tersedia telah dimigrasikan pada branch `feature/react-migration`. Login, beranda, katalog, detail publik, peta, Dashboard Admin, manajemen UMKM, dan clustering memakai React + Inertia secara default. Root Blade Inertia dan renderer Blade lama dipertahankan.
 
-- **Login.** Tetap memakai validasi dan sesi Laravel, CSRF, remember me, flash logout, dan redirect tujuan awal. Untuk mengganti renderer login, set `REACT_AUTH_LOGIN=false` lalu jalankan `php artisan config:clear`.
 - **Otorisasi.** Seluruh 11 definisi rute `/admin` menggunakan autentikasi dan pemeriksaan role `admin` dari kolom `users.role`, sebelum binding data dan controller. Pemeriksaan mencakup resolver koordinat, mutasi UMKM, dan training. Akun non-admin tetap dapat membuka halaman publik. Login pengelola hanya menerima akun admin.
 - **Tampilan.** Perbandingan Blade dan React mencakup semua halaman pada 375, 768, 1024, dan 1440 px. Login identik piksel pada empat lebar. Geometri bagian yang diukur pada halaman lain tetap sama.
 - **Pengujian akhir.** Build Vite lulus. Seluruh suite lulus dengan **25 tes dan 386 asersi**. Integrasi memakai PostgreSQL terisolasi, penyimpanan foto sementara, dan runner Python yang sama. Training Blade, React, dan retraining memberi 13 penempatan identik, dua klaster, dan cost 0,00 dengan seed 42. Chrome juga memverifikasi login, logout, CRUD, peta, dan navigasi berulang. Keenam instance peta yang dilepas dapat dikumpulkan kembali dan request aktif dibatalkan.
@@ -176,7 +173,15 @@ Build Vite, seluruh suite dengan PostgreSQL terisolasi, dan tujuh mekanisme roll
 
 Pemeriksaan PostgreSQL yang dikonfigurasi aplikasi dilakukan dalam transaksi read-only. Satu akun demo lama masih memiliki role admin dan hash yang cocok dengan kata sandi bawaan historis. Nilai kredensial tidak dicatat. Penanganan akun tersebut memerlukan persetujuan terpisah sebelum merge. Seeder aktual hanya membuat akun admin jika diberi konfigurasi secara eksplisit pada lingkungan lokal atau testing.
 
-Konfigurasi PHP Windows tercantum di [README](README.md#php-dan-k-modes-pada-windows), termasuk cURL untuk tautan pendek, `variables_order=EGPCS`, dan pewarisan `SystemRoot`. Mekanisme rollback Blade tetap berlaku sementara.
+Konfigurasi PHP Windows tercantum di [README](README.md#php-dan-k-modes-pada-windows), termasuk cURL untuk tautan pendek, `variables_order=EGPCS`, dan pewarisan `SystemRoot`. Pada saat review tersebut, fallback Blade masih tersedia.
+
+### 4.8 Full React Cleanup
+
+- React + Inertia menjadi frontend tunggal untuk seluruh halaman aplikasi. Controller tetap meneruskan props eksplisit. URL, named routes, metadata, otorisasi, database, dan algoritma K-Modes mengikuti implementasi sebelum cleanup.
+- Cleanup menghapus 13 template dan layout Blade lama, tujuh sakelar renderer, middleware fallback, serta entry dan bootstrap JavaScript lama. Tiga root Blade Inertia dan stylesheet React tetap aktif. Aset gambar, Leaflet, pengaturan PHP Windows, dan dependensi tetap tersedia.
+- Checkpoint Git lokal `checkpoint/pre-full-react-cleanup` menunjuk ke `e3ab43c`. Pemulihan versi dilakukan dengan merilis ulang kode dan aset dari commit tersebut.
+- Build Vite lulus. Suite lengkap lulus dengan 33 tes dan 578 asersi dengan SQLite in-memory dan PostgreSQL 16 terisolasi. Audit npm dan Composer masing-masing melaporkan nol advisori.
+- Chrome memverifikasi halaman publik dan admin, login, filter, paginasi, galeri, CRUD dengan foto sementara, serta interaksi Leaflet. Enam siklus peta melepas instance dan listener resize, dan request aktif dibatalkan saat keluar dari halaman. Screenshot login pada 375, 768, 1024, dan 1440 px identik dengan baseline. Training dan retraining pada fixture 13 UMKM memberi penempatan yang sama pada dua klaster dengan cost 0,00.
 
 ## 5. Sitemap dan navigasi
 
@@ -417,7 +422,7 @@ Route admin dilindungi auth dan otorisasi admin. Form mutasi menggunakan CSRF; P
 | NFR-04 | Keandalan | Training gagal tidak menghapus model aktif; transaksi hasil dan logging kegagalan |
 | NFR-05 | Responsivitas | UI dapat digunakan pada desktop, tablet dan smartphone |
 | NFR-06 | Aksesibilitas | Kontras cukup, label, keyboard, alt text dan fokus terlihat; legenda tidak hanya bergantung pada warna |
-| NFR-07 | Maintainability | MVC + service, komponen Blade reusable, konfigurasi di env/config, dependency lockfile |
+| NFR-07 | Maintainability | MVC + service, komponen React reusable, konfigurasi di env/config, dependency lockfile |
 | NFR-08 | Reproduksibilitas | Versi model, parameter, urutan fitur dan snapshot/hash dataset tercatat |
 | NFR-09 | Operasional | Backup PostgreSQL dan artifact privat; uji pemulihan; deployment mendukung PHP dan Python |
 | NFR-10 | Peta | Atribusi penyedia tile sesuai ketentuan; kegagalan tile tidak menghilangkan informasi daftar usaha |
@@ -492,7 +497,7 @@ Gunakan PRD ini sebagai konteks produk, bukan perintah membangun ulang proyek. U
 
 1. Baca hanya file relevan, periksa struktur existing dan versi dependensi.
 2. Pertahankan Laravel, React + Inertia, Vite, Tailwind, dan PostgreSQL.
-3. Pertahankan fallback Blade sementara. Perubahan database, desain global, dan penghapusan fallback memerlukan persetujuan.
+3. Pertahankan root Blade Inertia yang dipakai aplikasi. Perubahan database atau desain global memerlukan persetujuan.
 4. Gunakan nama kolom aktual. Jika perlu migration baru, jelaskan alasan, dampak dan rencana rollback; jangan mengubah database operasional secara destruktif.
 5. Jangan mengakses atau mencetak kredensial `.env`; jangan memasukkan data sensitif ke repo.
 6. Pertahankan fitur yang sudah berfungsi. Gunakan komponen existing dan hindari kode duplikat.

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import AdminLink from '../../../components/admin/AdminLink';
+import { Link } from '@inertiajs/react';
 import AdminLayout from '../../../layouts/AdminLayout';
 import useAdminLeaflet from '../../../hooks/useAdminLeaflet';
 
@@ -25,10 +25,10 @@ export default function Show({ business }) {
                         </div>
 
                         <div className="flex items-center gap-2">
-                            <AdminLink href={business.editUrl} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                            <Link href={business.editUrl} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 Edit Data
-                            </AdminLink>
+                            </Link>
                             <a href={business.publicUrl} target="_blank" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                 Halaman Publik

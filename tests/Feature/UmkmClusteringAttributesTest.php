@@ -37,13 +37,12 @@ class UmkmClusteringAttributesTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get(route('admin.umkm.create'));
 
-        $response->assertStatus(200);
-        $response->assertSee('Atribut Kategorikal Clustering K-Modes');
-        $response->assertSee('name="product_type"', false);
-        $response->assertSee('name="market_reach"', false);
-        $response->assertSee('name="service_type"', false);
-        $response->assertSee('name="business_legality"', false);
-        $response->assertSee('name="ownership_status"', false);
+        $response->assertOk()->assertInertia(fn ($page) => $page->component('Admin/Umkm/Form')
+            ->has('options.product_type')
+            ->has('options.market_reach')
+            ->has('options.service_type')
+            ->has('options.business_legality')
+            ->has('options.ownership_status'));
     }
 
     /**
@@ -127,8 +126,8 @@ class UmkmClusteringAttributesTest extends TestCase
         ]);
 
         $editResponse = $this->actingAs($this->admin)->get(route('admin.umkm.edit', $umkm->id));
-        $editResponse->assertStatus(200);
-        $editResponse->assertSee('value="pakaian"', false);
+        $editResponse->assertOk()->assertInertia(fn ($page) => $page->component('Admin/Umkm/Form')
+            ->where('values.product_type', 'pakaian'));
 
         // Update attributes: perluas jangkauan ke internasional
         $updateResponse = $this->actingAs($this->admin)->put(route('admin.umkm.update', $umkm->id), [
@@ -163,13 +162,13 @@ class UmkmClusteringAttributesTest extends TestCase
 
         // Akses admin show
         $adminShow = $this->actingAs($this->admin)->get(route('admin.umkm.show', $umkm->id));
-        $adminShow->assertStatus(200);
-        $adminShow->assertSee($umkm->name);
+        $adminShow->assertOk()->assertInertia(fn ($page) => $page->component('Admin/Umkm/Show')
+            ->where('business.name', $umkm->name));
 
         // Akses public detail
         $publicDetail = $this->get(route('public.detail', $umkm->slug));
-        $publicDetail->assertStatus(200);
-        $publicDetail->assertSee($umkm->name);
+        $publicDetail->assertOk()->assertInertia(fn ($page) => $page->component('Public/Detail')
+            ->where('business.name', $umkm->name));
     }
 
     /**

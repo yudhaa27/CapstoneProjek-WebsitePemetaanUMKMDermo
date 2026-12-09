@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\HandleDashboardInertiaRequests;
+use App\Http\Middleware\HandleAdminInertiaRequests;
 use App\Models\BusinessCategory;
 use App\Models\ClusterRun;
 use App\Models\Umkm;
@@ -24,17 +24,14 @@ class AdminDashboardMigrationTest extends TestCase
         $this->artisan('migrate')->assertSuccessful();
     }
 
-    public function test_guests_are_redirected_with_both_dashboard_renderers(): void
+
+    public function test_guests_are_redirected_to_login(): void
     {
-        foreach ([true, false] as $enabled) {
-            config(['frontend.react_admin_dashboard' => $enabled]);
-            $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
-        }
+        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
     }
 
     public function test_dashboard_returns_explicit_inertia_props_after_login(): void
     {
-        config(['frontend.react_admin_dashboard' => true]);
         $admin = User::factory()->create(['role' => 'admin']);
         $category = BusinessCategory::create(['name' => 'Kerajinan', 'slug' => 'kerajinan']);
         $business = Umkm::create([
@@ -55,7 +52,7 @@ class AdminDashboardMigrationTest extends TestCase
 
         $this->get(route('admin.dashboard'), [
             'X-Inertia' => 'true',
-            'X-Inertia-Version' => app(HandleDashboardInertiaRequests::class)->version(request()) ?? '',
+            'X-Inertia-Version' => app(HandleAdminInertiaRequests::class)->version(request()) ?? '',
         ])
             ->assertOk()
             ->assertHeader('X-Inertia', 'true')
@@ -75,21 +72,15 @@ class AdminDashboardMigrationTest extends TestCase
         $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
     }
 
-    public function test_rollback_renders_blade_on_the_same_authenticated_route(): void
-    {
-        config(['frontend.react_admin_dashboard' => false]);
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        $this->get(route('admin.dashboard'), [
-            'X-Inertia' => 'true',
-            'X-Inertia-Version' => app(HandleDashboardInertiaRequests::class)->version(request()) ?? '',
-        ])
-            ->assertStatus(409)
-            ->assertHeader('X-Inertia-Location', route('admin.dashboard'));
+    public function test_direct_dashboard_visit_loads_the_admin_inertia_root(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
 
         $this->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertViewIs('admin.dashboard')
-            ->assertSee('Belum ada data UMKM yang tersimpan.');
+            ->assertHeader('Vary', 'X-Inertia')
+            ->assertViewIs('inertia')
+            ->assertInertia(fn ($page) => $page->component('Admin/Dashboard')->where('totalUmkm', 0));
     }
 }

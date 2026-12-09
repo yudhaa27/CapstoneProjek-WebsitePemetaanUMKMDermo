@@ -4,7 +4,7 @@ namespace App\Http\Middleware;
 
 use Inertia\Middleware;
 
-class HandleDashboardInertiaRequests extends Middleware
+class HandleAdminInertiaRequests extends Middleware
 {
     protected $rootView = 'inertia';
 }

@@ -77,27 +77,23 @@ class AdminAuthorizationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admin_gets_the_same_access_with_each_renderer(): void
+
+    public function test_admin_can_open_every_admin_page(): void
     {
         $business = $this->business();
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        foreach ([true, false] as $react) {
-            config([
-                'frontend.react_admin_dashboard' => $react,
-                'frontend.react_admin_umkm' => $react,
-                'frontend.react_admin_clustering' => $react,
-            ]);
-            foreach ([
-                route('admin.dashboard'),
-                route('admin.umkm.index'),
-                route('admin.umkm.create'),
-                route('admin.umkm.show', $business),
-                route('admin.umkm.edit', $business),
-                route('admin.cluster.index'),
-            ] as $url) {
-                $this->get($url)->assertOk();
-            }
+        foreach ([
+            'admin.dashboard' => 'Admin/Dashboard',
+            'admin.umkm.index' => 'Admin/Umkm/Index',
+            'admin.umkm.create' => 'Admin/Umkm/Form',
+            'admin.umkm.show' => 'Admin/Umkm/Show',
+            'admin.umkm.edit' => 'Admin/Umkm/Form',
+            'admin.cluster.index' => 'Admin/Cluster/Index',
+        ] as $route => $component) {
+            $parameters = in_array($route, ['admin.umkm.show', 'admin.umkm.edit']) ? $business : [];
+            $this->get(route($route, $parameters))->assertOk()->assertViewIs('inertia')
+                ->assertInertia(fn ($page) => $page->component($component));
         }
     }
 

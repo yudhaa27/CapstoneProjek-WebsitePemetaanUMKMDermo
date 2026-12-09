@@ -1,4 +1,4 @@
-import PublicLink from './PublicLink';
+import { Link } from '@inertiajs/react';
 export default function CatalogCard({ business }) {
     return (
         <div className="bg-white rounded-[26px] border border-[#E2EDF9] shadow-[0_8px_30px_rgba(11,42,74,0.04)] hover:shadow-[0_20px_40px_rgba(11,42,74,0.09)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group overflow-hidden">
@@ -50,9 +50,9 @@ export default function CatalogCard({ business }) {
                 <div className="p-6">
 
                     <h2 className="font-serif-title text-xl font-bold text-[#0B2A4A] group-hover:text-[#1E5AA8] transition-colors leading-snug line-clamp-1">
-                        <PublicLink group="catalog" href={business.detailUrl}>
+                        <Link href={business.detailUrl}>
                             {business.name}
-                        </PublicLink>
+                        </Link>
                     </h2>
 
                     <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
@@ -99,11 +99,11 @@ export default function CatalogCard({ business }) {
                     <span className="text-[11px] text-slate-400 font-medium">Pelayanan Toko</span>
                 )}
 
-                <PublicLink group="catalog" href={business.detailUrl}
+                <Link href={business.detailUrl}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#EAF3FB] hover:bg-[#1E5AA8] text-[#1E5AA8] hover:text-white text-xs font-bold transition-all shadow-xs">
                     <span>Rincian & Peta</span>
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"/></svg>
-                </PublicLink>
+                </Link>
             </div>
 
         </div>

@@ -6,8 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\UmkmController;
 use App\Http\Middleware\EnsureUserIsAdmin;
-use App\Http\Middleware\HandleDashboardInertiaRequests;
-use App\Http\Middleware\HandleAdminManagementInertiaRequests;
+use App\Http\Middleware\HandleAdminInertiaRequests;
 use App\Http\Middleware\HandlePublicInertiaRequests;
 use App\Http\Middleware\HandleLoginInertiaRequests;
 use Illuminate\Support\Facades\Route;
@@ -41,18 +40,16 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // ==========================================
 // RUTE ADMIN (Memerlukan Autentikasi)
 // ==========================================
-Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->middleware(HandleDashboardInertiaRequests::class)
-        ->name('dashboard');
+Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::class, HandleAdminInertiaRequests::class])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
     // CRUD UMKM & Smart Location Resolver
-    Route::post('/umkm/resolve-location', [UmkmController::class, 'resolveLocation'])->name('umkm.resolve-location');
-    Route::resource('umkm', UmkmController::class)->middleware(HandleAdminManagementInertiaRequests::class);
+    Route::post('/umkm/resolve-location', [UmkmController::class, 'resolveLocation'])
+        ->withoutMiddleware(HandleAdminInertiaRequests::class)
+        ->name('umkm.resolve-location');
+    Route::resource('umkm', UmkmController::class);
 
     // K-Modes Clustering
-    Route::middleware(HandleAdminManagementInertiaRequests::class)->group(function () {
-        Route::get('/cluster', [ClusterController::class, 'index'])->name('cluster.index');
-        Route::post('/cluster/run', [ClusterController::class, 'run'])->name('cluster.run');
-    });
+    Route::get('/cluster', [ClusterController::class, 'index'])->name('cluster.index');
+    Route::post('/cluster/run', [ClusterController::class, 'run'])->name('cluster.run');
 });

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\HandleAdminManagementInertiaRequests;
+use App\Http\Middleware\HandleAdminInertiaRequests;
 use App\Models\BusinessCategory;
 use App\Models\Umkm;
 use App\Models\User;
@@ -20,7 +20,6 @@ class AdminUmkmMigrationTest extends TestCase
             'database.default' => 'sqlite',
             'database.connections.sqlite.database' => ':memory:',
             'database.connections.sqlite.url' => null,
-            'frontend.react_admin_umkm' => true,
         ]);
         $this->withoutVite();
         $this->artisan('migrate')->assertSuccessful();
@@ -102,15 +101,20 @@ class AdminUmkmMigrationTest extends TestCase
         $this->assertModelMissing($business);
     }
 
-    public function test_rollback_renders_blade_and_preserves_query_on_inertia_visit(): void
+
+    public function test_admin_directory_preserves_pagination_and_location_resolver_returns_json(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
-        config(['frontend.react_admin_umkm' => false]);
         $url = route('admin.umkm.index', ['status' => 'published', 'page' => 2]);
 
-        $this->get($url)->assertOk()->assertViewIs('admin.umkm.index');
-        $this->get($url, $this->inertiaHeaders())->assertStatus(409)->assertHeader('X-Inertia-Location', $url);
-        $this->get(route('admin.umkm.create'))->assertOk()->assertViewIs('admin.umkm.create');
+        $this->get($url)->assertOk()->assertViewIs('inertia');
+        $response = $this->get($url, $this->inertiaHeaders())->assertOk()
+            ->assertJsonPath('component', 'Admin/Umkm/Index')
+            ->assertJsonPath('props.pagination.currentPage', 2)
+            ->assertJsonPath('props.filters.status', 'published');
+        parse_str(parse_url($response->json('url'), PHP_URL_QUERY), $query);
+        $this->assertEquals(['status' => 'published', 'page' => '2'], $query);
+        $this->get(route('admin.umkm.create'))->assertOk()->assertViewIs('inertia');
 
         $this->postJson(route('admin.umkm.resolve-location'), ['url' => '-7.803450,111.986120'])
             ->assertOk()->assertJsonPath('lat', -7.80345)->assertJsonPath('lng', 111.98612);
@@ -120,7 +124,7 @@ class AdminUmkmMigrationTest extends TestCase
     {
         return [
             'X-Inertia' => 'true',
-            'X-Inertia-Version' => app(HandleAdminManagementInertiaRequests::class)->version(request()) ?? '',
+            'X-Inertia-Version' => app(HandleAdminInertiaRequests::class)->version(request()) ?? '',
         ];
     }
 

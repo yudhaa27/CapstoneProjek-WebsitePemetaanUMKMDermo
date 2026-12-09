@@ -17,7 +17,6 @@ class LoginMigrationTest extends TestCase
             'database.default' => 'sqlite',
             'database.connections.sqlite.database' => ':memory:',
             'database.connections.sqlite.url' => null,
-            'frontend.react_auth_login' => true,
         ]);
         $this->withoutVite();
         $this->artisan('migrate')->assertSuccessful();
@@ -60,15 +59,15 @@ class LoginMigrationTest extends TestCase
         $this->get($login, $this->headers())->assertJsonPath('props.info', 'Anda telah berhasil keluar.');
     }
 
-    public function test_login_rollback_keeps_existing_blade_and_session_flash(): void
+
+    public function test_login_exposes_session_flash_on_a_direct_visit(): void
     {
-        config(['frontend.react_auth_login' => false]);
         $login = route('login', ['from' => 'admin']);
 
-        $this->withSession(['info' => 'Sesi berakhir', '_flash' => ['old' => ['info'], 'new' => []]])
-            ->get($login, $this->headers())
-            ->assertStatus(409)->assertHeader('X-Inertia-Location', $login);
-        $this->get($login)->assertOk()->assertViewIs('admin.auth.login')->assertSee('Sesi berakhir');
+        $this->withSession(['info' => 'Sesi berakhir'])->get($login)
+            ->assertOk()
+            ->assertViewIs('login-inertia')
+            ->assertInertia(fn ($page) => $page->component('Auth/Login')->where('info', 'Sesi berakhir'));
     }
 
     private function headers(): array

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\HandleAdminManagementInertiaRequests;
+use App\Http\Middleware\HandleAdminInertiaRequests;
 use App\Models\BusinessCategory;
 use App\Models\ClusterAssignment;
 use App\Models\ClusterRun;
@@ -22,7 +22,6 @@ class AdminClusteringMigrationTest extends TestCase
             'database.default' => 'sqlite',
             'database.connections.sqlite.database' => ':memory:',
             'database.connections.sqlite.url' => null,
-            'frontend.react_admin_clustering' => true,
         ]);
         $this->withoutVite();
         $this->artisan('migrate')->assertSuccessful();
@@ -80,7 +79,7 @@ class AdminClusteringMigrationTest extends TestCase
             ->assertDontSee('private model file location');
     }
 
-    public function test_internal_training_errors_stay_out_of_inertia_and_rollback_stays_available(): void
+    public function test_internal_training_errors_stay_out_of_inertia(): void
     {
         Exceptions::fake();
         $this->actingAs(User::factory()->create(['role' => 'admin']));
@@ -93,18 +92,13 @@ class AdminClusteringMigrationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('props.layout.error', 'Gagal menjalankan clustering. Periksa log aplikasi.')
             ->assertDontSee('C:/internal/model.bin');
-
-        config(['frontend.react_admin_clustering' => false]);
-        $legacy = route('admin.cluster.index', ['page' => 2]);
-        $this->get($legacy)->assertOk()->assertViewIs('admin.cluster.index');
-        $this->get($legacy, $this->inertiaHeaders())->assertStatus(409)->assertHeader('X-Inertia-Location', $legacy);
     }
 
     private function inertiaHeaders(): array
     {
         return [
             'X-Inertia' => 'true',
-            'X-Inertia-Version' => app(HandleAdminManagementInertiaRequests::class)->version(request()) ?? '',
+            'X-Inertia-Version' => app(HandleAdminInertiaRequests::class)->version(request()) ?? '',
         ];
     }
 }

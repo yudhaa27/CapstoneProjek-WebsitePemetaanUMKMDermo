@@ -5,7 +5,7 @@ Aplikasi untuk mendata UMKM, menampilkan direktori dan persebaran usaha di Kelur
 ## Arsitektur
 
 - Laravel 12 mengelola route, sesi, CSRF, validasi, akses admin, dan penyimpanan PostgreSQL.
-- React 19 + Inertia adalah frontend resmi untuk halaman publik, login, dan admin. Vite 6 serta Tailwind CSS membangun aset. Root Blade Inertia menyiapkan HTML awal. Template Blade lama menyediakan fallback sementara.
+- React 19 + Inertia merender seluruh halaman publik, login, dan admin. Vite 6 membangun entry `resources/js/inertia.jsx` dan stylesheet bersama `resources/css/app.css`. Root Blade Inertia untuk publik, login, dan admin memuat HTML awal, metadata, dan aset masing-masing.
 - Leaflet 1.9.4 menampilkan peta utama dan peta mini. Peta utama dan beranda menggunakan `/api/peta-data`. Form admin memakai pemilih koordinat dan resolver lokasi yang sudah ada.
 - Laravel meneruskan lima atribut kategorikal ke skrip Python melalui stdin dan membaca hasil JSON. K-Modes memakai seed 42. Riwayat dan penempatan klaster disimpan di PostgreSQL. Implementasi saat ini menjalankan `fit_predict` untuk dataset pelatihan setiap kali training dijalankan.
 
@@ -22,23 +22,13 @@ Aplikasi untuk mendata UMKM, menampilkan direktori dan persebaran usaha di Kelur
 
 Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipakai server, aktifkan `extension=curl` untuk resolver tautan pendek dan set `variables_order=EGPCS` agar PHP dapat meneruskan lingkungan ke Python. Proses PHP dan Python harus mewarisi `SystemRoot` Windows. Mulai ulang server dan verifikasi cURL dengan `php --ri curl`. Untuk PHP built-in server dengan cURL yang belum aktif di konfigurasi, gunakan `php -d extension=curl -d variables_order=EGPCS -S 127.0.0.1:8000 -t public`.
 
-## Rollback per kelompok
+## Deploy setelah cleanup
 
-Set flag yang sesuai ke `false` di `.env`, jalankan `php artisan config:clear`, lalu muat ulang. Set kembali ke `true` untuk React. Otorisasi admin berlaku pada kedua renderer.
-
-| Flag | Rute |
-|---|---|
-| `REACT_AUTH_LOGIN` | `/login` |
-| `REACT_PUBLIC_HOME` | `/` |
-| `REACT_PUBLIC_CATALOG` | `/umkm`, `/umkm/{slug}` |
-| `REACT_PUBLIC_MAP` | `/peta` |
-| `REACT_ADMIN_DASHBOARD` | `/admin/dashboard` |
-| `REACT_ADMIN_UMKM` | `/admin/umkm` dan halaman manajemennya |
-| `REACT_ADMIN_CLUSTERING` | `/admin/cluster` |
+Bangun ulang aset dan segarkan cache konfigurasi, route, serta view dengan `php artisan optimize:clear` pada lingkungan yang dituju. Entri konfigurasi lama untuk memilih renderer dapat dihapus dari konfigurasi deployment. Jika perlu memulihkan versi sebelum cleanup, rilis ulang kode dan aset dari checkpoint Git `checkpoint/pre-full-react-cleanup`.
 
 ## Pengujian dan status
 
-Jalankan `npm run build` dan `php artisan test` dengan PostgreSQL pengujian yang terisolasi dan Python yang tersedia. Suite lama menjalankan training dan memodifikasi data. Gunakan database dan foto khusus pengujian. Untuk asersi Blade pada suite lama, set `REACT_ADMIN_UMKM=false` dan `REACT_PUBLIC_CATALOG=false` di lingkungan tes. Tes migrasi memilih renderer masing-masing.
+Jalankan `npm run build` dan `php artisan test` dengan koneksi khusus PostgreSQL pengujian dan Python yang tersedia. Siapkan schema di database uji dengan `php artisan migrate` dan isi fixture sintetis, termasuk admin, kategori, dan minimal tiga UMKM dengan lima atribut clustering lengkap. Sebagian tes memakai SQLite in-memory, sedangkan tes integrasi K-Modes memakai database uji yang dikonfigurasi. Tes upload memakai disk palsu. Untuk smoke test browser, gunakan database dan direktori foto sementara.
 
 CRUD kategori dan prediksi UMKM individual masih berada di backlog. Lihat [PRD](PRD.md) untuk status migrasi, hasil audit, dan hasil cleanup.
 

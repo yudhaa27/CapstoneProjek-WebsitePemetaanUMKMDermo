@@ -1,4 +1,4 @@
-import PublicLink from '../../components/public/PublicLink';
+import { Link } from '@inertiajs/react';
 import { useRef } from 'react';
 import BusinessGallery from '../../components/public/BusinessGallery';
 import { usePublicLeaflet } from '../../hooks/usePublicLeaflet';
@@ -14,9 +14,9 @@ export default function Detail({ layout, business, location, gallery, related })
             <div className="bg-white border-b border-[#DCE7F2]/80">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
                     <nav className="flex items-center gap-2 text-xs text-slate-500">
-                        <PublicLink group="home" href={urls.home} className="hover:text-[#1E5AA8] font-medium transition">Beranda</PublicLink>
+                        <Link href={urls.home} className="hover:text-[#1E5AA8] font-medium transition">Beranda</Link>
                         <span className="text-slate-300">/</span>
-                        <PublicLink group="catalog" href={urls.catalog} className="hover:text-[#1E5AA8] font-medium transition">Katalog UMKM</PublicLink>
+                        <Link href={urls.catalog} className="hover:text-[#1E5AA8] font-medium transition">Katalog UMKM</Link>
                         <span className="text-slate-300">/</span>
                         <span className="text-[#0B2A4A] font-bold truncate">{business.name}</span>
                     </nav>
@@ -132,9 +132,9 @@ export default function Detail({ layout, business, location, gallery, related })
                                     <span>Lihat Lokasi di Peta</span>
                                 </a>
 
-                                <PublicLink group="catalog" href={urls.catalog} className="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-2xl border border-[#DCE7F2] text-slate-600 hover:text-[#0B2A4A] hover:bg-slate-50 font-bold text-xs sm:text-sm transition">
+                                <Link href={urls.catalog} className="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-2xl border border-[#DCE7F2] text-slate-600 hover:text-[#0B2A4A] hover:bg-slate-50 font-bold text-xs sm:text-sm transition">
                                     <span>&larr; Kembali ke Katalog</span>
-                                </PublicLink>
+                                </Link>
                             </div>
                         </div>
                     </div>
@@ -171,10 +171,10 @@ export default function Detail({ layout, business, location, gallery, related })
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E5AA8] block">Rekomendasi Lainnya</span>
                                 <h2 className="font-serif-title text-2xl font-bold text-[#0B2A4A] mt-0.5">Usaha Serupa di Kelurahan Dermo</h2>
                             </div>
-                            <PublicLink group="catalog" href={business.categoryUrl} className="text-xs font-bold text-[#1E5AA8] hover:underline flex items-center gap-1">
+                            <Link href={business.categoryUrl} className="text-xs font-bold text-[#1E5AA8] hover:underline flex items-center gap-1">
                                 <span>Lihat Semua {business.category}</span>
                                 <span>&rarr;</span>
-                            </PublicLink>
+                            </Link>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -205,10 +205,10 @@ export default function Detail({ layout, business, location, gallery, related })
 
                                     <div className="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs">
                                         <span className="text-slate-400 font-medium capitalize">Skala: {rel.scale}</span>
-                                        <PublicLink group="catalog" href={rel.detailUrl} className="font-bold text-[#1E5AA8] hover:underline flex items-center gap-1">
+                                        <Link href={rel.detailUrl} className="font-bold text-[#1E5AA8] hover:underline flex items-center gap-1">
                                             <span>Lihat Profil</span>
                                             <span>&rarr;</span>
-                                        </PublicLink>
+                                        </Link>
                                     </div>
                                 </div>
                             ))}

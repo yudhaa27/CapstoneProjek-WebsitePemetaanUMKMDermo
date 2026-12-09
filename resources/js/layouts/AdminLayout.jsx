@@ -1,3 +1,4 @@
+import { Head, Link } from '@inertiajs/react';
 import AdminSidebar from '../components/admin/AdminSidebar';
 import useAdminLayout from '../hooks/useAdminLayout';
 
@@ -16,10 +17,10 @@ export default function AdminLayout({ children }) {
                     </h1>
 
                     <div className="flex items-center gap-3">
-                        <AdminLink href={links.create} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                        <Link href={links.create} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>
                             Tambah UMKM
-                        </AdminLink>
+                        </Link>
                     </div>
                 </header>
 
@@ -57,5 +58,3 @@ export default function AdminLayout({ children }) {
         </>
     );
 }
-import { Head } from '@inertiajs/react';
-import AdminLink from '../components/admin/AdminLink';

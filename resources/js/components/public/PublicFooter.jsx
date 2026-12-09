@@ -1,4 +1,4 @@
-import PublicLink from './PublicLink';
+import { Link } from '@inertiajs/react';
 export default function PublicFooter({ urls, logo, year }) {
     return (
         <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 mt-20">
@@ -21,9 +21,9 @@ export default function PublicFooter({ urls, logo, year }) {
                         <div>
                             <h3 className="text-sm font-semibold text-white tracking-wider uppercase mb-4">Navigasi</h3>
                             <ul className="space-y-2.5 text-sm text-slate-400">
-                                <li><PublicLink group="home" href={urls.home} className="hover:text-white transition">Beranda Utama</PublicLink></li>
-                                <li><PublicLink group="map" href={urls.map} className="hover:text-white transition">Peta Interaktif</PublicLink></li>
-                                <li><PublicLink group="catalog" href={urls.catalog} className="hover:text-white transition">Katalog UMKM</PublicLink></li>
+                                <li><Link href={urls.home} className="hover:text-white transition">Beranda Utama</Link></li>
+                                <li><Link href={urls.map} className="hover:text-white transition">Peta Interaktif</Link></li>
+                                <li><Link href={urls.catalog} className="hover:text-white transition">Katalog UMKM</Link></li>
                                 <li><a href={urls.login} className="hover:text-white transition">Login Pengelola</a></li>
                             </ul>
                         </div>

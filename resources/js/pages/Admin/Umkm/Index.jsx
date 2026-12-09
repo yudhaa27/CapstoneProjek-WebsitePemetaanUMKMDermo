@@ -1,5 +1,4 @@
-import { router } from '@inertiajs/react';
-import AdminLink from '../../../components/admin/AdminLink';
+import { Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../layouts/AdminLayout';
 import useAdminLayout from '../../../hooks/useAdminLayout';
 import AdminPagination from '../../../components/admin/AdminPagination';
@@ -53,9 +52,9 @@ export default function Index({ businesses, categories, filters, pagination }) {
                                 Filter
                             </button>
                             {filters.active && (
-                                <AdminLink href={links.businesses} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Reset Filter">
+                                <Link href={links.businesses} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Reset Filter">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                </AdminLink>
+                                </Link>
                             )}
                         </div>
                     </form>
@@ -88,9 +87,9 @@ export default function Index({ businesses, categories, filters, pagination }) {
                                                     </div>
                                                 )}
                                                 <div>
-                                                    <AdminLink href={item.showUrl} className="font-bold text-slate-900 hover:text-[#1E5AA8] transition">
+                                                    <Link href={item.showUrl} className="font-bold text-slate-900 hover:text-[#1E5AA8] transition">
                                                         {item.name}
-                                                    </AdminLink>
+                                                    </Link>
                                                     <p className="text-xs text-slate-500 truncate max-w-xs">{item.address}</p>
                                                     {item.phone && (
                                                         <span className="text-[11px] text-slate-400">Telp: {item.phone}</span>
@@ -161,12 +160,12 @@ export default function Index({ businesses, categories, filters, pagination }) {
 
                                         <td className="px-6 py-4 text-right">
                                             <div className="inline-flex items-center gap-1">
-                                                <AdminLink href={item.showUrl} className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition" title="Lihat Detail">
+                                                <Link href={item.showUrl} className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition" title="Lihat Detail">
                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                                </AdminLink>
-                                                <AdminLink href={item.editUrl} className="p-1.5 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg transition" title="Edit Data">
+                                                </Link>
+                                                <Link href={item.editUrl} className="p-1.5 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg transition" title="Edit Data">
                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                                </AdminLink>
+                                                </Link>
                                                 <UmkmDeleteButton business={item} />
                                             </div>
                                         </td>
@@ -176,9 +175,9 @@ export default function Index({ businesses, categories, filters, pagination }) {
                                         <td colSpan="6" className="px-6 py-12 text-center text-slate-400">
                                             <svg className="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                             <p className="text-sm font-medium text-slate-600">Tidak ada data UMKM yang cocok dengan filter atau pencarian Anda.</p>
-                                            <AdminLink href={links.create} className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 hover:underline">
+                                            <Link href={links.create} className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 hover:underline">
                                                 + Tambah UMKM Baru
-                                            </AdminLink>
+                                            </Link>
                                         </td>
                                     </tr>
                                 )}

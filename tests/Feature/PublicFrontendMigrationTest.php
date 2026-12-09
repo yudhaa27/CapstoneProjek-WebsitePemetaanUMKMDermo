@@ -17,10 +17,6 @@ class PublicFrontendMigrationTest extends TestCase
             'database.default' => 'sqlite',
             'database.connections.sqlite.database' => ':memory:',
             'database.connections.sqlite.url' => null,
-            'frontend.react_public_home' => true,
-            'frontend.react_public_catalog' => true,
-            'frontend.react_public_map' => false,
-            'frontend.react_auth_login' => false,
         ]);
         $this->withoutVite();
         $this->artisan('migrate')->assertSuccessful();
@@ -78,26 +74,21 @@ class PublicFrontendMigrationTest extends TestCase
             ->assertJsonMissingPath('props.business.public_phone');
     }
 
-    public function test_public_rollbacks_are_independent_and_preserve_the_full_location(): void
+
+    public function test_direct_and_inertia_catalog_visits_preserve_the_full_location(): void
     {
         $category = BusinessCategory::create(['name' => 'Batik Uji', 'slug' => 'batik-uji']);
         $business = $this->business('batik-uji', $category);
         $catalogUrl = route('public.list', ['category' => $category->id, 'page' => 2]);
         $detailUrl = route('public.detail', $business->slug);
 
-        config(['frontend.react_public_catalog' => false]);
-        $this->get($catalogUrl)->assertOk()->assertViewIs('public.list')->assertHeader('Vary', 'X-Inertia');
-        $this->get($detailUrl)->assertOk()->assertViewIs('public.detail');
-        $this->get($catalogUrl, $this->inertiaHeaders())->assertStatus(409)->assertHeader('X-Inertia-Location', $catalogUrl);
-        $this->get($detailUrl, $this->inertiaHeaders())->assertStatus(409)->assertHeader('X-Inertia-Location', $detailUrl);
-        $this->get(route('public.home'), $this->inertiaHeaders())->assertJsonPath('component', 'Public/Home');
-
-        config(['frontend.react_public_home' => false, 'frontend.react_public_catalog' => true]);
-        $this->get(route('public.home'))->assertOk()->assertViewIs('public.home');
-        $this->get(route('public.home'), $this->inertiaHeaders())->assertStatus(409)->assertHeader('X-Inertia-Location', route('public.home'));
-        $this->get($detailUrl, $this->inertiaHeaders())->assertJsonPath('component', 'Public/Detail');
-        $this->get(route('public.map'))->assertOk()->assertViewIs('public.map');
-        $this->get(route('login'))->assertOk()->assertViewIs('admin.auth.login');
+        $this->get($catalogUrl)->assertOk()->assertViewIs('public-inertia')->assertHeader('Vary', 'X-Inertia')
+            ->assertInertia(fn ($page) => $page->component('Public/Catalog')->where('pagination.currentPage', 2));
+        $this->get($catalogUrl, $this->inertiaHeaders())->assertOk()
+            ->assertJsonPath('component', 'Public/Catalog')
+            ->assertJsonPath('url', '/umkm?category=' . $category->id . '&page=2');
+        $this->get($detailUrl)->assertOk()->assertViewIs('public-inertia')
+            ->assertInertia(fn ($page) => $page->component('Public/Detail'));
     }
 
     private function inertiaHeaders(): array

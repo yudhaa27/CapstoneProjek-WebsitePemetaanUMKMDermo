@@ -1,4 +1,4 @@
-import PublicLink from './PublicLink';
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 const active = 'text-[#1E5AA8] bg-[#EAF3FB]';
@@ -13,24 +13,24 @@ export default function PublicNavbar({ urls, logo, authenticated, currentRoute }
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-20">
 
-                        <PublicLink group="home" href={urls.home} onClick={() => setMenuOpen(false)} className="flex items-center gap-3.5">
+                        <Link href={urls.home} onClick={() => setMenuOpen(false)} className="flex items-center gap-3.5">
                             <img src={logo} alt="" width="500" height="500" className="size-11 shrink-0 object-contain" />
                             <div>
                                 <span className="text-xl font-extrabold text-[#0B2A4A] tracking-tight block leading-tight">UMKM Dermo</span>
                                 <span className="text-xs font-semibold text-[#1E5AA8] block leading-none">Kel. Dermo • Kota Kediri</span>
                             </div>
-                        </PublicLink>
+                        </Link>
 
                         <nav className="hidden md:flex items-center gap-2">
-                            <PublicLink group="home" href={urls.home} onClick={() => setMenuOpen(false)} className={"px-4 py-2 rounded-full text-sm font-semibold transition-colors " + navClass("public.home")}>
+                            <Link href={urls.home} onClick={() => setMenuOpen(false)} className={"px-4 py-2 rounded-full text-sm font-semibold transition-colors " + navClass("public.home")}>
                                 Beranda
-                            </PublicLink>
-                            <PublicLink group="map" href={urls.map} onClick={() => setMenuOpen(false)} className={"px-4 py-2 rounded-full text-sm font-semibold transition-colors " + navClass("public.map")}>
+                            </Link>
+                            <Link href={urls.map} onClick={() => setMenuOpen(false)} className={"px-4 py-2 rounded-full text-sm font-semibold transition-colors " + navClass("public.map")}>
                                 Peta Persebaran
-                            </PublicLink>
-                            <PublicLink group="catalog" href={urls.catalog} onClick={() => setMenuOpen(false)} className={"px-4 py-2 rounded-full text-sm font-semibold transition-colors " + navClass("public.list")}>
+                            </Link>
+                            <Link href={urls.catalog} onClick={() => setMenuOpen(false)} className={"px-4 py-2 rounded-full text-sm font-semibold transition-colors " + navClass("public.list")}>
                                 Katalog UMKM
-                            </PublicLink>
+                            </Link>
                         </nav>
 
                         <div className="hidden md:flex items-center gap-3">
@@ -53,9 +53,9 @@ export default function PublicNavbar({ urls, logo, authenticated, currentRoute }
                     </div>
 
                     <div id="mobile-menu" className={(menuOpen ? '' : 'hidden ') + 'md:hidden border-t border-slate-200 py-4 space-y-2'}>
-                        <PublicLink group="home" href={urls.home} onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Beranda</PublicLink>
-                        <PublicLink group="map" href={urls.map} onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Peta Persebaran</PublicLink>
-                        <PublicLink group="catalog" href={urls.catalog} onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Katalog UMKM</PublicLink>
+                        <Link href={urls.home} onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Beranda</Link>
+                        <Link href={urls.map} onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Peta Persebaran</Link>
+                        <Link href={urls.catalog} onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Katalog UMKM</Link>
                         <div className="pt-3 border-t border-slate-200">
                             {authenticated ? (
                                 <a href={urls.dashboard} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-blue-600 hover:bg-blue-50">Panel Admin</a>

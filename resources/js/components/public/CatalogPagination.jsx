@@ -1,4 +1,4 @@
-import PublicLink from './PublicLink';
+import { Link } from '@inertiajs/react';
 
 const styles = {
     "mobileDisabled": "inline-flex items-center px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 cursor-not-allowed leading-5 rounded-md dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600",
@@ -26,12 +26,12 @@ function Direction({ next, url, label }) {
             </span>
         );
     }
-    return <PublicLink group="catalog" href={url} rel={direction} className={next ? styles.nextLink : styles.previousLink} aria-label={label}>{icon}</PublicLink>;
+    return <Link href={url} rel={direction} className={next ? styles.nextLink : styles.previousLink} aria-label={label}>{icon}</Link>;
 }
 
 function MobileDirection({ url, label, direction }) {
     return url
-        ? <PublicLink group="catalog" href={url} rel={direction} className={styles.mobileLink}>{label}</PublicLink>
+        ? <Link href={url} rel={direction} className={styles.mobileLink}>{label}</Link>
         : <span className={styles.mobileDisabled}>{label}</span>;
 }
 
@@ -59,7 +59,7 @@ export default function CatalogPagination({ pagination }) {
                         {pages.map(({ page, url, label }, index) => {
                             if (!url) return <span key={'separator-' + index} aria-disabled="true"><span className={styles.dots}>{page}</span></span>;
                             if (page === currentPage) return <span key={page} aria-current="page"><span className={styles.current}>{page}</span></span>;
-                            return <PublicLink group="catalog" key={page} href={url} className={styles.page} aria-label={label}>{page}</PublicLink>;
+                            return <Link key={page} href={url} className={styles.page} aria-label={label}>{page}</Link>;
                         })}
                         <Direction next url={nextUrl} label={labels.next} />
                     </span>

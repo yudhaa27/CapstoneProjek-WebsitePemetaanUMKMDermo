@@ -1,4 +1,4 @@
-import PublicLink from '../PublicLink';
+import { Link } from '@inertiajs/react';
 export default function FeaturedBatik({ images, urls }) {
     return (
         <section id="katalog-karya" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
@@ -47,12 +47,12 @@ export default function FeaturedBatik({ images, urls }) {
                             </div>
                         </div>
                         <div className="flex items-center gap-3 pt-6">
-                            <PublicLink group="catalog" href={urls.catalog} className="px-5 py-2.5 rounded-full bg-[#1E5AA8] hover:bg-[#164785] text-white text-xs font-semibold shadow-md shadow-[#1E5AA8]/20 transition">
+                            <Link href={urls.catalog} className="px-5 py-2.5 rounded-full bg-[#1E5AA8] hover:bg-[#164785] text-white text-xs font-semibold shadow-md shadow-[#1E5AA8]/20 transition">
                                 Pesan Sekarang
-                            </PublicLink>
-                            <PublicLink group="catalog" href={urls.catalog} className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                            </Link>
+                            <Link href={urls.catalog} className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                                 Rincian Produk
-                            </PublicLink>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -70,9 +70,9 @@ export default function FeaturedBatik({ images, urls }) {
                         <p className="text-xs text-slate-500 line-clamp-2">Kain motif Sekar Jagad Dermo dengan sentuhan sogan cokelat khas keraton Mataraman.</p>
                         <div className="pt-2 flex items-center justify-between border-t border-slate-100">
                             <span className="text-sm font-bold text-[#0B2A4A]">Rp 650.000 - Rp 950.000</span>
-                            <PublicLink group="catalog" href={urls.catalog} className="w-8 h-8 rounded-full bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center hover:bg-[#1E5AA8] hover:text-white transition">
+                            <Link href={urls.catalog} className="w-8 h-8 rounded-full bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center hover:bg-[#1E5AA8] hover:text-white transition">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            </PublicLink>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -90,9 +90,9 @@ export default function FeaturedBatik({ images, urls }) {
                         <p className="text-xs text-slate-500 line-clamp-2">Tekstur kain mori primissima dengan cantingan rapat motif sidomukti bermakna kemakmuran.</p>
                         <div className="pt-2 flex items-center justify-between border-t border-slate-100">
                             <span className="text-sm font-bold text-[#0B2A4A]">Rp 450.000 - Rp 750.000</span>
-                            <PublicLink group="catalog" href={urls.catalog} className="w-8 h-8 rounded-full bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center hover:bg-[#1E5AA8] hover:text-white transition">
+                            <Link href={urls.catalog} className="w-8 h-8 rounded-full bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center hover:bg-[#1E5AA8] hover:text-white transition">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            </PublicLink>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -110,9 +110,9 @@ export default function FeaturedBatik({ images, urls }) {
                         <p className="text-xs text-slate-500 line-clamp-2">Warna biru lembut alami hasil fermentasi tanaman lokal tanpa bahan kimia sintetis.</p>
                         <div className="pt-2 flex items-center justify-between border-t border-slate-100">
                             <span className="text-sm font-bold text-[#0B2A4A]">Rp 550.000 - Rp 900.000</span>
-                            <PublicLink group="catalog" href={urls.catalog} className="w-8 h-8 rounded-full bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center hover:bg-[#1E5AA8] hover:text-white transition">
+                            <Link href={urls.catalog} className="w-8 h-8 rounded-full bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center hover:bg-[#1E5AA8] hover:text-white transition">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            </PublicLink>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -130,9 +130,9 @@ export default function FeaturedBatik({ images, urls }) {
                         <p className="text-xs text-slate-500 line-clamp-2">Aneka tas jinjing, dompet, selendang, dan aksesori kombinasi kain batik tulis dan anyaman.</p>
                         <div className="pt-2 flex items-center justify-between border-t border-slate-100">
                             <span className="text-sm font-bold text-[#0B2A4A]">Rp 85.000 - Rp 350.000</span>
-                            <PublicLink group="catalog" href={urls.catalog} className="w-8 h-8 rounded-full bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center hover:bg-[#1E5AA8] hover:text-white transition">
+                            <Link href={urls.catalog} className="w-8 h-8 rounded-full bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center hover:bg-[#1E5AA8] hover:text-white transition">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            </PublicLink>
+                            </Link>
                         </div>
                     </div>
                 </div>

@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -19,25 +18,21 @@ class AuthController extends Controller
     /**
      * Tampilkan formulir login admin
      */
-    public function showLogin(Request $request): View|Response|HttpResponse
+    public function showLogin(Request $request): Response|HttpResponse
     {
         if ($request->user()?->isAdmin()) {
             return $this->leaveLogin($request, redirect()->route('admin.dashboard'));
         }
 
-        if (config('frontend.react_auth_login')) {
-            return Inertia::render('Auth/Login', [
-                'logoUrl' => asset('images/logo-kelurahan-dermo.png'),
-                'loginUrl' => route('login.post'),
-                'homeUrl' => route('public.home'),
-                'csrfToken' => $request->session()->token(),
-                'info' => $request->session()->get('info'),
-                'oldEmail' => $request->old('email'),
-                'remember' => (bool) $request->old('remember', false),
-            ]);
-        }
-
-        return view('admin.auth.login');
+        return Inertia::render('Auth/Login', [
+            'logoUrl' => asset('images/logo-kelurahan-dermo.png'),
+            'loginUrl' => route('login.post'),
+            'homeUrl' => route('public.home'),
+            'csrfToken' => $request->session()->token(),
+            'info' => $request->session()->get('info'),
+            'oldEmail' => $request->old('email'),
+            'remember' => (bool) $request->old('remember', false),
+        ]);
     }
 
     /**

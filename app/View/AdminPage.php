@@ -31,11 +31,6 @@ final class AdminPage
                     'create' => route('admin.umkm.create'),
                     'logout' => route('logout'),
                 ],
-                'react' => [
-                    'dashboard' => config('frontend.react_admin_dashboard'),
-                    'businesses' => config('frontend.react_admin_umkm'),
-                    'cluster' => config('frontend.react_admin_clustering'),
-                ],
                 'section' => $request->routeIs('admin.cluster.*') ? 'cluster' : 'businesses',
                 'title' => $title,
                 'heading' => $heading,

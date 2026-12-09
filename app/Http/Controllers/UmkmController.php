@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\View\View;
 use Inertia\Response;
 
 class UmkmController extends Controller
@@ -21,7 +20,7 @@ class UmkmController extends Controller
     /**
      * Display a listing of the resource for Admin.
      */
-    public function index(Request $request): View|Response
+    public function index(Request $request): Response
     {
         $query = Umkm::with(['category', 'latestClusterAssignment'])->latest();
 
@@ -44,47 +43,27 @@ class UmkmController extends Controller
         $umkms = $query->paginate(10)->withQueryString();
         $categories = BusinessCategory::orderBy('name')->get();
 
-        if (config('frontend.react_admin_umkm')) {
-            return AdminPage::render($request, 'Umkm/Index', 'Manajemen Data UMKM', 'Daftar & Pengelolaan UMKM Kelurahan Dermo', [
-                'businesses' => $umkms->getCollection()->map(fn (Umkm $item) => $this->businessCard($item)),
-                'categories' => $this->categoryOptions($categories),
-                'pagination' => AdminPage::pagination($umkms),
-                'filters' => [
-                    'search' => $request->string('search')->value(),
-                    'category' => $request->string('category')->value(),
-                    'status' => $request->string('status')->value(),
-                    'active' => $request->anyFilled(['search', 'category', 'status']),
-                ],
-            ]);
-        }
-
-        return view('admin.umkm.index', compact('umkms', 'categories'));
+        return AdminPage::render($request, 'Umkm/Index', 'Manajemen Data UMKM', 'Daftar & Pengelolaan UMKM Kelurahan Dermo', [
+            'businesses' => $umkms->getCollection()->map(fn (Umkm $item) => $this->businessCard($item)),
+            'categories' => $this->categoryOptions($categories),
+            'pagination' => AdminPage::pagination($umkms),
+            'filters' => [
+                'search' => $request->string('search')->value(),
+                'category' => $request->string('category')->value(),
+                'status' => $request->string('status')->value(),
+                'active' => $request->anyFilled(['search', 'category', 'status']),
+            ],
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request): View|Response
+    public function create(Request $request): Response
     {
         $categories = BusinessCategory::orderBy('name')->get();
-        $productTypes = Umkm::PRODUCT_TYPES;
-        $marketReaches = Umkm::MARKET_REACHES;
-        $serviceTypes = Umkm::SERVICE_TYPES;
-        $legalityStatuses = Umkm::LEGALITY_STATUSES;
-        $ownershipStatuses = Umkm::OWNERSHIP_STATUSES;
 
-        if (config('frontend.react_admin_umkm')) {
-            return $this->formPage($request, $categories);
-        }
-
-        return view('admin.umkm.create', compact(
-            'categories',
-            'productTypes',
-            'marketReaches',
-            'serviceTypes',
-            'legalityStatuses',
-            'ownershipStatuses'
-        ));
+        return $this->formPage($request, $categories);
     }
 
     /**
@@ -119,55 +98,33 @@ class UmkmController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, Umkm $umkm): View|Response
+    public function show(Request $request, Umkm $umkm): Response
     {
-        if (config('frontend.react_admin_umkm')) {
-            $umkm->load('category', 'latestClusterAssignment');
+        $umkm->load('category', 'latestClusterAssignment');
 
-            return AdminPage::render($request, 'Umkm/Show', 'Detail UMKM: ' . $umkm->name, 'Profil Rinci UMKM', [
-                'business' => [
-                    ...$this->businessCard($umkm),
-                    'createdAt' => $umkm->created_at->format('d M Y, H:i'),
-                    'publicUrl' => route('public.detail', $umkm->slug),
-                    'description' => $umkm->description,
-                    'scale' => $umkm->business_scale,
-                    'salesChannel' => $umkm->sales_channel,
-                    'legalityLabel' => $umkm->business_legality_label,
-                    'isLegal' => $umkm->business_legality === 'memiliki_legalitas',
-                    'ownershipLabel' => $umkm->ownership_status_label,
-                ],
-            ]);
-        }
-
-        $umkm->load('category', 'clusterAssignments.run');
-        return view('admin.umkm.show', compact('umkm'));
+        return AdminPage::render($request, 'Umkm/Show', 'Detail UMKM: ' . $umkm->name, 'Profil Rinci UMKM', [
+            'business' => [
+                ...$this->businessCard($umkm),
+                'createdAt' => $umkm->created_at->format('d M Y, H:i'),
+                'publicUrl' => route('public.detail', $umkm->slug),
+                'description' => $umkm->description,
+                'scale' => $umkm->business_scale,
+                'salesChannel' => $umkm->sales_channel,
+                'legalityLabel' => $umkm->business_legality_label,
+                'isLegal' => $umkm->business_legality === 'memiliki_legalitas',
+                'ownershipLabel' => $umkm->ownership_status_label,
+            ],
+        ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Request $request, Umkm $umkm): View|Response
+    public function edit(Request $request, Umkm $umkm): Response
     {
         $categories = BusinessCategory::orderBy('name')->get();
-        $productTypes = Umkm::PRODUCT_TYPES;
-        $marketReaches = Umkm::MARKET_REACHES;
-        $serviceTypes = Umkm::SERVICE_TYPES;
-        $legalityStatuses = Umkm::LEGALITY_STATUSES;
-        $ownershipStatuses = Umkm::OWNERSHIP_STATUSES;
 
-        if (config('frontend.react_admin_umkm')) {
-            return $this->formPage($request, $categories, $umkm);
-        }
-
-        return view('admin.umkm.edit', compact(
-            'umkm',
-            'categories',
-            'productTypes',
-            'marketReaches',
-            'serviceTypes',
-            'legalityStatuses',
-            'ownershipStatuses'
-        ));
+        return $this->formPage($request, $categories, $umkm);
     }
 
     /**

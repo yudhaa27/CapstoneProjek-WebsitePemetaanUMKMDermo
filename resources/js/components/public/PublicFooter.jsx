@@ -1,49 +1,52 @@
 import { Link } from '@inertiajs/react';
+
+const navLinkStyle = 'inline-flex min-h-9 items-center rounded text-sm font-medium text-slate-300 hover:text-white hover:underline underline-offset-4 active:text-blue-200 motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300';
+
 export default function PublicFooter({ urls, logo, year }) {
     return (
-        <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 mt-20">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-
-                        <div className="md:col-span-2 space-y-4">
-                            <div className="flex items-center gap-3">
-                                <img src={logo} alt="" width="500" height="500" className="size-12 shrink-0 object-contain" />
-                                <span className="text-xl font-bold text-white tracking-tight">SIG Pemetaan UMKM Dermo</span>
+        <footer className="mt-20 border-t border-slate-800 bg-slate-950 text-slate-300">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 sm:pt-12">
+                <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8 lg:grid-cols-4">
+                    <div className="col-span-2 space-y-3">
+                        <div className="flex items-center gap-3">
+                            <img src={logo} alt="" width="500" height="500" className="size-11 shrink-0 object-contain" />
+                            <div>
+                                <p className="text-xl font-extrabold tracking-tight leading-tight text-white">DERMORA</p>
+                                <p className="text-xs font-semibold leading-snug text-blue-200">Dermo Mapping & Business Area</p>
                             </div>
-                            <p className="text-sm text-slate-400 max-w-md leading-relaxed">
-                                Sistem informasi geografis untuk mendokumentasikan, memetakan persebaran lokasi, serta mendukung analisis pengelompokan UMKM di Kelurahan Dermo, Kecamatan Mojoroto, Kota Kediri.
-                            </p>
-                            <p className="text-xs text-slate-500">
-                                Proyek Capstone • Laravel 12 + PostgreSQL + Leaflet + Python K-Modes
-                            </p>
                         </div>
-
-                        <div>
-                            <h3 className="text-sm font-semibold text-white tracking-wider uppercase mb-4">Navigasi</h3>
-                            <ul className="space-y-2.5 text-sm text-slate-400">
-                                <li><Link href={urls.home} className="hover:text-white transition">Beranda Utama</Link></li>
-                                <li><Link href={urls.map} className="hover:text-white transition">Peta Interaktif</Link></li>
-                                <li><Link href={urls.catalog} className="hover:text-white transition">Katalog UMKM</Link></li>
-                                <li><a href={urls.login} className="hover:text-white transition">Login Pengelola</a></li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h3 className="text-sm font-semibold text-white tracking-wider uppercase mb-4">Wilayah Kerja</h3>
-                            <p className="text-sm text-slate-400 leading-relaxed">
-                                Kantor Kelurahan Dermo<br />
-                                Kecamatan Mojoroto<br />
-                                Kota Kediri, Jawa Timur<br />
-                                Indonesia
-                            </p>
-                        </div>
+                        <p className="max-w-md text-sm leading-relaxed">
+                            Platform pemetaan dan informasi UMKM Kelurahan Dermo yang membantu masyarakat mengenal usaha lokal, menemukan lokasi usaha, dan menjelajahi potensi ekonomi wilayah.
+                        </p>
+                        <p className="max-w-md text-sm leading-relaxed text-slate-400">
+                            Dikembangkan sebagai Capstone Project Program Studi Sistem Informasi, Universitas Nusantara PGRI Kediri.
+                        </p>
                     </div>
 
-                    <div className="border-t border-slate-800/80 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
-                        <p>&copy; {year} Sistem Informasi Pemetaan UMKM Kelurahan Dermo. Seluruh hak cipta dilindungi.</p>
-                        <p className="mt-2 sm:mt-0">Dibuat untuk kebutuhan pemetaan & pemberdayaan ekonomi lokal.</p>
+                    <nav aria-label="Navigasi footer">
+                        <h2 className="mb-1 text-sm font-semibold text-white">Navigasi</h2>
+                        <ul>
+                            <li><Link href={urls.home} className={navLinkStyle}>Beranda</Link></li>
+                            <li><Link href={urls.map} className={navLinkStyle}>Peta UMKM</Link></li>
+                            <li><Link href={urls.catalog} className={navLinkStyle}>Katalog UMKM</Link></li>
+                            <li><a href={urls.login} className={navLinkStyle}>Masuk Pengelola</a></li>
+                        </ul>
+                    </nav>
+
+                    <div>
+                        <h2 className="mb-2 text-sm font-semibold text-white">Wilayah</h2>
+                        <p className="text-sm leading-relaxed">
+                            Kelurahan Dermo, Kecamatan Mojoroto, Kota Kediri, Jawa Timur.
+                        </p>
                     </div>
                 </div>
-            </footer>
+
+                <div className="mt-7 border-t border-slate-700 pt-5">
+                    <p className="text-xs leading-relaxed text-slate-400">
+                        &copy; {year} DERMORA · Sistem Informasi Pemetaan UMKM Kelurahan Dermo. Seluruh hak cipta dilindungi.
+                    </p>
+                </div>
+            </div>
+        </footer>
     );
 }

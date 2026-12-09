@@ -352,15 +352,19 @@
             const fb = document.getElementById('sharelock-feedback');
             fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-rose-50', 'text-rose-700', 'border-rose-200', 'bg-blue-50', 'text-blue-700', 'border-blue-200');
             
+            const title = document.createElement('b');
             if (type === 'success') {
                 fb.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
-                fb.innerHTML = `✓ <b>Berhasil:</b> ${message}`;
+                fb.replaceChildren("✓ ", title, ' ', message);
+                title.textContent = "Berhasil:";
             } else if (type === 'loading') {
                 fb.classList.add('bg-blue-50', 'text-blue-700', 'border', 'border-blue-200');
-                fb.innerHTML = `⏳ <b>Memproses:</b> ${message}`;
+                fb.replaceChildren("⏳ ", title, ' ', message);
+                title.textContent = "Memproses:";
             } else {
                 fb.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
-                fb.innerHTML = `✕ <b>Perhatian:</b> ${message}`;
+                fb.replaceChildren("✕ ", title, ' ', message);
+                title.textContent = "Perhatian:";
             }
         }
 

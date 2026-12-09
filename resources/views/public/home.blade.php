@@ -809,16 +809,7 @@
                         json.data.forEach(item => {
                             const marker = L.marker([item.lat, item.lng]).addTo(gisMap);
                             bounds.push([item.lat, item.lng]);
-                            marker.bindPopup(`
-                                <div class="p-1 min-w-[180px] text-slate-800">
-                                    <span class="text-[10px] font-bold uppercase text-[#1E5AA8] tracking-wider">${item.category}</span>
-                                    <h4 class="font-bold text-sm text-[#0B2A4A] mt-0.5 leading-tight">${item.name}</h4>
-                                    <p class="text-xs text-slate-500 mt-1">${item.address}</p>
-                                    <a href="${item.detail_url}" class="mt-2 inline-flex items-center text-xs font-bold text-[#1E5AA8] hover:underline">
-                                        Rincian Usaha &rarr;
-                                    </a>
-                                </div>
-                            `);
+                            marker.bindPopup(window.createPublicMapPopup(item, true));
                         });
 
                         if (bounds.length > 0) {

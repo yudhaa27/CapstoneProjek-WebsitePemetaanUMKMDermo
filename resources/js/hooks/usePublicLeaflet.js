@@ -1,31 +1,6 @@
 import { useEffect } from 'react';
 
-function popupFor(item, showLink) {
-    const container = document.createElement('div');
-    container.className = showLink ? 'p-1 min-w-[180px] text-slate-800' : 'p-1 max-w-xs text-slate-800';
-    const fields = [
-        ['span', 'text-[10px] font-bold uppercase tracking-wider text-[#1E5AA8]', item.category],
-        ['h4', 'font-bold text-sm text-[#0B2A4A] mt-0.5' + (showLink ? ' leading-tight' : ''), item.name],
-        ['p', 'text-xs text-slate-500 mt-1', item.address],
-    ];
-
-    for (const [tag, className, text] of fields) {
-        const element = document.createElement(tag);
-        element.className = className;
-        element.textContent = text ?? '';
-        container.append(element);
-    }
-
-    if (showLink) {
-        const link = document.createElement('a');
-        link.href = item.detail_url;
-        link.className = 'mt-2 inline-flex items-center text-xs font-bold text-[#1E5AA8] hover:underline';
-        link.textContent = 'Rincian Usaha →';
-        container.append(link);
-    }
-
-    return container;
-}
+import createPublicMapPopup from '../map/publicMapPopup';
 
 export function usePublicLeaflet(ref, { endpoint, location }) {
     useEffect(() => {
@@ -46,7 +21,7 @@ export function usePublicLeaflet(ref, { endpoint, location }) {
                     if (request.signal.aborted || status !== 'success' || !data.length) return;
                     const bounds = data.map(item => {
                         const point = [item.lat, item.lng];
-                        L.marker(point).addTo(map).bindPopup(popupFor(item, true));
+                        L.marker(point).addTo(map).bindPopup(createPublicMapPopup(item, true));
                         return point;
                     });
                     map.fitBounds(bounds, { padding: [30, 30] });
@@ -62,7 +37,7 @@ export function usePublicLeaflet(ref, { endpoint, location }) {
                 iconAnchor: [17, 34],
                 popupAnchor: [0, -32],
             });
-            L.marker(center, { icon }).addTo(map).bindPopup(popupFor(location, false)).openPopup();
+            L.marker(center, { icon }).addTo(map).bindPopup(createPublicMapPopup(location, false)).openPopup();
         }
 
         return () => {

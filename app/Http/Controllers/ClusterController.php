@@ -88,11 +88,13 @@ class ClusterController extends Controller
                 report($e);
             }
 
+            $safeMessage = $expected
+                ? 'Gagal menjalankan clustering: ' . $message
+                : 'Gagal menjalankan clustering. Periksa log aplikasi.';
+
             return redirect()->back()->with([
-                'error' => 'Gagal menjalankan clustering: ' . $message,
-                'clustering_public_error' => $expected
-                    ? 'Gagal menjalankan clustering: ' . $message
-                    : 'Gagal menjalankan clustering. Periksa log aplikasi.',
+                'error' => $safeMessage,
+                'clustering_public_error' => $safeMessage,
             ]);
         }
     }

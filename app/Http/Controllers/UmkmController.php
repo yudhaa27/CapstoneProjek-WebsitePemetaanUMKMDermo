@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UmkmRequest;
 use App\Models\BusinessCategory;
 use App\Models\Umkm;
+use App\Services\GoogleMapsLocationResolver;
 use App\View\AdminPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Inertia\Response;
@@ -302,60 +302,24 @@ class UmkmController extends Controller
     /**
      * Resolves Google Maps / Sharelock URLs or text into Latitude & Longitude coordinates.
      */
-    public function resolveLocation(Request $request): JsonResponse
+    public function resolveLocation(Request $request, GoogleMapsLocationResolver $resolver): JsonResponse
     {
-        $input = trim($request->input('url', ''));
-        if (empty($input)) {
+        $input = $request->input('url');
+        if (! is_string($input) || trim($input) === '' || strlen($input) > 4096) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Silakan masukkan link Google Maps atau teks koordinat.'
+                'message' => 'Silakan masukkan link Google Maps atau teks koordinat.',
             ], 422);
         }
 
-        // 1. Direct Regex coordinates: -7.8034, 111.9861 or @-7.8034,111.9861 or ?q=-7.8034,111.9861
-        if (preg_match('/(-?\d{1,2}\.\d{3,})[,\s]+(\d{1,3}\.\d{3,})/', $input, $matches)) {
-            return response()->json([
-                'status' => 'success',
-                'lat' => (float) $matches[1],
-                'lng' => (float) $matches[2],
-                'source' => 'direct'
-            ]);
-        }
-
-        // 2. If it's a URL, inspect / follow redirect
-        if (filter_var($input, FILTER_VALIDATE_URL)) {
-            try {
-                $response = Http::withHeaders([
-                    'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
-                ])->withoutRedirecting()->timeout(5)->get($input);
-
-                $targetUrl = $response->header('Location') ?? $input;
-
-                if ($targetUrl !== $input && filter_var($targetUrl, FILTER_VALIDATE_URL)) {
-                    $next = Http::withHeaders([
-                        'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
-                    ])->withoutRedirecting()->timeout(5)->get($targetUrl);
-                    if ($next->header('Location')) {
-                        $targetUrl = $next->header('Location');
-                    }
-                }
-
-                if (preg_match('/(-?\d{1,2}\.\d{3,})[,\s]+(\d{1,3}\.\d{3,})/', $targetUrl, $matches)) {
-                    return response()->json([
-                        'status' => 'success',
-                        'lat' => (float) $matches[1],
-                        'lng' => (float) $matches[2],
-                        'source' => 'url_resolved'
-                    ]);
-                }
-            } catch (\Exception $e) {
-                // fall through
-            }
+        $location = $resolver->resolve(trim($input));
+        if ($location !== null) {
+            return response()->json(['status' => 'success', ...$location]);
         }
 
         return response()->json([
             'status' => 'error',
-            'message' => 'Koordinat tidak ditemukan pada link tersebut. Pastikan link sharelock atau koordinat valid.'
+            'message' => 'Koordinat tidak ditemukan pada link tersebut. Pastikan link sharelock atau koordinat valid.',
         ], 404);
     }
 }

@@ -401,13 +401,11 @@
 
             L.marker([lat, lng], { icon: customIcon })
                 .addTo(map)
-                .bindPopup(`
-                    <div class="p-1 max-w-xs text-slate-800">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#1E5AA8]">{{ $umkm->category?->name }}</span>
-                        <h4 class="font-bold text-sm text-[#0B2A4A] mt-0.5">{{ $umkm->name }}</h4>
-                        <p class="text-xs text-slate-500 mt-1">{{ $umkm->address }}</p>
-                    </div>
-                `)
+                .bindPopup(window.createPublicMapPopup({
+                    category: @js($umkm->category?->name),
+                    name: @js($umkm->name),
+                    address: @js($umkm->address),
+                }, false))
                 .openPopup();
         });
     @endif

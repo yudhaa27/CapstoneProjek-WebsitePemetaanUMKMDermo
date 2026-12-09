@@ -168,9 +168,14 @@
                 attribution: '&copy; OpenStreetMap contributors'
             }).addTo(map);
 
+            const popup = document.createElement('div');
+            const name = document.createElement('b');
+            name.textContent = @js($umkm->name);
+            popup.append(name, document.createElement('br'), document.createTextNode(@js($umkm->address ?? '')));
+
             L.marker([lat, lng])
                 .addTo(map)
-                .bindPopup("<b>{{ $umkm->name }}</b><br>{{ $umkm->address }}")
+                .bindPopup(popup)
                 .openPopup();
         });
     </script>

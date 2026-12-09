@@ -339,19 +339,20 @@ class PublicController extends Controller
 
     private function publicPage(Request $request, string $page, string $title, array $props): Response
     {
+        $canAccessAdmin = $request->user()?->isAdmin() ?? false;
+
         return Inertia::render("Public/$page", [
             'layout' => [
                 'title' => $title,
                 'currentRoute' => $request->route()->getName(),
-                'authenticated' => $request->user() !== null,
+                'canAccessAdmin' => $canAccessAdmin,
                 'year' => date('Y'),
                 'logo' => asset('images/logo-kelurahan-dermo.png'),
                 'urls' => [
                     'home' => route('public.home'),
                     'catalog' => route('public.list'),
                     'map' => route('public.map'),
-                    'login' => route('login'),
-                    'dashboard' => route('admin.dashboard'),
+                    ...($canAccessAdmin ? ['dashboard' => route('admin.dashboard')] : []),
                 ],
             ],
             ...$props,

@@ -31,7 +31,8 @@ Route::middleware(HandlePublicInertiaRequests::class)->group(function () {
 // ==========================================
 // RUTE AUTENTIKASI ADMIN
 // ==========================================
-Route::middleware(HandleLoginInertiaRequests::class)->group(function () {
+Route::get('/login', fn () => redirect()->route('login'));
+Route::prefix('admin')->middleware(HandleLoginInertiaRequests::class)->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 });

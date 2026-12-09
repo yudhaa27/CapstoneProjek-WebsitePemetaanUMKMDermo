@@ -403,8 +403,9 @@ Struktur ini bukan inventaris file yang sudah ada. Reuse controller/model/layout
 | GET | /umkm | Katalog |
 | GET | /umkm/{slug} | Detail publik |
 | GET | /peta | Peta |
-| GET | /login | Form login |
-| POST | /login | Autentikasi |
+| GET | /admin/login | Form login pengelola, named route `login`, metadata `noindex` |
+| POST | /admin/login | Autentikasi, named route `login.post` |
+| GET | /login | Redirect sementara ke form login pengelola untuk bookmark lama |
 | POST | /logout | Logout |
 | GET | /admin/dashboard | Ringkasan |
 | GET/POST | /admin/umkms | Daftar / tambah data |

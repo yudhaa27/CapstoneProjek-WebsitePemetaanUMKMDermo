@@ -42,7 +42,8 @@ export default function HomeStatistics({ totalUmkm, clusterCount, clusterCost })
         : null;
 
     return (
-        <section aria-label="Statistik UMKM Dermo" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 mb-20 relative z-20">
+        <section aria-labelledby="home-statistics-heading" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 mb-20 relative z-20">
+            <h2 id="home-statistics-heading" className="sr-only">Statistik UMKM Dermo</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 stagger-children" id="stats-grid">
                 <StatisticCard icon="catalog" badge="Publik" value={Number(totalUmkm).toLocaleString('id-ID')} label="UMKM di Katalog">
                     <p className="text-sm text-slate-600 mt-1 leading-relaxed">Usaha yang ditampilkan di katalog DERMORA.</p>

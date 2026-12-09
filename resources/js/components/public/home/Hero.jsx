@@ -1,4 +1,6 @@
 export default function Hero({ images }) {
+    const illustrationUrl = new URL('hero-batik-dermo.webp', images['hero-artisan.jpg']).href;
+
     return (
         <section className="relative overflow-hidden pt-8 pb-14 lg:pt-14 lg:pb-20 bg-gradient-to-b from-[#F2F7FC] via-[#F6FAFD] to-[#EDF4FA]" id="hero-section">
 
@@ -53,7 +55,7 @@ export default function Hero({ images }) {
                     </div>
 
                     <div className="lg:col-span-5 relative flex justify-center lg:justify-end anim-fade-in" id="hero-right-col">
-                        <div className="relative w-full max-w-[380px] sm:max-w-[420px] pt-5 pb-7">
+                        <figure className="relative w-full max-w-[380px] sm:max-w-[420px] pt-5 pb-7">
                             <div className="absolute top-0 left-2 z-20 inline-flex items-center gap-2 rounded-full border border-[#DCE8F5] bg-white px-3 py-2 text-xs font-semibold text-[#1E5AA8] shadow-sm">
                                 <svg aria-hidden="true" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657 12 22l-5.657-5.343a8 8 0 1 1 11.314 0Z"/>
@@ -63,15 +65,19 @@ export default function Hero({ images }) {
                             </div>
 
                             <div className="relative rounded-[2rem] overflow-hidden shadow-[0_12px_32px_rgba(11,42,74,0.12)] bg-slate-900 aspect-[358/363]">
-                                <img src={images["hero-artisan.jpg"]}
-                                    alt="Pengrajin sedang mengerjakan kain batik" width="358" height="363" fetchPriority="high"
-                                    className="w-full h-full object-cover object-center" />
+                                <img src={illustrationUrl}
+                                    alt="Ilustrasi pengrajin batik sedang membatik dengan canting." width="1520" height="855" fetchPriority="high"
+                                    className="w-full h-full object-cover object-[92%_50%]" />
                             </div>
+
+                            <figcaption className="absolute bottom-0 left-2 px-1.5 py-2 text-xs font-medium text-slate-600">
+                                Ilustrasi AI
+                            </figcaption>
 
                             <div className="absolute bottom-0 right-2 z-20 rounded-full border border-[#DCE8F5] bg-white px-3 py-2 text-xs font-semibold text-[#0B2A4A] shadow-sm">
                                 Kelurahan Dermo
                             </div>
-                        </div>
+                        </figure>
                     </div>
 
                 </div>

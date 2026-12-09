@@ -9,7 +9,7 @@
 | Instansi | Universitas Nusantara PGRI Kediri |
 | Lokasi studi kasus | Kelurahan Dermo, Kota Kediri |
 | Metode pengembangan | Iterative |
-| Status | Migrasi, hardening, dan cleanup frontend Blade selesai. Merge menunggu persetujuan dan penanganan akun demo lama. |
+| Status | Migrasi, hardening, cleanup Blade, dan penyempurnaan UI DERMORA selesai. Klaim pada hero sudah ditangani. Kesiapan merge UI menunggu konfirmasi penanganan akun demo lama. |
 
 > Dokumen ini mencatat implementasi yang sudah diverifikasi dan kebutuhan yang masih berada di backlog. Ekspor PostgreSQL yang tersedia merupakan snapshot acuan struktur data.
 
@@ -182,6 +182,15 @@ Konfigurasi PHP Windows tercantum di [README](README.md#php-dan-k-modes-pada-win
 - Checkpoint Git lokal `checkpoint/pre-full-react-cleanup` menunjuk ke `e3ab43c`. Pemulihan versi dilakukan dengan merilis ulang kode dan aset dari commit tersebut.
 - Build Vite lulus. Suite lengkap lulus dengan 33 tes dan 578 asersi dengan SQLite in-memory dan PostgreSQL 16 terisolasi. Audit npm dan Composer masing-masing melaporkan nol advisori.
 - Chrome memverifikasi halaman publik dan admin, login, filter, paginasi, galeri, CRUD dengan foto sementara, serta interaksi Leaflet. Enam siklus peta melepas instance dan listener resize, dan request aktif dibatalkan saat keluar dari halaman. Screenshot login pada 375, 768, 1024, dan 1440 px identik dengan baseline. Training dan retraining pada fixture 13 UMKM memberi penempatan yang sama pada dua klaster dengan cost 0,00.
+
+### 4.9 Penyempurnaan antarmuka DERMORA
+
+- Beranda mempertahankan urutan section, palet biru, Playfair Display, dan Plus Jakarta Sans. Kartu batik menuju katalog. Pratinjau Leaflet menampilkan marker dan mengarahkan pencarian ke peta lengkap. Ajakan utama beranda menuju katalog atau peta. Navbar dan footer memakai label yang sama pada seluruh halaman publik.
+- Empat kartu statistik menggunakan jumlah UMKM berstatus publik dan props hasil K-Modes. Cost nol ditampilkan sebagai nilai sah. Jika cost kosong, jumlah klaster dan skor ditampilkan sebagai “Belum tersedia” karena props saat ini juga bisa memuat jumlah klaster bawaan.
+- Bento Grid mempertahankan lima foto dan artikel resmi dengan susunan dua kartu dan tiga kartu di layar lebar. Teks kartu terbaca utuh di layar sempit. Beranda mendukung fokus keyboard dan pengurangan gerakan. Foto katalog dan Bento dimuat secara lazy. Foto hero dimuat dengan prioritas tinggi.
+- QA UI mencakup 375, 768, 1024, dan 1440 px. Build dan 33 tes dengan 578 asersi lulus pada PostgreSQL terisolasi dan SQLite in-memory. Keenam tautan situs kelurahan dan artikel Bento merespons HTTP 200.
+- Hero menggunakan `hero-batik-dermo.webp`, aset pengganti tanpa klaim promosi, dengan keterangan “Ilustrasi AI”. Aset hero sebelumnya masih dipakai sebagai thumbnail di pratinjau peta. Verifikasi rotasi atau penonaktifan akun demo lama pada bagian 4.7 masih menjadi syarat rilis. Pemeriksaan UI menggunakan database fixture terisolasi.
+- Backlog UI mencakup verifikasi kesesuaian foto kartu batik dengan nama karya, penyelarasan metadata judul beranda, status hasil clustering yang eksplisit pada props, serta umpan balik ketika data pratinjau peta gagal dimuat atau kosong. CRUD kategori dan prediksi klaster UMKM individual tetap berada di backlog.
 
 ## 5. Sitemap dan navigasi
 

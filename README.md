@@ -11,9 +11,9 @@ Aplikasi untuk mendata UMKM, menampilkan direktori dan persebaran usaha di Kelur
 
 ## Menjalankan secara lokal
 
-1. Siapkan PHP dengan ekstensi PostgreSQL, Composer, Node.js 20.x mulai 20.19 atau versi 22.12 ke atas, PostgreSQL, dan Python.
+1. Siapkan PHP dengan ekstensi PostgreSQL, Composer, Node.js 20.x mulai 20.19 atau versi 22.12 ke atas, PostgreSQL, dan Python. Aktifkan ekstensi PHP cURL jika perlu membuka tautan pendek Google Maps dari form koordinat.
 2. Jalankan `composer install` dan `npm ci`. Untuk instalasi lokal baru, salin `.env.example` ke `.env`, isi koneksi PostgreSQL, dan jalankan `php artisan key:generate` sekali. Pertahankan kunci aplikasi pada instalasi yang sudah berjalan.
-3. Untuk database lokal kosong yang sudah disiapkan, jalankan `php artisan migrate`. Gunakan akun dengan `users.role = admin` untuk portal pengelolaan. Seeder contoh berisi kredensial pengembangan dan tidak boleh dipakai sebagai sumber akun produksi.
+3. Untuk database lokal kosong yang sudah disiapkan, jalankan `php artisan migrate`. Portal pengelolaan memakai akun dengan `users.role = admin`. Untuk membuat akun lokal melalui `php artisan db:seed`, isi `LOCAL_SEED_ADMIN_EMAIL` dan `LOCAL_SEED_ADMIN_PASSWORD` di `.env` lokal. Seeder admin hanya berjalan di lingkungan `local` dan `testing` dengan kedua nilai tersebut. Akun yang sudah ada tetap utuh.
 4. Untuk upload yang baru disiapkan, jalankan `php artisan storage:link` agar foto dari disk publik dapat diakses.
 5. Pastikan `python` pada PATH proses PHP memiliki paket `kmodes==0.12.2`. Periksa dengan `python -c "from kmodes.kmodes import KModes"`.
 6. Jalankan `npm run build` dan `php artisan serve`. Untuk pengembangan dengan hot reload, jalankan `npm run dev` di terminal terpisah. Buka [beranda lokal](http://127.0.0.1:8000/) atau [login pengelola](http://127.0.0.1:8000/login).
@@ -40,4 +40,11 @@ Set flag yang sesuai ke `false` di `.env`, jalankan `php artisan config:clear`, 
 
 Jalankan `npm run build` dan `php artisan test` dengan PostgreSQL pengujian yang terisolasi dan Python yang tersedia. Suite lama menjalankan training dan memodifikasi data. Gunakan database dan foto khusus pengujian. Untuk asersi Blade pada suite lama, set `REACT_ADMIN_UMKM=false` dan `REACT_PUBLIC_CATALOG=false` di lingkungan tes. Tes migrasi memilih renderer masing-masing.
 
-CRUD kategori dan prediksi UMKM individual masih berada di backlog. Lihat [PRD](PRD.md) untuk status migrasi, hasil audit, dan daftar kandidat cleanup.
+CRUD kategori dan prediksi UMKM individual masih berada di backlog. Lihat [PRD](PRD.md) untuk status migrasi, hasil audit, dan hasil cleanup.
+
+## Keamanan rilis
+
+- Login membatasi lima kegagalan per kombinasi email dan IP dan 30 kegagalan per IP dalam 60 detik. Gunakan cache bersama yang persisten jika aplikasi berjalan di lebih dari satu proses atau server.
+- Resolver admin menerima koordinat dengan format yang didukung dan tautan HTTPS dari domain Google Maps yang diizinkan. Tautan pendek memerlukan cURL, akses DNS dan IPv4 publik, serta sertifikat TLS yang valid. Resolver memeriksa tujuan ulang pada setiap redirect dan membatasi tiga request. Gunakan `php --ri curl` untuk memeriksa dukungan PHP lokal.
+- Pada produksi, gunakan HTTPS, `APP_DEBUG=false`, dan `SESSION_SECURE_COOKIE=true`. Periksa akun demo yang mungkin dibuat seeder lama dan rotasi atau nonaktifkan melalui prosedur pengelolaan akun.
+- Periksa lockfile dengan `npm audit` dan `composer audit --locked` sebelum rilis. Hasil Tahap 6 tercatat di [PRD](PRD.md).

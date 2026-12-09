@@ -146,6 +146,30 @@ flowchart LR
 - **Cleanup.** `REACT_ADMIN_CATEGORIES` dihapus karena tanpa konsumen dan tanpa rute kategori. Kandidat penghapusan setelah persetujuan adalah `resources/views/welcome.blade.php`, `public/preview.html`, dan `public/images/login-batik-dermo.png`. Entry `resources/js/app.js`, dependensi yang dipakai entry Blade, `resources/css/app.css`, template lama, dan tujuh flag aktif dipertahankan.
 - **Backlog.** Kelola kategori melalui CRUD admin dan tambahkan prediksi UMKM individual jika disetujui. Training yang tersedia tetap memakai `fit_predict`.
 
+### 4.6 Security hardening dan final cleanup
+
+**Status per 9 Desember 2026.** Audit Tahap 6 memperbarui versi minimum yang kompatibel pada 2 paket npm dan 7 paket Composer. Audit ulang lockfile melaporkan **0 advisori npm** dan **0 advisori Composer**. React, Inertia, Leaflet, Python K-Modes, skema database, dan tujuh flag rollback tetap tersedia.
+
+| Paket dan penggunaan | Versi sebelum → sesudah | Advisori sebelum patch dan area dampak |
+|---|---|---|
+| `vite`, langsung, dev/build | 6.4.4 → 6.4.5 | 1 moderate, pembatasan file di server dev. |
+| `follow-redirects`, transitif Axios, ada di graf runtime npm | 1.16.1 → 1.16.2 | 1 high, perlindungan header sensitif pada redirect di adapter HTTP Node. |
+| `laravel/framework`, langsung, produksi | 12.69.3 → 12.74.0 | 19, terdiri dari 2 high, 15 medium, dan 2 low. Area terdampak meliputi validasi, parsing request, Blade, Eloquent, URL bertanda tangan, dan proses. |
+| `symfony/http-foundation`, transitif, produksi | 7.4.20 → 7.4.24 | 5 tanpa label severity dari feed. Area terdampak meliputi proxy, pemrosesan request, dan URL. Versi 7.4.24 diperlukan oleh HttpKernel. |
+| `symfony/http-kernel`, transitif, produksi | 7.4.20 → 7.4.24 | 2, terdiri dari 1 low dan 1 tanpa label. Area terdampak berkaitan dengan forwarded header pada fragmen. |
+| `symfony/mailer`, transitif, produksi | 7.4.19 → 7.4.24 | 2 tanpa label, integritas negosiasi STARTTLS. |
+| `symfony/mime`, transitif, produksi | 7.4.19 → 7.4.22 | 1 medium, validasi nama parameter header MIME. |
+| `symfony/routing`, transitif, produksi | 7.4.20 → 7.4.24 | 3, terdiri dari 1 medium dan 2 tanpa label. Area terdampak berkaitan dengan pembentukan dan pencocokan URL. |
+| `symfony/yaml`, transitif via Laravel Sail, dev | 7.4.20 → 7.4.23 | 1 tanpa label, konsumsi sumber daya saat parsing YAML. |
+
+- Seeder admin lokal bersifat opt-in dengan kedua variabel `LOCAL_SEED_ADMIN_*`. Seeder tidak membuat akun di produksi dan mempertahankan akun yang sudah ada. Akun demo lama di instalasi produksi perlu ditangani oleh pengelola.
+- Login membatasi lima kegagalan per kombinasi email dan IP, serta 30 per IP dalam 60 detik. Middleware admin, sesi, dan CSRF Laravel tetap berlaku pada kedua renderer.
+- Resolver lokasi memvalidasi host dan jalur Google Maps, memakai TLS dan alamat IPv4 publik yang disematkan ke koneksi cURL, serta memeriksa ulang setiap redirect. Akses jaringan dibatasi sampai tiga request. Koordinat langsung tetap bekerja tanpa cURL.
+- Popup dan feedback pada Blade memakai teks data yang aman, dan detail kegagalan internal clustering tersedia di log. Props Inertia tidak memuat kata sandi atau diagnostik internal. Validasi foto menolak konten yang bukan gambar dan memakai penyimpanan pengujian terpisah.
+- Cleanup menghapus `resources/views/welcome.blade.php`, `public/preview.html`, dan `public/images/login-batik-dermo.png` setelah audit referensi. Root Blade Inertia, template Blade fallback, dan entry lama untuk fallback dipertahankan.
+- Build Vite dan **33 tes dengan 508 asersi** lulus. Pengujian memakai PostgreSQL terisolasi, foto sementara, dan fixture sintetis. K-Modes tidak membuat berkas model. Training Blade, training React, dan retraining memberi 13 penempatan yang sama pada dua klaster dengan cost 0,00 dan seed 42.
+- Chrome memverifikasi login, katalog, CRUD, dan lifecycle peta. Delapan screenshot login Blade dan React pada 375, 768, 1024, dan 1440 px identik dengan baseline Tahap 5. Verifikasi resolver tautan pendek memakai respons redirect simulasi.
+
 ## 5. Sitemap dan navigasi
 
 ```text

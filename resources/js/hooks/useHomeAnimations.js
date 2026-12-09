@@ -30,19 +30,6 @@ export default function useHomeAnimations(contentRef, progressRef, backToTopRef)
             progressRef.current.style.width = (height > 0 ? window.scrollY / height * 100 : 0) + '%';
             backToTopRef.current.classList.toggle('is-visible', window.scrollY > 400);
         };
-        const cards = content.querySelectorAll('#stats-grid > div');
-        const tilt = event => {
-            const bounds = event.currentTarget.getBoundingClientRect();
-            const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-            const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-            event.currentTarget.style.transform = `perspective(600px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-4px)`;
-        };
-        const resetTilt = event => { event.currentTarget.style.transform = ''; };
-
-        cards.forEach(card => {
-            card.addEventListener('mousemove', tilt);
-            card.addEventListener('mouseleave', resetTilt);
-        });
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
 
@@ -53,10 +40,6 @@ export default function useHomeAnimations(contentRef, progressRef, backToTopRef)
             observer.disconnect();
             timers.forEach(clearTimeout);
             window.removeEventListener('scroll', onScroll);
-            cards.forEach(card => {
-                card.removeEventListener('mousemove', tilt);
-                card.removeEventListener('mouseleave', resetTilt);
-            });
         };
     }, [contentRef, progressRef, backToTopRef]);
 }

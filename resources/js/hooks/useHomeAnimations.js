@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const selectors = '.anim-fade-up, .anim-fade-left, .anim-fade-right, .anim-scale-in, .anim-fade-in';
+const selectors = '.anim-fade-up, .anim-scale-in, .anim-fade-in';
 
 export default function useHomeAnimations(contentRef, progressRef, backToTopRef) {
     useEffect(() => {
@@ -11,13 +11,6 @@ export default function useHomeAnimations(contentRef, progressRef, backToTopRef)
                 observer.unobserve(target);
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-        for (const gridId of ['stats-grid', 'catalog-grid', 'bento-grid']) {
-            const grid = content.querySelector('#' + gridId);
-            [...grid.children].forEach((child, index) => {
-                if (child.matches(selectors)) child.style.animationDelay = (0.05 + index * 0.1) + 's';
-            });
-        }
 
         content.querySelectorAll(selectors).forEach(element => observer.observe(element));
         const timers = [

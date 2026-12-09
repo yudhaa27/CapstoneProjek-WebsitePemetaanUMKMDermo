@@ -1,138 +1,65 @@
-/* =============================================
-   ANIMATION KEYFRAMES
-============================================= */
 @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(32px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
 }
-@keyframes fadeInLeft {
-    from { opacity: 0; transform: translateX(-32px); }
-    to   { opacity: 1; transform: translateX(0); }
-}
-@keyframes fadeInRight {
-    from { opacity: 0; transform: translateX(32px); }
-    to   { opacity: 1; transform: translateX(0); }
-}
+
 @keyframes fadeIn {
     from { opacity: 0; }
     to   { opacity: 1; }
 }
-@keyframes scaleIn {
-    from { opacity: 0; transform: scale(0.88); }
-    to   { opacity: 1; transform: scale(1); }
-}
-@keyframes floatBadge {
-    0%, 100% { transform: translateY(0px); }
-    50%       { transform: translateY(-6px); }
-}
-@keyframes pulseRing {
-    0%   { box-shadow: 0 0 0 0 rgba(30, 90, 168, 0.25); }
-    70%  { box-shadow: 0 0 0 10px rgba(30, 90, 168, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(30, 90, 168, 0); }
-}
-@keyframes shimmer {
-    0%   { background-position: -200% center; }
-    100% { background-position: 200% center; }
-}
 
-/* =============================================
-   ANIMATE-ON-SCROLL BASE CLASSES
-   Elements start invisible; JS adds .is-visible
-============================================= */
 .anim-fade-up,
-.anim-fade-left,
-.anim-fade-right,
 .anim-scale-in,
 .anim-fade-in {
     opacity: 0;
-    will-change: opacity, transform;
-}
-.anim-fade-up    { transform: translateY(32px); }
-.anim-fade-left  { transform: translateX(-32px); }
-.anim-fade-right { transform: translateX(32px); }
-.anim-scale-in   { transform: scale(0.88); }
-
-.anim-fade-up.is-visible    { animation: fadeInUp   0.65s cubic-bezier(0.22,1,0.36,1) both; }
-.anim-fade-left.is-visible  { animation: fadeInLeft 0.65s cubic-bezier(0.22,1,0.36,1) both; }
-.anim-fade-right.is-visible { animation: fadeInRight 0.65s cubic-bezier(0.22,1,0.36,1) both; }
-.anim-scale-in.is-visible   { animation: scaleIn   0.65s cubic-bezier(0.22,1,0.36,1) both; }
-.anim-fade-in.is-visible    { animation: fadeIn    0.55s ease both; }
-
-/* Stagger delays for child groups */
-.stagger-children > *:nth-child(1) { animation-delay: 0.05s !important; }
-.stagger-children > *:nth-child(2) { animation-delay: 0.15s !important; }
-.stagger-children > *:nth-child(3) { animation-delay: 0.25s !important; }
-.stagger-children > *:nth-child(4) { animation-delay: 0.35s !important; }
-.stagger-children > *:nth-child(5) { animation-delay: 0.45s !important; }
-
-/* Delay utilities */
-.anim-delay-100 { animation-delay: 0.1s !important; }
-.anim-delay-200 { animation-delay: 0.2s !important; }
-.anim-delay-300 { animation-delay: 0.3s !important; }
-.anim-delay-400 { animation-delay: 0.4s !important; }
-.anim-delay-500 { animation-delay: 0.5s !important; }
-.anim-delay-600 { animation-delay: 0.6s !important; }
-
-/* Floating badges */
-.float-badge {
-    animation: floatBadge 3.5s ease-in-out infinite;
-}
-.float-badge-alt {
-    animation: floatBadge 4.2s ease-in-out infinite;
-    animation-delay: -1.5s;
 }
 
-/* Hero badge pill pulse */
-.hero-pill {
-    animation: pulseRing 2.8s ease infinite;
+.anim-fade-up.is-visible { animation: fadeInUp 0.4s ease-out both; }
+.anim-scale-in.is-visible,
+.anim-fade-in.is-visible { animation: fadeIn 0.4s ease-out both; }
+
+.anim-fade-up:focus-within,
+.anim-scale-in:focus-within,
+.anim-fade-in:focus-within {
+    opacity: 1;
+    transform: none;
+    animation: none;
 }
 
-/* Stat number shimmer on appear */
-.stat-number-shimmer {
-    background: linear-gradient(90deg, #0B2A4A 40%, #4FA3E0 50%, #0B2A4A 60%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: shimmer 1.8s linear;
-}
+.stagger-children > :nth-child(1) { animation-delay: 0.05s; }
+.stagger-children > :nth-child(2) { animation-delay: 0.10s; }
+.stagger-children > :nth-child(3) { animation-delay: 0.15s; }
+.stagger-children > :nth-child(4) { animation-delay: 0.20s; }
 
-/* Section badge hover pop */
-.section-badge {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.section-badge:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(30,90,168,0.18);
-}
-
-/* CTA card hover lift (enhance existing) */
-.cta-feature-card {
-    transition: transform 0.25s ease, background 0.25s ease;
-}
-.cta-feature-card:hover {
-    transform: translateX(4px);
-    background: rgba(255,255,255,0.15) !important;
-}
-
-/* Bento gallery item hover */
 .bento-item {
-    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease;
-}
-.bento-item:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 24px 48px rgba(11,42,74,0.18);
+    box-shadow: 0 6px 18px rgb(11 42 74 / 12%);
 }
 
-/* Reduce motion preference */
-@media (prefers-reduced-motion: reduce) {
-    .anim-fade-up, .anim-fade-left, .anim-fade-right,
-    .anim-scale-in, .anim-fade-in {
-        opacity: 1 !important;
-        transform: none !important;
-        animation: none !important;
-    }
-    .float-badge, .float-badge-alt, .hero-pill { animation: none !important; }
+.bento-item:is(:hover, :focus-visible) {
+    box-shadow: 0 10px 22px rgb(11 42 74 / 18%);
+}
+
+.bento-item:focus-visible,
+#back-to-top-btn:focus-visible {
+    outline: 3px solid #1E5AA8;
+    outline-offset: 3px;
+}
+
+.bento-item:is(:hover, :focus-visible) h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+}
+
+.bento-copy {
+    isolation: isolate;
+}
+
+.bento-copy::before {
+    position: absolute;
+    inset: -2rem 0 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgb(2 6 23 / 90%), rgb(2 6 23 / var(--bento-shade)) calc(100% - 2rem), transparent);
+    content: '';
 }
 
 #scroll-progress-bar {
@@ -143,7 +70,6 @@
     height: 3px;
     background: linear-gradient(90deg, #1E5AA8, #4FA3E0);
     z-index: 9999;
-    transition: width 0.1s linear;
     pointer-events: none;
     border-radius: 0 2px 2px 0;
 }
@@ -160,16 +86,40 @@
     color: #fff;
     border: none;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 8px 24px rgba(30,90,168,0.35);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 16px rgb(30 90 168 / 25%);
+    visibility: hidden;
+    pointer-events: none;
     opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 #back-to-top-btn.is-visible {
+    visibility: visible;
+    pointer-events: auto;
     opacity: 1;
-    transform: translateY(0);
+}
+
+#back-to-top-btn:is(:hover, :focus-visible) {
+    background: #164785;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bento-item { transition: box-shadow 0.25s ease; }
+    .bento-item img { transition: transform 0.4s ease-out; }
+    .bento-item:is(:hover, :focus-visible) img { transform: scale(1.025); }
+    #scroll-progress-bar { transition: width 0.1s linear; }
+    #back-to-top-btn { transition: opacity 0.2s ease; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has(#hero-section) { scroll-behavior: auto; }
+
+    .anim-fade-up,
+    .anim-scale-in,
+    .anim-fade-in {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+    }
 }

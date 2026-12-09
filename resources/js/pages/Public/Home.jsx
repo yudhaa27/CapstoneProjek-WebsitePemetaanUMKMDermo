@@ -32,7 +32,10 @@ export default function Home({ layout, images, totalUmkm, clusterCount, clusterC
                 ref={backToTopRef}
                 type="button"
                 aria-label="Kembali ke atas"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={() => {
+                    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+                }}
             >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />

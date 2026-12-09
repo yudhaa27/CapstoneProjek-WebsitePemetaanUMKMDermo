@@ -64,7 +64,7 @@ export default function Hero({ images }) {
 
                             <div className="relative rounded-[2rem] overflow-hidden shadow-[0_12px_32px_rgba(11,42,74,0.12)] bg-slate-900 aspect-[358/363]">
                                 <img src={images["hero-artisan.jpg"]}
-                                    alt="Pengrajin sedang mengerjakan kain batik"
+                                    alt="Pengrajin sedang mengerjakan kain batik" width="358" height="363" fetchPriority="high"
                                     className="w-full h-full object-cover object-center" />
                             </div>
 

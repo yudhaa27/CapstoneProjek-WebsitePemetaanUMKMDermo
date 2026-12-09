@@ -1,10 +1,10 @@
 import { Link } from '@inertiajs/react';
 
 const works = [
-    { name: 'Batik Canting Mas', image: 'batik-product-2.jpg', category: 'Batik' },
-    { name: 'Girilukisan Lawas', image: 'batik-product-3.jpg', category: 'Batik' },
-    { name: 'Batik Indigofera Alam', image: 'village-drying.jpg', category: 'Batik' },
-    { name: 'Gerai Kriya Berkah', image: 'batik-product-4.jpg', category: 'Kriya & aksesori' },
+    { name: 'Batik Canting Mas', image: 'batik-product-2.jpg', category: 'Batik', height: 1422 },
+    { name: 'Girilukisan Lawas', image: 'batik-product-3.jpg', category: 'Batik', height: 1199 },
+    { name: 'Batik Indigofera Alam', image: 'village-drying.jpg', category: 'Batik', height: 635 },
+    { name: 'Gerai Kriya Berkah', image: 'batik-product-4.jpg', category: 'Kriya & aksesori', height: 1067 },
 ];
 
 const cardStyle = 'bg-white rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgba(11,42,74,0.06)] overflow-hidden group hover:shadow-lg transition-shadow duration-300';
@@ -27,7 +27,7 @@ export default function FeaturedBatik({ images, urls }) {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children" id="catalog-grid">
                 <article className={cardStyle + ' lg:col-span-2 flex flex-col md:flex-row anim-fade-up'}>
                     <div className="md:w-1/2 relative overflow-hidden bg-slate-900">
-                        <img src={images["batik-product-1.jpg"]} alt="" className="w-full h-64 md:h-full object-cover motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-700" />
+                        <img src={images["batik-product-1.jpg"]} alt="" width="800" height="600" loading="lazy" decoding="async" className="w-full h-64 md:h-full object-cover motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-700" />
                         <span className={badgeStyle}>Batik tulis</span>
                     </div>
                     <div className="md:w-1/2 px-6 py-7 sm:p-8 flex flex-col justify-center items-start gap-5">
@@ -40,10 +40,10 @@ export default function FeaturedBatik({ images, urls }) {
                     </div>
                 </article>
 
-                {works.map(({ name, image, category }) => (
+                {works.map(({ name, image, category, height }) => (
                     <article key={name} className={cardStyle + ' flex flex-col'}>
                         <div className="relative h-56 overflow-hidden bg-slate-100">
-                            <img src={images[image]} alt="" className={imageStyle} />
+                            <img src={images[image]} alt="" width="800" height={height} loading="lazy" decoding="async" className={imageStyle} />
                             <span className={badgeStyle}>{category}</span>
                         </div>
                         <div className="flex flex-1 items-center justify-between gap-3 p-5 sm:p-6">

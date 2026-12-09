@@ -1,66 +1,40 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIG UMKM Kelurahan Dermo
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi untuk mendata UMKM, menampilkan direktori dan persebaran usaha di Kelurahan Dermo, serta menjalankan segmentasi K-Modes.
 
-## About Laravel
+## Arsitektur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 12 mengelola route, sesi, CSRF, validasi, akses admin, dan penyimpanan PostgreSQL.
+- React 19 + Inertia merender seluruh halaman publik, login, dan admin. Vite 6 membangun entry `resources/js/inertia.jsx` dan stylesheet bersama `resources/css/app.css`. Root Blade Inertia untuk publik, login, dan admin memuat HTML awal, metadata, dan aset masing-masing.
+- Leaflet 1.9.4 menampilkan peta utama dan peta mini. Peta utama dan beranda menggunakan `/api/peta-data`. Form admin memakai pemilih koordinat dan resolver lokasi yang sudah ada.
+- Laravel meneruskan lima atribut kategorikal ke skrip Python melalui stdin dan membaca hasil JSON. K-Modes memakai seed 42. Riwayat dan penempatan klaster disimpan di PostgreSQL. Implementasi saat ini menjalankan `fit_predict` untuk dataset pelatihan setiap kali training dijalankan.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Menjalankan secara lokal
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Siapkan PHP dengan ekstensi PostgreSQL, Composer, Node.js 20.x mulai 20.19 atau versi 22.12 ke atas, PostgreSQL, dan Python. Aktifkan ekstensi PHP cURL jika perlu membuka tautan pendek Google Maps dari form koordinat.
+2. Jalankan `composer install` dan `npm ci`. Untuk instalasi lokal baru, salin `.env.example` ke `.env`, isi koneksi PostgreSQL, dan jalankan `php artisan key:generate` sekali. Pertahankan kunci aplikasi pada instalasi yang sudah berjalan.
+3. Untuk database lokal kosong yang sudah disiapkan, jalankan `php artisan migrate`. Portal pengelolaan memakai akun dengan `users.role = admin`. Untuk membuat akun lokal melalui `php artisan db:seed`, isi `LOCAL_SEED_ADMIN_EMAIL` dan `LOCAL_SEED_ADMIN_PASSWORD` di `.env` lokal. Seeder admin hanya berjalan di lingkungan `local` dan `testing` dengan kedua nilai tersebut. Akun yang sudah ada tetap utuh.
+4. Untuk upload yang baru disiapkan, jalankan `php artisan storage:link` agar foto dari disk publik dapat diakses.
+5. Pastikan `python` pada PATH proses PHP memiliki paket `kmodes==0.12.2`. Periksa dengan `python -c "from kmodes.kmodes import KModes"`.
+6. Jalankan `npm run build` dan `php artisan serve`. Untuk pengembangan dengan hot reload, jalankan `npm run dev` di terminal terpisah. Buka [beranda lokal](http://127.0.0.1:8000/) atau [login pengelola](http://127.0.0.1:8000/login).
 
-## Learning Laravel
+### PHP dan K-Modes pada Windows
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipakai server, aktifkan `extension=curl` untuk resolver tautan pendek dan set `variables_order=EGPCS` agar PHP dapat meneruskan lingkungan ke Python. Proses PHP dan Python harus mewarisi `SystemRoot` Windows. Mulai ulang server dan verifikasi cURL dengan `php --ri curl`. Untuk PHP built-in server dengan cURL yang belum aktif di konfigurasi, gunakan `php -d extension=curl -d variables_order=EGPCS -S 127.0.0.1:8000 -t public`.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Deploy setelah cleanup
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Bangun ulang aset dan segarkan cache konfigurasi, route, serta view dengan `php artisan optimize:clear` pada lingkungan yang dituju. Entri konfigurasi lama untuk memilih renderer dapat dihapus dari konfigurasi deployment. Jika perlu memulihkan versi sebelum cleanup, rilis ulang kode dan aset dari checkpoint Git `checkpoint/pre-full-react-cleanup`.
 
-## Laravel Sponsors
+## Pengujian dan status
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Jalankan `npm run build` dan `php artisan test` dengan koneksi khusus PostgreSQL pengujian dan Python yang tersedia. Siapkan schema di database uji dengan `php artisan migrate` dan isi fixture sintetis, termasuk admin, kategori, dan minimal tiga UMKM dengan lima atribut clustering lengkap. Sebagian tes memakai SQLite in-memory, sedangkan tes integrasi K-Modes memakai database uji yang dikonfigurasi. Tes upload memakai disk palsu. Untuk smoke test browser, gunakan database dan direktori foto sementara.
 
-### Premium Partners
+CRUD kategori dan prediksi UMKM individual masih berada di backlog. Lihat [PRD](PRD.md) untuk status migrasi, hasil audit, dan hasil cleanup.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Keamanan rilis
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Login membatasi lima kegagalan per kombinasi email dan IP dan 30 kegagalan per IP dalam 60 detik. Gunakan cache bersama yang persisten jika aplikasi berjalan di lebih dari satu proses atau server.
+- Resolver admin menerima koordinat dengan format yang didukung dan tautan HTTPS dari domain Google Maps yang diizinkan. Tautan pendek memerlukan cURL, akses DNS dan IPv4 publik, serta sertifikat TLS yang valid. Resolver memeriksa tujuan ulang pada setiap redirect dan membatasi tiga request. Gunakan `php --ri curl` untuk memeriksa dukungan PHP lokal.
+- Pada produksi, gunakan HTTPS, `APP_DEBUG=false`, dan `SESSION_SECURE_COOKIE=true`. Periksa akun demo yang mungkin dibuat seeder lama dan rotasi atau nonaktifkan melalui prosedur pengelolaan akun.
+- Periksa lockfile dengan `npm audit` dan `composer audit --locked` sebelum rilis. Hasil Tahap 6 tercatat di [PRD](PRD.md).

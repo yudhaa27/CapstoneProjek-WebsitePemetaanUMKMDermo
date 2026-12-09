@@ -34,6 +34,13 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    public const ADMIN_ROLE = 'admin';
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ADMIN_ROLE;
+    }
+
     /**
      * Get the attributes that should be cast.
      *

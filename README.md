@@ -1,6 +1,10 @@
-# SIG UMKM Kelurahan Dermo
+# DERMORA — Dermo Mapping & Business Area
 
 Aplikasi untuk mendata UMKM, menampilkan direktori dan persebaran usaha di Kelurahan Dermo, serta menjalankan segmentasi K-Modes.
+
+Beranda publik menampilkan statistik UMKM, karya batik, pratinjau peta, dan lima kartu kegiatan yang tertaut ke sumber resmi Kelurahan Dermo. Pencarian dan filter tersedia di katalog dan peta lengkap. Portal pengelola menggunakan halaman masuk tersendiri.
+
+Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan keterangan “Ilustrasi AI”. Penggantian ini menyelesaikan isu klaim promosi pada hero. Gambar lama masih dipakai sebagai thumbnail di pratinjau peta.
 
 ## Arsitektur
 
@@ -30,7 +34,7 @@ Bangun ulang aset dan segarkan cache konfigurasi, route, serta view dengan `php 
 
 Jalankan `npm run build` dan `php artisan test` dengan koneksi khusus PostgreSQL pengujian dan Python yang tersedia. Siapkan schema di database uji dengan `php artisan migrate` dan isi fixture sintetis, termasuk admin, kategori, dan minimal tiga UMKM dengan lima atribut clustering lengkap. Sebagian tes memakai SQLite in-memory, sedangkan tes integrasi K-Modes memakai database uji yang dikonfigurasi. Tes upload memakai disk palsu. Untuk smoke test browser, gunakan database dan direktori foto sementara.
 
-CRUD kategori dan prediksi UMKM individual masih berada di backlog. Lihat [PRD](PRD.md) untuk status migrasi, hasil audit, dan hasil cleanup.
+CRUD kategori dan prediksi UMKM individual masih berada di backlog. Lihat [PRD](PRD.md#49-penyempurnaan-antarmuka-dermora) untuk ringkasan penyempurnaan UI, validasi beranda, dan isu rilis yang masih terbuka.
 
 ## Keamanan rilis
 

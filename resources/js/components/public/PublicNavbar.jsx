@@ -1,70 +1,129 @@
 import { Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-const active = 'text-[#1E5AA8] bg-[#EAF3FB]';
-const inactive = 'text-slate-600 hover:text-[#0B2A4A] hover:bg-[#F2F7FC]';
+const destinations = [
+    { key: 'home', route: 'public.home', label: 'Beranda' },
+    { key: 'map', route: 'public.map', label: 'Peta UMKM' },
+    { key: 'catalog', route: 'public.list', label: 'Katalog UMKM' },
+];
+
+const focusStyle = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E5AA8]';
+const activeStyle = 'bg-[#EAF3FB] text-[#1E5AA8]';
+const inactiveStyle = 'text-slate-700 hover:bg-[#F2F7FC] hover:text-[#0B2A4A]';
+
+function NavigationLinks({ urls, currentRoute, mobile, onNavigate }) {
+    const shape = mobile ? 'justify-start rounded-xl px-4' : 'justify-center rounded-full px-3 xl:px-4';
+
+    return destinations.map(({ key, route, label }) => {
+        const isCurrentPage = currentRoute === route;
+        const isCatalogDetail = key === 'catalog' && currentRoute === 'public.detail';
+
+        return (
+            <Link
+                key={key}
+                href={urls[key]}
+                aria-current={isCurrentPage ? 'page' : isCatalogDetail ? 'location' : undefined}
+                onClick={onNavigate}
+                className={'flex min-h-11 items-center whitespace-nowrap text-sm font-semibold motion-safe:transition-colors active:bg-[#DCE8F5] ' +
+                    shape + ' ' + focusStyle + ' ' + (isCurrentPage || isCatalogDetail ? activeStyle : inactiveStyle)}
+            >
+                {label}
+            </Link>
+        );
+    });
+}
+
+function ManagementLink({ urls, authenticated, mobile }) {
+    const shape = mobile ? 'rounded-xl px-4' : 'rounded-full border px-4';
+    const colors = authenticated
+        ? 'border-transparent bg-[#1E5AA8] text-white hover:bg-[#164785] active:bg-[#12386A]'
+        : 'border-[#DCE8F5] text-[#0B2A4A] hover:bg-[#F2F7FC] active:bg-[#EAF3FB]';
+
+    return (
+        <a
+            href={authenticated ? urls.dashboard : urls.login}
+            className={'inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-sm font-semibold motion-safe:transition-colors ' +
+                shape + ' ' + colors + ' ' + focusStyle}
+        >
+            <svg aria-hidden="true" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                {authenticated
+                    ? <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    : <path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2"/>}
+            </svg>
+            {authenticated ? 'Panel Admin' : 'Masuk Pengelola'}
+        </a>
+    );
+}
 
 export default function PublicNavbar({ urls, logo, authenticated, currentRoute }) {
     const [menuOpen, setMenuOpen] = useState(false);
-    const navClass = route => currentRoute === route ? active : inactive;
+    const toggleRef = useRef(null);
+
+    function closeMobileMenu() {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+    }
+
+    function handleKeyDown(event) {
+        if (event.key === 'Escape' && menuOpen && toggleRef.current?.getClientRects().length) {
+            event.preventDefault();
+            closeMobileMenu();
+        }
+    }
 
     return (
-        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2EDF9] transition-all">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-20">
-
-                        <Link href={urls.home} onClick={() => setMenuOpen(false)} className="flex items-center gap-3.5">
-                            <img src={logo} alt="" width="500" height="500" className="size-11 shrink-0 object-contain" />
-                            <div>
-                                <span className="text-xl font-extrabold text-[#0B2A4A] tracking-tight block leading-tight">DERMORA</span>
-                                <span className="text-xs font-semibold text-[#1E5AA8] block leading-none">Dermo Mapping & Business Area</span>
-                            </div>
-                        </Link>
-
-                        <nav className="hidden md:flex items-center gap-2">
-                            <Link href={urls.home} onClick={() => setMenuOpen(false)} className={"px-4 py-2 rounded-full text-sm font-semibold transition-colors " + navClass("public.home")}>
-                                Beranda
-                            </Link>
-                            <Link href={urls.map} onClick={() => setMenuOpen(false)} className={"px-4 py-2 rounded-full text-sm font-semibold transition-colors " + navClass("public.map")}>
-                                Peta Persebaran
-                            </Link>
-                            <Link href={urls.catalog} onClick={() => setMenuOpen(false)} className={"px-4 py-2 rounded-full text-sm font-semibold transition-colors " + navClass("public.list")}>
-                                Katalog UMKM
-                            </Link>
-                        </nav>
-
-                        <div className="hidden md:flex items-center gap-3">
-                            {authenticated ? (
-                                <a href={urls.dashboard} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-[#1E5AA8] hover:bg-[#164785] text-white shadow-md shadow-[#1E5AA8]/20 transition">
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                                    Panel Admin
-                                </a>
-                            ) : (
-                                <a href={urls.login} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-[#0B2A4A] hover:text-[#0B2A4A] hover:bg-[#EAF3FB]/60 border border-slate-200/90 transition">
-                                    <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-                                    Login Pengelola
-                                </a>
-                            )}
+        <header onKeyDown={handleKeyDown} className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2EDF9]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex min-h-20 items-center justify-between gap-3">
+                    <Link href={urls.home} onClick={() => setMenuOpen(false)} className={'flex min-w-0 items-center gap-2.5 rounded-xl sm:gap-3 ' + focusStyle}>
+                        <img src={logo} alt="" width="500" height="500" className="size-11 shrink-0 object-contain" />
+                        <div>
+                            <span className="block text-xl font-extrabold leading-tight tracking-tight text-[#0B2A4A]">DERMORA</span>
+                            <span className="block text-[11px] font-semibold leading-snug text-[#1E5AA8] sm:whitespace-nowrap sm:text-xs">Dermo Mapping & Business Area</span>
                         </div>
+                    </Link>
 
-                        <button type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="mobile-menu" className="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                        </button>
+                    <nav aria-label="Navigasi utama" className="hidden lg:flex items-center gap-1 xl:gap-2">
+                        <NavigationLinks urls={urls} currentRoute={currentRoute} />
+                    </nav>
+
+                    <div className="hidden lg:block">
+                        <ManagementLink urls={urls} authenticated={authenticated} />
                     </div>
 
-                    <div id="mobile-menu" className={(menuOpen ? '' : 'hidden ') + 'md:hidden border-t border-slate-200 py-4 space-y-2'}>
-                        <Link href={urls.home} onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Beranda</Link>
-                        <Link href={urls.map} onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Peta Persebaran</Link>
-                        <Link href={urls.catalog} onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Katalog UMKM</Link>
-                        <div className="pt-3 border-t border-slate-200">
-                            {authenticated ? (
-                                <a href={urls.dashboard} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-blue-600 hover:bg-blue-50">Panel Admin</a>
-                            ) : (
-                                <a href={urls.login} className="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100">Login Pengelola</a>
-                            )}
-                        </div>
+                    <button
+                        type="button"
+                        ref={toggleRef}
+                        onClick={() => setMenuOpen(open => !open)}
+                        aria-expanded={menuOpen}
+                        aria-controls="mobile-menu"
+                        aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
+                        className={'grid size-11 shrink-0 place-items-center rounded-xl text-[#0B2A4A] hover:bg-[#F2F7FC] active:bg-[#DCE8F5] motion-safe:transition-colors lg:hidden ' + focusStyle}
+                    >
+                        <svg aria-hidden="true" className="size-6" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
+                            <path strokeLinecap="round" d={menuOpen ? 'M6 18 18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
+                        </svg>
+                    </button>
+                </div>
+
+                <div
+                    id="mobile-menu"
+                    inert={!menuOpen}
+                    className={'grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200 lg:hidden ' +
+                        (menuOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
+                >
+                    <div className="min-h-0 overflow-hidden">
+                        <nav aria-label="Navigasi utama" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[#E2EDF9] px-1 py-3">
+                            <div className="space-y-1">
+                                <NavigationLinks urls={urls} currentRoute={currentRoute} mobile onNavigate={closeMobileMenu} />
+                            </div>
+                            <div className="mt-2 pt-2 border-t border-[#E2EDF9]">
+                                <ManagementLink urls={urls} authenticated={authenticated} mobile />
+                            </div>
+                        </nav>
                     </div>
                 </div>
-            </header>
+            </div>
+        </header>
     );
 }

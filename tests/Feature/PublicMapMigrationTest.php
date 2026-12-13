@@ -71,6 +71,23 @@ class PublicMapMigrationTest extends TestCase
             ->assertJsonPath('url', '/peta?search=batik%20uji');
     }
 
+    public function test_map_data_returns_empty_when_the_category_and_cluster_do_not_match(): void
+    {
+        [$category, $business, $assignment] = $this->markerFixture();
+        $otherCategory = BusinessCategory::create(['name' => 'Kuliner Uji', 'slug' => 'kuliner-uji']);
+
+        $this->getJson(route('api.map.data', ['category' => $otherCategory->id, 'cluster' => $assignment->cluster_label]))
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('count', 0)
+            ->assertJsonPath('data', []);
+
+        $this->getJson(route('api.map.data', ['category' => $category->id, 'cluster' => $assignment->cluster_label]))
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('data.0.id', $business->id);
+    }
+
     private function inertiaHeaders(): array
     {
         return [

@@ -152,19 +152,42 @@ export function createPinIcon(L, clusterLabel) {
 }
 
 export function markerPopup(item) {
+    const attributes = [
+        ['Jenis produk', item.product_type_label],
+        ['Jangkauan pasar', item.market_reach_label],
+        ['Jenis layanan', item.service_type_label],
+        ['Legalitas', item.business_legality_label],
+        ['Kepemilikan', item.ownership_status_label],
+    ].filter(([, value]) => typeof value === 'string' && value.trim());
+    const { tag } = getClusterTheme(item.cluster_label);
+    const url = URL.canParse(item.detail_url, window.location.href) ? new URL(item.detail_url, window.location.href) : null;
+    const profile = item.detail_url && url?.origin === window.location.origin && ['http:', 'https:'].includes(url.protocol)
+        ? url.href : null;
+
     return `
-        <div class="w-52 max-w-full px-1 text-slate-700">
-            <div class="text-xs text-slate-600">${escapeHtml(item.category)}</div>
-            <h3 class="mt-1 text-base leading-tight font-bold text-primary">${escapeHtml(item.name)}</h3>
-            <div class="mt-1.5 text-xs leading-relaxed">${escapeHtml(item.address)}</div>
-            <dl class="mt-3 space-y-1 border-t border-slate-200 pt-2 text-xs">
-                <div class="flex justify-between gap-2"><dt>Klaster</dt><dd class="text-right font-semibold">${escapeHtml(item.cluster_label || 'Belum dikelompokkan')}</dd></div>
-                <div class="flex justify-between gap-2"><dt>Pasar</dt><dd class="text-right font-semibold">${escapeHtml(item.market_reach_label || '—')}</dd></div>
-                <div class="flex justify-between gap-2"><dt>Layanan</dt><dd class="text-right font-semibold">${escapeHtml(item.service_type_label || '—')}</dd></div>
-                <div class="flex justify-between gap-2"><dt>Legalitas</dt><dd class="text-right font-semibold">${escapeHtml(item.business_legality_label || '—')}</dd></div>
-            </dl>
-            ${item.phone ? `<div class="mt-2 text-xs">${escapeHtml(item.phone)}</div>` : ''}
-            <a href="${escapeHtml(item.detail_url)}" class="mt-2 inline-flex min-h-9 items-center font-semibold text-secondary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-secondary">Detail UMKM &rarr;</a>
+        <div class="umkm-popup-details text-slate-700" tabindex="-1" role="group" aria-label="${escapeHtml(item.name)}">
+            <div class="umkm-popup-body" role="region" aria-label="Informasi usaha">
+                <h3 class="pr-9 text-base leading-snug font-bold text-primary">${escapeHtml(item.name)}</h3>
+                <div class="mt-1 text-xs font-semibold text-slate-700">${escapeHtml(item.category)}</div>
+                <div class="mt-1.5 text-sm leading-snug">${escapeHtml(item.address)}</div>
+                ${item.phone ? `<div class="mt-1.5 text-sm">${escapeHtml(item.phone)}</div>` : ''}
+                <div class="mt-3 border-t border-slate-200 pt-2.5 text-xs">
+                    <div class="mb-1 font-semibold text-slate-600">Kelompok usaha</div>
+                    <div class="flex items-start gap-2">
+                        <span class="rounded bg-neutral-bg px-1.5 py-0.5 font-bold text-primary">${tag}</span>
+                        <span class="pt-0.5 font-medium">${escapeHtml(item.cluster_label || 'Belum dikelompokkan')}</span>
+                    </div>
+                </div>
+                ${attributes.length ? `
+                    <dl class="mt-2.5 space-y-1.5 text-xs leading-snug">
+                        ${attributes.map(([label, value]) => `
+                            <div class="grid grid-cols-2 gap-2">
+                                <dt>${label}</dt>
+                                <dd class="font-semibold text-primary">${escapeHtml(value)}</dd>
+                            </div>`).join('')}
+                    </dl>` : ''}
+            </div>
+            ${profile ? `<a href="${escapeHtml(profile)}" class="umkm-popup-profile mt-3 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-sm font-semibold">Lihat profil usaha <span aria-hidden="true">&rarr;</span></a>` : ''}
         </div>
     `;
 }

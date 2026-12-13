@@ -11,6 +11,7 @@ Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan ke
 - Laravel 12 mengelola route, sesi, CSRF, validasi, akses admin, dan penyimpanan PostgreSQL.
 - React 19 + Inertia merender seluruh halaman publik, login, dan admin. Vite 6 membangun entry `resources/js/inertia.jsx` dan stylesheet bersama `resources/css/app.css`. Root Blade Inertia untuk publik, login, dan admin memuat HTML awal, metadata, dan aset masing-masing.
 - Leaflet 1.9.4 menampilkan peta utama dan peta mini. Peta utama dan beranda menggunakan `/api/peta-data`. Form admin memakai pemilih koordinat dan resolver lokasi yang sudah ada.
+- Pada `/peta`, panel **Arti penanda** menghitung lokasi yang sedang tampil setelah pencarian dan filter. Usaha tanpa hasil pengelompokan ditampilkan terpisah. Arsiran mengikuti penanda yang tampil, sementara K-Modes mengelompokkan usaha berdasarkan kemiripan karakteristiknya.
 - Laravel meneruskan lima atribut kategorikal ke skrip Python melalui stdin dan membaca hasil JSON. K-Modes memakai seed 42. Riwayat dan penempatan klaster disimpan di PostgreSQL. Implementasi saat ini menjalankan `fit_predict` untuk dataset pelatihan setiap kali training dijalankan.
 
 ## Menjalankan secara lokal

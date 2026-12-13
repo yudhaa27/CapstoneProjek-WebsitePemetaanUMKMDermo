@@ -12,7 +12,7 @@ function hasValidCoordinates(item) {
 export default function useMainUmkmMap(containerRef, endpoint) {
     const [filters, setFilters] = useState(initialFilters);
     const [items, setItems] = useState([]);
-    const [selectedId, setSelectedId] = useState(null);
+    const [selection, setSelection] = useState(null);
     const [status, setStatus] = useState('initial');
     const [isLoading, setIsLoading] = useState(false);
     const controls = useRef(null);
@@ -76,10 +76,10 @@ export default function useMainUmkmMap(containerRef, endpoint) {
                         icon: createPinIcon(L, item.cluster_label),
                         title: item.name,
                     }).addTo(markers).bindPopup(markerPopup(item))
-                        .on('popupopen', () => setSelectedId(item.id));
+                        .on('popupopen', () => setSelection({ id: item.id }));
                     markersById.set(item.id, marker);
                 });
-                setSelectedId(null);
+                setSelection(null);
                 setItems(results);
                 setStatus('ready');
                 drawClusterZones(L, zones, results, zonesVisible);
@@ -95,7 +95,7 @@ export default function useMainUmkmMap(containerRef, endpoint) {
                 clearMarkers();
                 zones.clearLayers();
                 results = [];
-                setSelectedId(null);
+                setSelection(null);
                 setItems(results);
                 setStatus('error');
             } finally {
@@ -106,6 +106,8 @@ export default function useMainUmkmMap(containerRef, endpoint) {
         controls.current = {
             search(nextFilters) {
                 clearTimeout(searchTimer);
+                activeRequest?.abort();
+                setIsLoading(true);
                 searchTimer = setTimeout(() => load(nextFilters), 300);
             },
             filter(nextFilters) {
@@ -129,7 +131,8 @@ export default function useMainUmkmMap(containerRef, endpoint) {
                 marker.openPopup();
 
                 if (container.getBoundingClientRect().top < 80) {
-                    container.scrollIntoView({ block: 'start' });
+                    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    container.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'instant' : 'auto' });
                     container.focus({ preventScroll: true });
                 }
             },
@@ -152,7 +155,7 @@ export default function useMainUmkmMap(containerRef, endpoint) {
     }, [containerRef, endpoint]);
 
     return {
-        items, status, isLoading, selectedId, filters,
+        items, status, isLoading, selection, filters,
         onSearch(search) {
             const next = { ...filters, search };
             setFilters(next);
@@ -170,6 +173,9 @@ export default function useMainUmkmMap(containerRef, endpoint) {
         onReset() {
             setFilters(initialFilters);
             controls.current?.reset();
+        },
+        onRetry() {
+            controls.current?.filter(filters);
         },
         onSelect(item) {
             controls.current?.select(item);

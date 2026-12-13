@@ -71,8 +71,7 @@ export default function useMainUmkmMap(containerRef, endpoint) {
         let activePopup;
         let popupMarker;
 
-        function updatePopupTabStop(popup) {
-            const body = popup.getElement().querySelector('.umkm-popup-body');
+        function updatePopupTabStop(body) {
             body.tabIndex = body.scrollHeight > body.clientHeight ? 0 : -1;
         }
 
@@ -83,8 +82,17 @@ export default function useMainUmkmMap(containerRef, endpoint) {
                 const size = popupSize(map);
                 markersById.forEach(marker => Object.assign(marker.getPopup().options, size));
                 if (activePopup) {
+                    const element = activePopup.getElement();
+                    const body = element.querySelector('.umkm-popup-body');
+                    const scrollTop = body.scrollTop;
+                    const focused = document.activeElement;
+                    const focusSelector = ['.umkm-popup-body', '.umkm-popup-profile', '.umkm-popup-details']
+                        .find(selector => element.contains(focused) && focused.matches(selector));
                     activePopup.update();
-                    updatePopupTabStop(activePopup);
+                    const resizedBody = element.querySelector('.umkm-popup-body');
+                    updatePopupTabStop(resizedBody);
+                    resizedBody.scrollTop = scrollTop;
+                    if (focusSelector) element.querySelector(focusSelector)?.focus({ preventScroll: true });
                 }
             });
         });
@@ -99,9 +107,14 @@ export default function useMainUmkmMap(containerRef, endpoint) {
         }
 
         function handlePopupKeyboard(event) {
-            if (!activePopup?.getElement().contains(event.target)) return;
+            if (!activePopup) return;
+            if (event.key === 'Escape') {
+                closePopupAndRestoreFocus(event);
+                return;
+            }
+            if (!activePopup.getElement().contains(event.target)) return;
             const close = event.target.closest('.leaflet-popup-close-button');
-            if (event.key === 'Escape' || (close && (event.key === 'Enter' || event.key === ' '))) {
+            if (close && (event.key === 'Enter' || event.key === ' ')) {
                 closePopupAndRestoreFocus(event);
             }
         }
@@ -165,7 +178,7 @@ export default function useMainUmkmMap(containerRef, endpoint) {
                             const close = element.querySelector('.leaflet-popup-close-button');
                             close.setAttribute('aria-label', 'Tutup popup usaha');
                             close.title = 'Tutup popup usaha';
-                            updatePopupTabStop(popup);
+                            updatePopupTabStop(element.querySelector('.umkm-popup-body'));
                             if (document.activeElement === icon && icon.matches(':focus-visible')) {
                                 element.querySelector('.umkm-popup-details').focus({ preventScroll: true });
                             }

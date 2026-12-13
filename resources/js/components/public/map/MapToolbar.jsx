@@ -1,16 +1,19 @@
-import { MapLegend } from './MapResults';
+import MapLegend from './MapLegend';
 
 const summaryClass = 'flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-sm leading-tight font-semibold text-primary transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-secondary group-open:border-secondary motion-reduce:transition-none [&::-webkit-details-marker]:hidden sm:gap-2 sm:px-4';
+const panelClass = 'map-toolbar-panel absolute inset-x-0 top-full z-10 mt-2 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white px-4 pt-4 shadow-md sm:inset-x-auto sm:right-0';
 
 function closeOnEscape(event) {
     if (event.key !== 'Escape') return;
     const panel = event.target.closest('details[open]');
     if (!panel) return;
+    event.preventDefault();
+    event.stopPropagation();
     panel.open = false;
-    panel.querySelector('summary').focus();
+    panel.querySelector('summary').focus({ preventScroll: true });
 }
 
-export default function MapToolbar({ categories, clusters, filters, items, status, isLoading, onSearch, onFilter, onZones, onReset, onJumpToResults }) {
+export default function MapToolbar({ categories, clusters, filters, items, status, isLoading, hasResultFilters, onSearch, onFilter, onZones, onReset, onJumpToResults }) {
     const filterCount = Number(Boolean(filters.category)) + Number(Boolean(filters.cluster));
 
     return (
@@ -24,10 +27,10 @@ export default function MapToolbar({ categories, clusters, filters, items, statu
 
             <details name="map-controls" className="group sm:relative">
                 <summary className={summaryClass}>
-                    Filter <span id="map-filter-count" className="rounded-full bg-neutral-bg px-2 py-0.5 text-xs font-semibold text-secondary" hidden={!filterCount}>{filterCount || ''}<span className="sr-only"> aktif</span></span>
+                    Filter <span id="map-filter-count" className="relative rounded-full bg-neutral-bg px-2 py-0.5 text-xs font-semibold text-secondary" hidden={!filterCount}>{filterCount || ''}<span className="sr-only"> aktif</span></span>
                     <span aria-hidden="true" className="ml-auto text-xs group-open:rotate-180">&#9662;</span>
                 </summary>
-                <div className="absolute inset-x-0 top-full z-10 mt-2 max-h-[65svh] space-y-4 overflow-y-auto rounded-xl border border-slate-200 bg-white px-4 pt-4 pb-2 shadow-md sm:inset-x-auto sm:right-0 sm:w-72">
+                <div className={panelClass + ' space-y-4 pb-2 sm:w-72'}>
                     <div>
                         <label htmlFor="map-category" className="mb-1.5 block text-sm font-semibold text-primary">Kategori usaha</label>
                         <select id="map-category" value={filters.category} onChange={event => onFilter('category', event.target.value)} className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm focus:outline-2 focus:outline-secondary">
@@ -49,7 +52,7 @@ export default function MapToolbar({ categories, clusters, filters, items, statu
                             <input type="checkbox" id="toggle-cluster-zones" aria-describedby="map-zones-help" checked={filters.zones} onChange={event => onZones(event.target.checked)} className="size-4 shrink-0 accent-secondary focus-visible:outline-2 focus-visible:outline-secondary" />
                             Tampilkan arsiran sebaran usaha
                         </label>
-                        <p id="map-zones-help" className="text-xs leading-relaxed text-slate-600">Kelompok usaha ditentukan berdasarkan karakteristik usaha. Arsiran hanya menggambarkan sebaran titik yang tampil, bukan batas wilayah.</p>
+                        <p id="map-zones-help" className="text-xs leading-relaxed text-slate-600">Arsiran menggambarkan sebaran penanda yang tampil, bukan batas wilayah.</p>
                     </div>
 
                     <button type="button" id="btn-reset-map" onClick={onReset} className="min-h-11 rounded text-left text-sm font-semibold text-secondary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-secondary">
@@ -62,10 +65,8 @@ export default function MapToolbar({ categories, clusters, filters, items, statu
                 <summary className={summaryClass}>
                     Arti penanda <span aria-hidden="true" className="ml-auto text-xs group-open:rotate-180">&#9662;</span>
                 </summary>
-                <div className="absolute inset-x-0 top-full z-10 mt-2 rounded-lg border border-slate-200 bg-white p-4 shadow-md sm:inset-x-auto sm:right-0 sm:w-72">
-                    <ul id="map-legend" className="space-y-2.5 text-sm text-slate-700">
-                        <MapLegend items={items} status={status} isLoading={isLoading} />
-                    </ul>
+                <div id="map-legend" role="region" aria-labelledby="map-legend-title" tabIndex={0} className={panelClass + ' pb-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary sm:w-80'}>
+                    <MapLegend items={items} status={status} isLoading={isLoading} hasResultFilters={hasResultFilters} showZones={filters.zones} />
                 </div>
             </details>
             <button type="button" onClick={onJumpToResults} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-neutral-bg px-2 text-sm leading-tight font-semibold text-secondary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-secondary sm:gap-2 sm:px-3 lg:hidden">

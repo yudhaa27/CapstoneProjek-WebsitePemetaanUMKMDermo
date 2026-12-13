@@ -32,6 +32,7 @@ export default function Map({ layout, categories, clusters, mapDataUrl }) {
                     items={items}
                     status={status}
                     isLoading={isLoading}
+                    hasResultFilters={hasResultFilters}
                     onSearch={onSearch}
                     onFilter={onFilter}
                     onZones={onZones}

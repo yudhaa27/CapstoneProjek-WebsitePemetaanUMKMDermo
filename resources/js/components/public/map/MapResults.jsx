@@ -3,35 +3,9 @@ import { getClusterTheme } from './mapLayers';
 
 const loadError = 'Lokasi usaha belum bisa dimuat.';
 
-function ClusterBadge({ label, className }) {
+export function ClusterBadge({ label, className, announce = false }) {
     const { bg, tag } = getClusterTheme(label);
-    return <span aria-hidden="true" className={className} style={{ backgroundColor: bg }}>{tag}</span>;
-}
-
-export function MapLegend({ items, status, isLoading }) {
-    const labels = [...new Set(items.map(item => item.cluster_label || ''))];
-    labels.sort((a, b) => {
-        if (!a) return 1;
-        if (!b) return -1;
-        return a.localeCompare(b, 'id', { numeric: true });
-    });
-
-    if (!labels.length) {
-        const message = status === 'unavailable' ? 'Peta tidak tersedia.' :
-            status === 'initial' || isLoading ? 'Memuat penanda peta…' :
-            status === 'error' ? loadError : 'Belum ada penanda untuk ditampilkan.';
-        return <li>{message}</li>;
-    }
-
-    return labels.map(label => (
-        <li key={label} className="flex items-start gap-2.5">
-            <ClusterBadge label={label} className="grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white" />
-            <span className="pt-0.5">
-                <span className="sr-only">{getClusterTheme(label).tag}: </span>
-                {label || 'Belum dikelompokkan'}
-            </span>
-        </li>
-    ));
+    return <span aria-hidden={announce ? undefined : true} className={className} style={{ backgroundColor: bg }}>{tag}</span>;
 }
 
 export default function MapResults({ titleRef, items, status, isLoading, hasResultFilters, selection, onSelect, onRetry, onJumpToMap }) {

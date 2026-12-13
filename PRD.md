@@ -120,6 +120,8 @@ Bagian 4.1–4.7 mencatat riwayat transisi. Arsitektur aktif setelah cleanup dij
 - Build Vite lulus tanpa dependensi tambahan. Delapan tes regresi Tahap 1–3 lulus dengan 127 asersi pada SQLite terisolasi. Pengujian Chrome memakai PostgreSQL sementara terpisah dan mencakup pencarian nama/alamat, filter, legenda, arsiran, marker, popup, zoom, resize, data kosong, data tidak valid, kegagalan request, serta navigasi Blade ↔ Inertia.
 - Perbandingan Blade dan React pada 375, 768, 1024, dan 1440 px memakai data, ukuran viewport, zoom, dan cakupan peta yang sama. Posisi serta ukuran bagian yang diukur sama, dengan selisih piksel di bawah 0,01%. Perbandingan tambahan pada 1440 px memakai kondisi popup dan arsiran aktif.
 
+**Penyempurnaan UI peta:** Panel **Arti penanda** menampilkan kode, nama, dan jumlah lokasi yang tampil per kelompok, dengan bagian terpisah untuk usaha yang belum dikelompokkan. Pencarian dan filter memperbarui daftar, penanda, dan legenda dari hasil yang sama. Arsiran memvisualisasikan sebaran penanda yang terlihat. K-Modes tetap memakai karakteristik usaha untuk menentukan kelompok. Daftar lokasi memungkinkan pemilihan usaha yang berbagi koordinat.
+
 ### 4.4 Transisi manajemen admin dan clustering
 
 **Status per 8 Desember 2026:** Tahap 4 selesai pada branch `feature/react-migration`. Manajemen UMKM serta halaman clustering K-Modes memakai React dan Inertia secara default. Login, kebijakan otorisasi, dan halaman publik mengikuti implementasi sebelumnya.

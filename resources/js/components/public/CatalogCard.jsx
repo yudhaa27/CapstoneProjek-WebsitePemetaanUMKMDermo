@@ -1,111 +1,88 @@
 import { Link } from '@inertiajs/react';
-export default function CatalogCard({ business }) {
+import { useState } from 'react';
+
+const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E5AA8]';
+const badgeText = 'line-clamp-2 wrap-anywhere text-xs leading-tight font-semibold';
+
+export default function CatalogCard({ business, priority = false }) {
+    const [failedPhoto, setFailedPhoto] = useState(null);
+    const hasPhoto = business.photoUrl && business.photoUrl !== failedPhoto;
+    const attributes = [
+        ['Jangkauan pasar', business.marketReach, 'lokal'],
+        ['Jenis layanan', business.serviceType, 'offline'],
+        ['Legalitas', business.legality, 'terverifikasi'],
+    ].filter(([, value, fallback]) => value?.trim() && value.trim().toLowerCase() !== fallback);
+
     return (
-        <div className="bg-white rounded-[26px] border border-[#E2EDF9] shadow-[0_8px_30px_rgba(11,42,74,0.04)] hover:shadow-[0_20px_40px_rgba(11,42,74,0.09)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group overflow-hidden">
-
-            <div>
-
-                <div className="relative aspect-[16/10] bg-slate-900 overflow-hidden">
-                    {business.photoUrl ? (
-                        <img src={business.photoUrl} alt={business.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                    ) : (
-                        <div className="w-full h-full bg-gradient-to-tr from-[#0B2A4A] via-[#1E5AA8] to-[#4FA3E0] flex flex-col items-center justify-center text-white p-6 text-center">
-                            <span className="text-4xl font-serif font-black tracking-wider text-white/90">
-                                {business.photoFallback}
-                            </span>
-                            <span className="text-xs font-semibold text-sky-200 mt-1 line-clamp-1">
-                                {business.category ?? 'UMKM Desa Dermo'}
-                            </span>
-                        </div>
-                    )}
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-black/20 pointer-events-none"></div>
-
-                    <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5 z-10">
-
-                        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/95 backdrop-blur-md text-[#0B2A4A] shadow-sm">
-                            {business.category ?? 'Umum'}
-                        </span>
-                    </div>
-
-                    {business.cluster && (
-
-                        <div className="absolute top-3.5 right-3.5 z-10">
-                            <span className={"px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider " + business.cluster.color + " text-white shadow-sm backdrop-blur-md"}>
-                                {business.cluster.label}
-                            </span>
-                        </div>
-                    )}
-
-                    {business.productType && (
-                        <div className="absolute bottom-3 left-3.5 z-10">
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-950/75 backdrop-blur-md text-sky-200">
-                                🏷️ {business.productType}
-                            </span>
-                        </div>
-                    )}
-                </div>
-
-                <div className="p-6">
-
-                    <h2 className="font-serif-title text-xl font-bold text-[#0B2A4A] group-hover:text-[#1E5AA8] transition-colors leading-snug line-clamp-1">
-                        <Link href={business.detailUrl}>
-                            {business.name}
-                        </Link>
-                    </h2>
-
-                    <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
-                        {business.description ?? 'Unit usaha binaan Kelurahan Dermo dengan produk dan pelayanan unggulan masyarakat lokal.'}
-                    </p>
-
-                    <div className="mt-4 p-3 rounded-2xl bg-[#F6F9FD] border border-[#E2EDF9] space-y-1.5 text-[11px]">
-                        <div className="flex items-center justify-between text-slate-600">
-                            <span className="text-slate-400 font-medium">Jangkauan Pasar:</span>
-                            <span className="font-bold text-[#0B2A4A]">
-                                {business.marketReach}
-                            </span>
-                        </div>
-                        <div className="flex items-center justify-between text-slate-600">
-                            <span className="text-slate-400 font-medium">Layanan:</span>
-                            <span className="font-semibold text-slate-700">
-                                {business.serviceType}
-                            </span>
-                        </div>
-                        <div className="flex items-center justify-between text-slate-600">
-                            <span className="text-slate-400 font-medium">Legalitas:</span>
-                            <span className="font-semibold text-emerald-700">
-                                {business.legality}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="flex items-start gap-2 mt-4 text-xs text-slate-500">
-                        <svg className="w-4 h-4 text-[#1E5AA8] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span className="line-clamp-1">{business.address}</span>
-                    </div>
-                </div>
-            </div>
-
-            <div className="px-6 py-4 bg-slate-50/70 border-t border-[#F0F4F9] flex items-center justify-between gap-2">
-
-                {business.whatsappUrl ? (
-                    <a href={business.whatsappUrl} target="_blank"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700 transition">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-                        <span>WhatsApp</span>
-                    </a>
+        <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#DCE7F2] bg-white shadow-sm motion-safe:transition-colors hover:border-[#99BADD]">
+            <div className="relative aspect-[16/10] overflow-hidden bg-[#EAF3FB]">
+                {hasPhoto ? (
+                    <img src={business.photoUrl} alt={'Foto ' + business.name}
+                        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined}
+                        onError={() => setFailedPhoto(business.photoUrl)} className="block h-full w-full object-cover" />
                 ) : (
-                    <span className="text-[11px] text-slate-400 font-medium">Pelayanan Toko</span>
+                    <div aria-hidden="true" className="grid h-full place-items-center bg-gradient-to-br from-[#0B2A4A] to-[#1E5AA8]">
+                        <span className="font-serif-title text-4xl font-bold text-white">{business.photoFallback}</span>
+                    </div>
                 )}
 
-                <Link href={business.detailUrl}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#EAF3FB] hover:bg-[#1E5AA8] text-[#1E5AA8] hover:text-white text-xs font-bold transition-all shadow-xs">
-                    <span>Rincian & Peta</span>
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"/></svg>
-                </Link>
+                {(business.category || business.cluster) && (
+                    <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+                        {business.category && (
+                            <span className="max-w-[48%] min-w-0 rounded-lg bg-white px-2.5 py-1 text-[#0B2A4A] shadow-sm">
+                                <span className={badgeText}>{business.category}</span>
+                            </span>
+                        )}
+                        {business.cluster && (
+                            <span className="ml-auto inline-flex max-w-[48%] min-w-0 items-start gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[#0B2A4A] shadow-sm">
+                                <span aria-hidden="true" className={'mt-0.5 size-2 shrink-0 rounded-full ' + business.cluster.color} />
+                                <span className={'min-w-0 ' + badgeText}>{business.cluster.label}</span>
+                            </span>
+                        )}
+                    </div>
+                )}
+                {business.productType && (
+                    <span className="absolute bottom-3 left-3 max-w-[calc(100%_-_1.5rem)] rounded-lg bg-[#0B2A4A] px-2.5 py-1 text-white">
+                        <span className={badgeText}>{business.productType}</span>
+                    </span>
+                )}
             </div>
 
-        </div>
+            <div className="flex-1 space-y-2.5 p-4 sm:p-5">
+                <h2 className="font-serif-title line-clamp-2 wrap-anywhere text-xl leading-snug font-bold text-[#0B2A4A]">{business.name}</h2>
+                {business.address && (
+                    <div className="flex min-w-0 items-start gap-2 text-sm leading-snug text-slate-700">
+                        <svg aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#1E5AA8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657 12 22.314l-5.657-5.657a8 8 0 1 1 11.314 0Z" /><circle cx="12" cy="11" r="2.5" strokeWidth="2" /></svg>
+                        <span className="line-clamp-2 min-w-0 wrap-anywhere">{business.address}</span>
+                    </div>
+                )}
+                {business.description && (
+                    <p className="line-clamp-2 wrap-anywhere text-sm leading-relaxed text-slate-600">{business.description}</p>
+                )}
+                {attributes.length > 0 && (
+                    <dl className="space-y-1.5 rounded-xl border border-[#DCE7F2] bg-[#F6F9FD] px-3 py-2.5 text-xs text-slate-700">
+                        {attributes.map(([label, value]) => (
+                            <div key={label} className="grid grid-cols-2 gap-2">
+                                <dt>{label}</dt>
+                                <dd className="min-w-0 wrap-anywhere text-right font-semibold text-[#0B2A4A]">{value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-2 border-t border-[#E2EDF9] bg-slate-50 px-4 py-2.5 sm:px-5">
+                {business.whatsappUrl && (
+                    <a href={business.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={'WhatsApp: ' + business.name}
+                        className={'inline-flex min-h-11 items-center rounded-lg px-1 text-xs font-semibold text-emerald-800 hover:underline ' + focusClass}>
+                        WhatsApp
+                    </a>
+                )}
+                <Link href={business.detailUrl} aria-label={'Lihat profil usaha: ' + business.name}
+                    className={'ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#EAF3FB] px-3 text-xs font-semibold text-[#1E5AA8] hover:bg-[#1E5AA8] hover:text-white motion-safe:transition-colors ' + focusClass}>
+                    Lihat profil usaha <span aria-hidden="true">→</span>
+                </Link>
+            </div>
+        </article>
     );
 }

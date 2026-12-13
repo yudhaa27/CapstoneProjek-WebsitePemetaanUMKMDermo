@@ -4,6 +4,8 @@ Aplikasi untuk mendata UMKM, menampilkan direktori dan persebaran usaha di Kelur
 
 Beranda publik menampilkan statistik UMKM, karya batik, pratinjau peta, dan lima kartu kegiatan yang tertaut ke sumber resmi Kelurahan Dermo. Pencarian dan filter tersedia di katalog dan peta lengkap. Portal pengelola menggunakan halaman masuk tersendiri.
 
+Katalog menampilkan filter aktif yang bisa dihapus satu per satu, termasuk skala usaha yang dibuka melalui URL. Pagination mempertahankan kueri hasil. Kartu menampilkan profil dan kontak WhatsApp jika tersedia, dengan tampilan inisial saat foto kosong atau gagal dimuat.
+
 Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan keterangan “Ilustrasi AI”. Penggantian ini menyelesaikan isu klaim promosi pada hero. Gambar lama masih dipakai sebagai thumbnail di pratinjau peta.
 
 ## Arsitektur

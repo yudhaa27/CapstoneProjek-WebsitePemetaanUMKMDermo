@@ -1,210 +1,206 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import CatalogCard from '../../components/public/CatalogCard';
 import CatalogPagination from '../../components/public/CatalogPagination';
 import PublicLayout from '../../layouts/PublicLayout';
 
+const scaleLabels = { mikro: 'Mikro', kecil: 'Kecil', menengah: 'Menengah' };
+const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E5AA8]';
+const motionClass = 'motion-safe:transition-colors';
+const fieldClass = 'h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-800 placeholder:text-slate-600 ' + focusClass;
+const selectClass = fieldClass + ' max-sm:px-2 max-sm:text-[13px]';
+const primaryClass = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-[#1E5AA8] px-4 text-sm font-semibold text-white hover:bg-[#164785] ' + focusClass + ' ' + motionClass;
+const secondaryClass = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-[#DCE7F2] bg-white px-4 text-sm font-semibold text-[#0B2A4A] hover:border-[#1E5AA8] hover:bg-[#EAF3FB] ' + focusClass + ' ' + motionClass;
+
 function pillClass(active) {
-    return active
-        ? 'bg-[#1E5AA8] text-white shadow-sm shadow-[#1E5AA8]/25'
-        : 'bg-white text-slate-600 border border-[#DCE7F2] hover:border-[#1E5AA8] hover:text-[#1E5AA8]';
+    return 'inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-xs font-semibold ' + focusClass + ' ' + motionClass + ' ' + (active
+        ? 'border-[#1E5AA8] bg-[#1E5AA8] text-white'
+        : 'border-[#DCE7F2] bg-white text-slate-700 hover:border-[#1E5AA8] hover:text-[#1E5AA8]');
 }
 
 export default function Catalog({ layout, businesses, categories, categoryTotal, clusters, filters, pagination }) {
     const { urls } = layout;
-    const formKey = [filters.search, filters.category, filters.cluster, pagination.currentPage].join('|');
+    const { url: pageUrl } = usePage();
+    const query = new URL(pageUrl, urls.catalog).searchParams;
+    const search = filters.search?.trim() || '';
+    const category = query.get('category')?.trim() || '';
+    const cluster = filters.cluster?.trim() || '';
+    const scale = query.get('scale')?.trim() || '';
+    const validScale = Object.hasOwn(scaleLabels, scale);
+    const formKey = JSON.stringify([search, category, cluster, scale, pagination.currentPage]);
+
+    const [feedback, setFeedback] = useState('');
+    const visitFeedback = {
+        onStart: () => setFeedback('loading'),
+        onFinish: () => setFeedback(current => current === 'loading' ? '' : current),
+        onHttpException: () => {
+            setFeedback('error');
+            return false;
+        },
+        onNetworkError: () => {
+            setFeedback('error');
+            return false;
+        },
+    };
+
+    function changeQuery(changes = {}) {
+        const target = new URL(urls.catalog);
+        const next = new URLSearchParams(query);
+        next.delete('page');
+        for (const [key, value] of query) {
+            if (!value.trim()) next.delete(key);
+        }
+        for (const [key, value] of Object.entries(changes)) {
+            if (value) next.set(key, value);
+            else next.delete(key);
+        }
+        target.search = next.toString();
+        return target.href;
+    }
 
     function applyFilters(event) {
         event.preventDefault();
-        const url = new URL(urls.catalog);
-        url.search = new URLSearchParams(new FormData(event.currentTarget)).toString();
-        router.visit(url.href);
+        const target = new URL(urls.catalog);
+        for (const [key, value] of new FormData(event.currentTarget)) {
+            if (value.trim()) target.searchParams.set(key, value.trim());
+        }
+        router.visit(target.href, { ...visitFeedback, preserveScroll: true });
     }
+
+    const appliedFilters = [
+        ['search', 'kata kunci', search],
+        ['category', 'kategori', category ? (filters.categoryName ?? category) : ''],
+        ['cluster', 'kelompok usaha', cluster],
+        ['scale', 'skala usaha', validScale ? scaleLabels[scale] : scale],
+    ].filter(([, , value]) => value);
+    const hasFilters = appliedFilters.length > 0;
+    const outOfRange = pagination.currentPage > pagination.lastPage;
+    const noMatches = !outOfRange && hasFilters && businesses.length === 0;
+    const pending = feedback === 'loading';
 
     return (
         <PublicLayout layout={layout}>
-            <section className="relative bg-gradient-to-b from-[#EDF5FD] via-[#F6F9FD] to-white border-b border-[#DCE7F2] py-14 lg:py-18 overflow-hidden">
-
-                <div className="absolute inset-0 opacity-[0.035] pointer-events-none" style={{ backgroundImage: "radial-gradient(#0B2A4A 1.5px, transparent 1.5px)", backgroundSize: "24px 24px" }}></div>
-                <div className="absolute -top-32 -right-32 w-96 h-96 bg-[#4FA3E0]/15 rounded-full blur-3xl pointer-events-none"></div>
-                <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-[#1E5AA8]/10 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                        <div className="max-w-3xl">
-
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#DCE8F5] text-[#1E5AA8] text-xs font-bold uppercase tracking-wider mb-3 shadow-xs">
-                                <span className="w-2 h-2 rounded-full bg-[#1E5AA8] animate-pulse"></span>
-                                <span>Direktori Resmi Pelaku Usaha Kelurahan Dermo</span>
-                            </div>
-
-                            <h1 className="font-serif-title text-3xl sm:text-4xl lg:text-[44px] font-bold text-[#0B2A4A] tracking-tight leading-[1.18]">
-                                Katalog & Direktori Potensi UMKM
-                            </h1>
-
-                            <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed max-w-2xl">
-                                Jelajahi keaslian produk batik tulis adiluhung, cita rasa olahan pangan khas, dan inovasi kriya tangan dari sentra unit usaha warga Kelurahan Dermo yang terintegrasi secara geospasial.
-                            </p>
+            <section className="border-b border-[#DCE7F2] bg-gradient-to-b from-[#EDF5FD] to-white pt-6 pb-4 sm:pt-8 sm:pb-5">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+                        <div className="min-w-0">
+                            <p className="text-xs font-semibold tracking-wide text-[#1E5AA8]">Kelurahan Dermo · Kota Kediri</p>
+                            <h1 className="font-serif-title mt-1 text-[length:clamp(1.5rem,7vw,1.875rem)] leading-tight font-bold tracking-tight text-[#0B2A4A] sm:text-4xl">Katalog UMKM Dermo</h1>
+                            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">Kenali usaha lokal Dermo, lihat profilnya, dan temukan lokasinya di peta.</p>
                         </div>
-
-                        <div className="flex-shrink-0">
-                            <a href={urls.map} className="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-white border border-[#DCE7F2] hover:border-[#1E5AA8] shadow-sm hover:shadow-md hover:-translate-y-0.5 text-[#0B2A4A] group transition-all">
-                                <div className="w-10 h-10 rounded-xl bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center font-bold group-hover:bg-[#1E5AA8] group-hover:text-white transition-colors">
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-                                </div>
-                                <div>
-                                    <span className="text-xs font-bold text-[#0B2A4A] block">Buka Peta Interaktif (GIS)</span>
-                                    <span className="text-[11px] text-slate-500 block">Jelajahi persebaran spasial & klaster &rarr;</span>
-                                </div>
-                            </a>
-                        </div>
+                        <a href={urls.map} className={secondaryClass + ' shrink-0 gap-2'}>
+                            <svg aria-hidden="true" className="size-4 text-[#1E5AA8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 20l-6 2V6l6-2 6 2 6-2v16l-6 2-6-2zm0 0V4m6 2v16" /></svg>
+                            Buka Peta UMKM
+                        </a>
                     </div>
-
-                    <div className="mt-8 pt-6 border-t border-[#DCE7F2]/80 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-                        <Link href={filters.withoutCategory}
-                            className={"px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all " + pillClass(filters.allCategories)}>
-                            Semua Kategori ({categoryTotal})
+                    <nav aria-label="Kategori usaha" className="mt-4 flex items-center gap-2 overflow-x-auto px-1 py-1.5">
+                        <Link href={changeQuery({ category: '' })} preserveScroll {...visitFeedback} aria-current={!category ? 'true' : undefined} className={pillClass(!category)}>
+                            Semua kategori ({categoryTotal})
                         </Link>
-                        {categories.map(cat => (
-                            <Link href={cat.url} key={cat.id}
-                                className={"px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all " + pillClass(filters.category === cat.id)}>
-                                {cat.name} ({cat.count})
-                            </Link>
-                        ))}
-                    </div>
+                        {categories.map(cat => {
+                            const active = category === String(cat.id);
+                            return (
+                                <Link href={changeQuery({ category: cat.id })} key={cat.id} preserveScroll {...visitFeedback} aria-current={active ? 'true' : undefined} className={pillClass(active)}>
+                                    {cat.name} ({cat.count})
+                                </Link>
+                            );
+                        })}
+                    </nav>
                 </div>
             </section>
 
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
-                <div className="bg-white p-5 rounded-2xl border border-[#DCE7F2] shadow-[0_10px_30px_rgba(11,42,74,0.06)]">
-                    <form key={formKey} onSubmit={applyFilters} method="GET" action={urls.catalog} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-
-                        <div className="lg:col-span-4">
-                            <label htmlFor="search" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cari Usaha / Produk</label>
+            <section aria-label="Pencarian dan filter usaha" className="mx-auto mt-3 max-w-7xl px-4 sm:mt-4 sm:px-6 lg:px-8">
+                <div className="rounded-2xl border border-[#DCE7F2] bg-white p-3.5 shadow-sm sm:p-4">
+                    <form key={formKey} onSubmit={applyFilters} method="GET" action={urls.catalog} className="grid grid-cols-2 items-end gap-3 lg:grid-cols-12">
+                        {validScale && <input type="hidden" name="scale" value={scale} />}
+                        <div className="col-span-2 min-w-0 lg:col-span-4">
+                            <label htmlFor="search" className="mb-1 block text-xs font-semibold text-[#0B2A4A]">Cari usaha</label>
                             <div className="relative">
-                                <input type="text" name="search" id="search" defaultValue={filters.search} placeholder="Ketik nama UMKM, produk, atau alamat..."
-                                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1E5AA8] focus:bg-white transition" />
-                                <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                <input type="search" name="search" id="search" defaultValue={search} placeholder="Nama usaha, deskripsi, atau alamat" className={fieldClass + ' pl-9'} />
+                                <svg aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 size-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                             </div>
                         </div>
-
-                        <div className="lg:col-span-3">
-                            <label htmlFor="category" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kategori Usaha</label>
-                            <select name="category" id="category" defaultValue={filters.category ?? ''}
-                                className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#1E5AA8] focus:bg-white transition">
-                                <option value="">Semua Kategori</option>
-                                {categories.map(cat => (
-                                    <option key={cat.id} value={cat.id}>
-                                        {cat.name}
-                                    </option>
-                                ))}
+                        <div className="min-w-0 lg:col-span-3">
+                            <label htmlFor="category" className="mb-1 block text-xs font-semibold text-[#0B2A4A]">Kategori usaha</label>
+                            <select name="category" id="category" defaultValue={filters.category ?? ''} className={selectClass}>
+                                <option value="">Semua kategori</option>
+                                {categories.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                             </select>
                         </div>
-
-                        <div className="lg:col-span-3">
-                            <label htmlFor="cluster" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                                Klaster K-Modes
-                            </label>
-                            <select name="cluster" id="cluster" defaultValue={filters.cluster}
-                                className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#1E5AA8] focus:bg-white transition">
-                                <option value="">Semua Klaster</option>
-                                {clusters.map(cluster => (
-                                    <option key={cluster} value={cluster}>
-                                        {cluster}
-                                    </option>
-                                ))}
+                        <div className="min-w-0 lg:col-span-3">
+                            <label htmlFor="cluster" className="mb-1 block text-xs font-semibold text-[#0B2A4A]">Kelompok usaha</label>
+                            <select name="cluster" id="cluster" defaultValue={cluster} className={selectClass}>
+                                <option value="">Semua kelompok</option>
+                                {clusters.map(label => <option key={label} value={label}>{label}</option>)}
                             </select>
                         </div>
-
-                        <div className="lg:col-span-2 flex items-end gap-2">
-                            <button type="submit" className="flex-1 h-11 rounded-xl bg-[#1E5AA8] hover:bg-[#164785] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#1E5AA8]/20 flex items-center justify-center gap-1.5 transition">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                                <span>Filter</span>
-                            </button>
-
-                            {filters.active && (
-                                <Link href={urls.catalog} title="Hapus Filter"
-                                    className="h-11 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-semibold transition">
-                                    Reset
-                                </Link>
-                            )}
-                        </div>
+                        <button type="submit" disabled={pending} className={primaryClass + ' col-span-2 disabled:opacity-70'}>
+                            Terapkan
+                        </button>
                     </form>
 
-                    {filters.active && (
-                        <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
-                            <span className="text-slate-400 font-semibold">Filter aktif:</span>
-
-                            {Boolean(filters.search) && filters.search !== '0' && (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF3FB] text-[#1E5AA8] font-medium border border-[#DCE7F2]">
-                                    Kata kunci: "<strong>{filters.search}</strong>"
-                                    <Link href={filters.withoutSearch} className="hover:text-red-500 font-bold ml-1">&times;</Link>
-                                </span>
+                    {hasFilters && (
+                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
+                            <span className="text-xs font-semibold text-slate-700">Filter aktif</span>
+                            {appliedFilters.map(([key, label, value]) => (
+                                <Link key={key} href={changeQuery({ [key]: '' })} preserveScroll {...visitFeedback}
+                                    aria-label={'Hapus filter ' + label + ': ' + value}
+                                    className={'inline-flex min-h-11 max-w-full min-w-0 items-center gap-2 rounded-xl border border-[#DCE7F2] bg-[#EAF3FB] px-3 py-2 text-xs text-[#0B2A4A] hover:border-[#1E5AA8] ' + focusClass + ' ' + motionClass}>
+                                    <span className="min-w-0 wrap-anywhere"><span className="capitalize">{label}</span>: <strong>{value}</strong></span>
+                                    <span aria-hidden="true" className="shrink-0 text-base leading-none">×</span>
+                                </Link>
+                            ))}
+                            {!noMatches && (
+                                <Link href={urls.catalog} preserveScroll {...visitFeedback} className={secondaryClass + ' ml-auto'}>
+                                    Bersihkan filter
+                                </Link>
                             )}
-
-                            {filters.categoryName && (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF3FB] text-[#1E5AA8] font-medium border border-[#DCE7F2]">
-                                    Kategori: <strong>{filters.categoryName}</strong>
-                                    <Link href={filters.withoutCategory} className="hover:text-red-500 font-bold ml-1">&times;</Link>
-                                </span>
-                            )}
-
-                            {Boolean(filters.cluster) && filters.cluster !== '0' && (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
-                                    Klaster: <strong>{filters.cluster}</strong>
-                                    <Link href={filters.withoutCluster} className="hover:text-red-500 font-bold ml-1">&times;</Link>
-                                </span>
-                            )}
-
-                            <Link href={urls.catalog} className="text-[#1E5AA8] hover:underline font-bold text-xs ml-auto">
-                                Hapus Semua Filter
-                            </Link>
                         </div>
                     )}
                 </div>
             </section>
 
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-
-                <div className="flex items-center justify-between mb-8 pb-3 border-b border-slate-200/80">
-                    <p className="text-xs sm:text-sm text-slate-500">
-                        Menemukan <span className="font-extrabold text-[#0B2A4A]">{pagination.total}</span> unit usaha terdaftar di Kelurahan Dermo
-                    </p>
-
-                    <span className="text-xs text-slate-400 hidden sm:inline">
-                        Halaman {pagination.currentPage} dari {pagination.lastPage}
-                    </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-                    {businesses.length ? businesses.map(business => <CatalogCard key={business.id} business={business} />) : (
-
-                        <div className="col-span-full py-20 px-4 text-center bg-white rounded-3xl border border-[#DCE7F2] shadow-sm">
-                            <div className="w-16 h-16 rounded-3xl bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center mx-auto mb-4 font-bold">
-                                <svg className="w-8 h-8 text-[#1E5AA8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </div>
-                            <h3 className="font-serif-title text-2xl font-bold text-[#0B2A4A]">Tidak Ada UMKM Ditemukan</h3>
-                            <p className="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
-                                Kami tidak menemukan unit usaha yang cocok dengan kriteria pencarian atau filter yang Anda pilih.
-                            </p>
-                            <div className="mt-6 flex items-center justify-center gap-3">
-                                <Link href={urls.catalog}
-                                    className="px-5 py-2.5 rounded-full bg-[#1E5AA8] hover:bg-[#164785] text-white text-xs font-bold shadow-md shadow-[#1E5AA8]/20 transition">
-                                    Reset Semua Filter
-                                </Link>
-                                <a href={urls.map}
-                                    className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                                    Buka Peta Spasial
-                                </a>
-                            </div>
-                        </div>
+            <section aria-label="Hasil katalog UMKM" className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-6 lg:px-8">
+                <div className="mb-4 flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-200 pb-2.5 text-sm">
+                    <div role="status" className="font-semibold text-[#0B2A4A]">
+                        {pending ? 'Memperbarui daftar usaha…' : feedback === 'error'
+                            ? <span className="text-red-800">Daftar belum bisa diperbarui. Coba lagi.</span>
+                            : pagination.total + ' usaha ditemukan'}
+                    </div>
+                    {!feedback && pagination.firstItem != null && (
+                        <p className="text-xs text-slate-600 sm:text-sm">Menampilkan {pagination.firstItem}–{pagination.lastItem} dari {pagination.total} usaha</p>
                     )}
                 </div>
 
-                {pagination.hasPages && (
-                    <div className="mt-14 pt-6 border-t border-slate-200/80">
-                        <CatalogPagination pagination={pagination} />
-                    </div>
-                )}
+                <div aria-busy={pending}>
+                    {outOfRange || businesses.length === 0 ? (
+                        <div className="rounded-2xl border border-[#DCE7F2] bg-white px-4 py-10 text-center shadow-sm sm:py-14">
+                            <h2 className="font-serif-title text-xl font-bold text-[#0B2A4A] sm:text-2xl">
+                                {outOfRange ? 'Halaman katalog tidak tersedia.' : hasFilters ? 'Tidak ada usaha yang cocok.' : 'Belum ada usaha di katalog.'}
+                            </h2>
+                            <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+                                {outOfRange ? 'Kembali ke halaman pertama untuk melihat hasil yang tersedia.'
+                                    : hasFilters ? 'Coba ubah kata kunci atau filter pencarian.'
+                                    : 'Saat ini belum ada profil usaha yang ditampilkan.'}
+                            </p>
+                            {outOfRange ? (
+                                <Link href={changeQuery()} {...visitFeedback} className={primaryClass + ' mt-4'}>Ke halaman pertama</Link>
+                            ) : noMatches && (
+                                <Link href={urls.catalog} preserveScroll {...visitFeedback} className={primaryClass + ' mt-4'}>Bersihkan filter</Link>
+                            )}
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                            {businesses.map((business, index) => <CatalogCard key={business.id} business={business} priority={index === 0} />)}
+                        </div>
+                    )}
+
+                    {!outOfRange && pagination.hasPages && (
+                        <div className="mt-7 border-t border-slate-200 pt-4">
+                            <CatalogPagination pagination={pagination} visitFeedback={visitFeedback} />
+                        </div>
+                    )}
+                </div>
             </section>
         </PublicLayout>
     );

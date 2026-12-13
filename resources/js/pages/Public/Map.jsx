@@ -3,6 +3,7 @@ import MapResults from '../../components/public/map/MapResults';
 import MapToolbar from '../../components/public/map/MapToolbar';
 import useMainUmkmMap from '../../hooks/useMainUmkmMap';
 import PublicLayout from '../../layouts/PublicLayout';
+import '../../components/public/map/main-map.css';
 
 function jumpTo(target) {
     target?.focus({ preventScroll: true });

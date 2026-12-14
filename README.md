@@ -8,6 +8,8 @@ Katalog menampilkan filter aktif yang bisa dihapus satu per satu, termasuk skala
 
 Profil usaha membedakan foto unggahan dari foto kontekstual. Tautan kembali dari katalog menyimpan pencarian, filter, dan halaman asal pada riwayat Inertia. Mini map tampil jika koordinat berada dalam rentang yang valid.
 
+Dashboard pengelola menampilkan hitungan publikasi dan kelengkapan koordinat secara terpisah. Nilai k mengacu pada proses K-Modes terakhir yang tercatat. Navigasi admin dapat dibuka dan ditutup di layar sempit.
+
 Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan keterangan “Ilustrasi AI”. Penggantian ini menyelesaikan isu klaim promosi pada hero. Gambar lama masih dipakai sebagai thumbnail di pratinjau peta.
 
 ## Arsitektur

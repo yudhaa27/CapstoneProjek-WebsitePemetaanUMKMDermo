@@ -271,13 +271,14 @@ Halaman profil, kontak dan fitur tambahan menggunakan data yang telah disetujui.
 
 ### 8.1 Baseline aktual berdasarkan ekspor SQL
 
-Lima tabel bisnis ditemukan pada snapshot database. Tabel infrastruktur Laravel tidak dimasukkan ke ERD bisnis. Nama berikut harus dipertahankan kecuali ada migration yang disetujui.
+Snapshot acuan memiliki lima tabel bisnis. Migration galeri menambahkan `umkm_photos` sebagai tabel keenam. ERD bisnis di bawah menggambarkan skema setelah migration galeri dijalankan.
 
 | Tabel | Kolom aktual |
 |---|---|
 | `users` | id, name, email, email_verified_at, password, role, remember_token, created_at, updated_at |
 | `business_categories` | id, name, slug, description, created_at, updated_at |
 | `umkms` | id, category_id, name, slug, description, address, latitude, longitude, business_scale, sales_channel, public_phone, photo_path, status, created_at, updated_at, product_type, market_reach, service_type, business_legality, ownership_status |
+| `umkm_photos` | id, umkm_id, path, is_primary, sort_order, created_at, updated_at |
 | `cluster_runs` | id, created_by, algorithm, cluster_count, data_count, cost, status, model_version, error_message, completed_at, created_at, updated_at |
 | `cluster_assignments` | id, cluster_run_id, umkm_id, cluster_label, created_at, updated_at |
 
@@ -285,15 +286,16 @@ Lima tabel bisnis ditemukan pada snapshot database. Tabel infrastruktur Laravel 
 erDiagram
     USERS |o--o{ CLUSTER_RUNS : menjalankan
     BUSINESS_CATEGORIES ||--o{ UMKMS : memiliki
+    UMKMS ||--o{ UMKM_PHOTOS : memiliki
     UMKMS ||--o{ CLUSTER_ASSIGNMENTS : dikelompokkan
     CLUSTER_RUNS ||--o{ CLUSTER_ASSIGNMENTS : menghasilkan
 ```
 
 FK `created_by` boleh NULL (ON DELETE SET NULL). FK kategori dan assignment saat ini menggunakan ON DELETE CASCADE. Perhatikan: menghapus kategori dapat menghapus UMKM terkait dan menghapus UMKM dapat menghilangkan assignment historis. Usulan: lindungi penghapusan kategori yang masih dipakai; evaluasi soft delete atau arsip untuk UMKM jika histori perlu dipertahankan. Jangan menjalankan perubahan skema tanpa persetujuan dan backup.
 
-### 8.2 Rancangan tambahan, belum terkonfirmasi pada database aktual
+### 8.2 Galeri foto dan backlog skema
 
-Diagram tujuh entitas sebelumnya menambahkan tabel `clusters` dan `umkm_images`. Keduanya **belum ada** pada snapshot aktual. Untuk MVP, gunakan `photo_path` dan `cluster_label` yang sudah tersedia. Tambahkan tabel hanya jika galeri multi-foto atau profil cluster terpisah benar-benar diperlukan.
+Relasi `umkms` ke `umkm_photos` adalah satu-ke-banyak. Galeri menyimpan maksimal lima foto. Indeks parsial membatasi satu foto utama, dan kolom `umkms.photo_path` mencerminkan foto utama untuk kompatibilitas. Migrasi ke skema ini memakai path lama tanpa memindahkan file. Pemilihan foto utama memengaruhi kartu katalog, sedangkan profil menggunakan seluruh foto unggahan dan menandai fallback kontekstual secara eksplisit. Metadata kelompok usaha tetap memakai `cluster_label`.
 
 Usulan penguatan modul analisis: constraint unik `(cluster_run_id, umkm_id)` setelah audit duplikasi; referensi model aktif yang konsisten (misalnya `is_active` dengan constraint satu run aktif atau pointer konfigurasi); metadata fitur/parameter dan snapshot dataset untuk reproduksibilitas; tipe assignment training/prediction dan waktu prediksi bila histori diperlukan. Semua merupakan perubahan yang harus dirancang dan disetujui, bukan kolom aktual. Simpan profil mode dalam metadata privat model atau struktur database yang disetujui.
 
@@ -530,7 +532,7 @@ Gunakan PRD ini sebagai konteks produk, bukan perintah membangun ulang proyek. U
 - Aturan publikasi, verifikasi dan hak akses pihak kelurahan/KIM.
 - Jumlah k terbaik berdasarkan eksperimen dataset nyata.
 - Mekanisme model aktif, penyimpanan metadata, retry dan preservasi histori.
-- Kebutuhan multi-foto, berita/agenda, impor/ekspor, dan profil kelurahan.
+- Berita/agenda, impor/ekspor, dan profil kelurahan.
 - Lingkungan deployment serta target UAT dan performa yang disepakati.
 
 PRD ini perlu diperbarui apabila keputusan atau kebutuhan berubah. Gunakan ERD lima tabel sebagai baseline snapshot, bukan mengganti database agar cocok dengan diagram rancangan lama.

@@ -130,7 +130,7 @@ class PublicController extends Controller
      */
     public function list(Request $request): Response
     {
-        $query = Umkm::with(['category', 'latestClusterAssignment'])->where('status', 'published');
+        $query = Umkm::with(['category', 'latestClusterAssignment', 'primaryPhoto'])->where('status', 'published');
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -247,12 +247,12 @@ class PublicController extends Controller
      */
     public function detail(Request $request, string $slug): Response
     {
-        $umkm = Umkm::with(['category', 'latestClusterAssignment'])
+        $umkm = Umkm::with(['category', 'latestClusterAssignment', 'photos'])
             ->where('slug', $slug)
             ->where('status', 'published')
             ->firstOrFail();
 
-        $relatedUmkms = Umkm::with('category')
+        $relatedUmkms = Umkm::with(['category', 'primaryPhoto'])
             ->where('category_id', $umkm->category_id)
             ->where('id', '!=', $umkm->id)
             ->where('status', 'published')
@@ -303,7 +303,7 @@ class PublicController extends Controller
             'category' => $umkm->category?->name,
             'address' => $umkm->address,
             'description' => $umkm->description,
-            'photoUrl' => $umkm->photo_path ? asset('storage/' . $umkm->photo_path) : null,
+            'photoUrl' => $umkm->primaryPhotoUrl(),
             'detailUrl' => route('public.detail', $umkm->slug),
         ];
     }

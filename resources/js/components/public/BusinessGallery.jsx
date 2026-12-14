@@ -4,11 +4,10 @@ const focus = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-vis
 const arrow = 'absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-slate-200 bg-white text-2xl leading-none text-[#0B2A4A] shadow-sm hover:bg-[#EAF3FB] motion-safe:transition-colors ' + focus;
 
 function describePhoto(photo, name) {
-    const path = new URL(photo.src, 'https://profile.invalid').pathname;
-    if (photo.tag === 'FOTO UTAMA' && path.includes('/storage/')) {
-        return { label: 'Foto unggahan usaha', alt: 'Foto unggahan ' + name };
+    if (photo.source === 'upload') {
+        return { label: photo.primary ? 'Foto utama usaha' : 'Foto unggahan usaha', alt: 'Foto unggahan ' + name };
     }
-    if (path.includes('/images/')) {
+    if (photo.source === 'context') {
         return { label: 'Foto kontekstual Kelurahan Dermo', alt: 'Foto kontekstual Kelurahan Dermo' };
     }
     return { label: 'Foto pada profil', alt: 'Foto pada profil usaha' };

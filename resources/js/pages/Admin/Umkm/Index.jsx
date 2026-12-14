@@ -3,6 +3,10 @@ import AdminLayout from '../../../layouts/AdminLayout';
 import useAdminLayout from '../../../hooks/useAdminLayout';
 import AdminPagination from '../../../components/admin/AdminPagination';
 import UmkmDeleteButton from '../../../components/admin/UmkmDeleteButton';
+import AdminBusinessPhoto from '../../../components/admin/AdminBusinessPhoto';
+
+const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E5AA8]';
+const rowAction = 'inline-flex size-11 items-center justify-center rounded-lg text-[#1E5AA8] hover:bg-[#EAF3FB] ' + focus;
 
 export default function Index({ businesses, categories, filters, pagination }) {
     const { links } = useAdminLayout();
@@ -25,14 +29,14 @@ export default function Index({ businesses, categories, filters, pagination }) {
                             <label htmlFor="search" className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Pencarian</label>
                             <div className="relative">
                                 <input type="text" name="search" id="search" defaultValue={filters.search} placeholder="Cari nama UMKM atau alamat..."
-                                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                                    className="w-full min-h-11 pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E5AA8] focus:bg-white transition" />
                                 <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                             </div>
                         </div>
 
                         <div>
                             <label htmlFor="category" className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Kategori</label>
-                            <select name="category" id="category" defaultValue={filters.category} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            <select name="category" id="category" defaultValue={filters.category} className="w-full min-h-11 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E5AA8] focus:bg-white transition">
                                 <option value="">Semua Kategori</option>
                                 {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                             </select>
@@ -41,18 +45,18 @@ export default function Index({ businesses, categories, filters, pagination }) {
                         <div className="flex items-end gap-2">
                             <div className="flex-1">
                                 <label htmlFor="status" className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Status</label>
-                                <select name="status" id="status" defaultValue={filters.status} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                                <select name="status" id="status" defaultValue={filters.status} className="w-full min-h-11 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E5AA8] focus:bg-white transition">
                                     <option value="">Semua Status</option>
                                     <option value="published">Terpublikasi</option>
                                     <option value="draft">Draf</option>
                                     <option value="archived">Arsip</option>
                                 </select>
                             </div>
-                            <button type="submit" className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition">
+                            <button type="submit" className="min-h-11 px-4 py-2 rounded-xl bg-[#1E5AA8] hover:bg-[#164785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E5AA8] text-white text-sm font-semibold transition">
                                 Filter
                             </button>
                             {filters.active && (
-                                <Link href={links.businesses} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Reset Filter">
+                                <Link href={links.businesses} className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E5AA8]" aria-label="Bersihkan filter" title="Bersihkan filter">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </Link>
                             )}
@@ -61,7 +65,8 @@ export default function Index({ businesses, categories, filters, pagination }) {
                 </div>
 
                 <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
+                    <p id="umkm-scroll-hint" className="border-b border-slate-200 px-4 py-2 text-sm text-slate-600 xl:sr-only">Geser tabel ke samping jika ada kolom yang belum terlihat.</p>
+                    <div role="region" aria-label="Daftar UMKM" aria-describedby="umkm-scroll-hint" tabIndex={0} className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1E5AA8]">
                         <table className="w-full text-left text-sm text-slate-600">
                             <thead className="bg-slate-50 text-xs uppercase text-slate-500 font-semibold border-b border-slate-200">
                                 <tr>
@@ -79,18 +84,12 @@ export default function Index({ businesses, categories, filters, pagination }) {
 
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
-                                                {item.photoUrl ? (
-                                                    <img src={item.photoUrl} alt={item.name} className="w-11 h-11 rounded-lg object-cover border border-slate-200" />
-                                                ) : (
-                                                    <div className="w-11 h-11 rounded-lg bg-[#EAF3FB] text-[#1E5AA8] flex items-center justify-center font-bold text-sm border border-[#DCE7F2]">
-                                                        {item.initial}
-                                                    </div>
-                                                )}
-                                                <div>
-                                                    <Link href={item.showUrl} className="font-bold text-slate-900 hover:text-[#1E5AA8] transition">
+                                                <AdminBusinessPhoto src={item.photoUrl} alt="" fallback={item.initial} className="size-11 shrink-0 rounded-lg border border-slate-200" />
+                                                <div className="min-w-0 max-w-72">
+                                                    <Link href={item.showUrl} className={'wrap-anywhere font-bold text-slate-900 hover:text-[#1E5AA8] ' + focus}>
                                                         {item.name}
                                                     </Link>
-                                                    <p className="text-xs text-slate-500 truncate max-w-xs">{item.address}</p>
+                                                    <p className="wrap-anywhere text-xs text-slate-600">{item.address}</p>
                                                     {item.phone && (
                                                         <span className="text-[11px] text-slate-400">Telp: {item.phone}</span>
                                                     )}
@@ -160,10 +159,10 @@ export default function Index({ businesses, categories, filters, pagination }) {
 
                                         <td className="px-6 py-4 text-right">
                                             <div className="inline-flex items-center gap-1">
-                                                <Link href={item.showUrl} className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition" title="Lihat Detail">
+                                                <Link href={item.showUrl} className={rowAction} aria-label={'Lihat detail UMKM ' + item.name} title="Lihat detail">
                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                                 </Link>
-                                                <Link href={item.editUrl} className="p-1.5 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg transition" title="Edit Data">
+                                                <Link href={item.editUrl} className={rowAction} aria-label={'Edit UMKM ' + item.name} title="Edit data">
                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                                 </Link>
                                                 <UmkmDeleteButton business={item} />

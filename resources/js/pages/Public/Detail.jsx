@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useMemo, useRef, useSyncExternalStore } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import BusinessGallery from '../../components/public/BusinessGallery';
 import { usePublicLeaflet } from '../../hooks/usePublicLeaflet';
 import { readCatalogOrigin, subscribeToCatalogOrigin } from '../../navigation/profileCatalogContext';
@@ -11,6 +11,21 @@ const actionBase = 'inline-flex min-h-11 items-center justify-center rounded-xl 
 const action = actionBase + ' border-[#DCE7F2] bg-white text-[#0B2A4A] hover:bg-[#EAF3FB]';
 const primary = actionBase + ' border-transparent bg-[#1E5AA8] text-white hover:bg-[#164785]';
 const heading = 'font-serif-title text-2xl leading-tight font-bold text-[#0B2A4A]';
+
+function RelatedPhoto({ business }) {
+    const [failed, setFailed] = useState(null);
+
+    return (
+        <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#0B2A4A] to-[#1E5AA8]">
+            {business.photoUrl && failed !== business.photoUrl ? (
+                <img src={business.photoUrl} alt={'Foto ' + business.name} loading="lazy" className="h-full w-full object-cover"
+                    onError={() => setFailed(business.photoUrl)} />
+            ) : (
+                <div aria-hidden="true" className="font-serif-title grid h-full place-items-center text-3xl font-bold text-white">{business.photoFallback}</div>
+            )}
+        </div>
+    );
+}
 
 function parseCoordinate(value, maximum) {
     if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
@@ -138,7 +153,7 @@ export default function Detail({ layout, business, location, gallery, related })
                         </div>
                     </div>
                     {validLocation ? (
-                        <div ref={mapRef} id="umkm-location-map" role="region" aria-label="Peta lokasi usaha" className="h-80 w-full overflow-hidden rounded-xl border border-[#DCE7F2] bg-[#F6F9FD] sm:h-96" />
+                        <div ref={mapRef} id="umkm-location-map" role="region" aria-label="Peta lokasi usaha" className="isolate h-80 w-full overflow-hidden rounded-xl border border-[#DCE7F2] bg-[#F6F9FD] sm:h-96" />
                     ) : <p className="text-sm text-slate-700">Lokasi usaha belum tersedia di peta.</p>}
                 </section>
 
@@ -151,13 +166,7 @@ export default function Detail({ layout, business, location, gallery, related })
                         <div className="grid gap-4 sm:grid-cols-3">
                             {related.map(rel => (
                                 <article key={rel.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#DCE7F2] bg-white shadow-sm">
-                                    <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#0B2A4A] to-[#1E5AA8]">
-                                        {rel.photoUrl ? (
-                                            <img src={rel.photoUrl} alt={'Foto ' + rel.name} loading="lazy" className="h-full w-full object-cover" />
-                                        ) : (
-                                            <div aria-hidden="true" className="font-serif-title grid h-full place-items-center text-3xl font-bold text-white">{rel.photoFallback}</div>
-                                        )}
-                                    </div>
+                                    <RelatedPhoto business={rel} />
                                     <div className="flex-1 space-y-1 p-4">
                                         <h3 className="font-serif-title wrap-anywhere text-lg leading-snug font-bold text-[#0B2A4A]">{rel.name}</h3>
                                         <p className="line-clamp-2 wrap-anywhere text-sm text-slate-700">{rel.description || rel.address}</p>

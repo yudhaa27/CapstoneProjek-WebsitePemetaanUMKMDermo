@@ -36,7 +36,13 @@ class UmkmRequest extends FormRequest
             'business_legality' => ['required', 'in:memiliki_legalitas,belum_memiliki_legalitas'],
             'ownership_status' => ['required', 'in:milik_sendiri,sewa,lainnya'],
             'public_phone' => ['nullable', 'string', 'max:25'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3072'],
+            'photo' => ['nullable', 'prohibits:photos,primary_photo_id,primary_photo_index', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'photos' => ['sometimes', 'array', 'list', 'max:5'],
+            'photos.*' => ['bail', 'required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'remove_photo_ids' => ['sometimes', 'array', 'list', 'max:5'],
+            'remove_photo_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'primary_photo_id' => ['nullable', 'integer', 'min:1', 'prohibits:primary_photo_index'],
+            'primary_photo_index' => ['nullable', 'integer', 'between:0,4'],
             'status' => ['required', 'in:draft,published,archived'],
         ];
     }
@@ -64,7 +70,11 @@ class UmkmRequest extends FormRequest
             'ownership_status.required' => 'Pilih status kepemilikan tempat usaha.',
             'ownership_status.in' => 'Pilihan status kepemilikan tidak valid.',
             'photo.image' => 'File foto harus berupa gambar.',
-            'photo.max' => 'Ukuran foto maksimal 3MB.',
+            'photo.max' => 'Ukuran foto maksimal 2 MB.',
+            'photos.max' => 'Pilih maksimal 5 foto dalam satu unggahan.',
+            'photos.*.image' => 'File harus berupa gambar yang valid.',
+            'photos.*.mimes' => 'Gunakan file JPG, JPEG, PNG, atau WebP.',
+            'photos.*.max' => 'Ukuran foto maksimal 2 MB.',
         ];
     }
 }

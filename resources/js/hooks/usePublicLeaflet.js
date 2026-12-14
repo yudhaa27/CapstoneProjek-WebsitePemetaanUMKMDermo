@@ -2,18 +2,30 @@ import { useEffect } from 'react';
 
 import createPublicMapPopup from '../map/publicMapPopup';
 
-export function usePublicLeaflet(ref, { endpoint, location }) {
+export function usePublicLeaflet(ref, { endpoint, location, profile = false }) {
     useEffect(() => {
         const L = window.L;
         if (!L || !ref.current || (!endpoint && !location)) return;
 
+        const container = ref.current;
         const center = location ? [location.lat, location.lng] : [-7.8038, 111.9861];
-        const map = L.map(ref.current, endpoint ? { scrollWheelZoom: false } : {}).setView(center, endpoint ? 15 : 16);
+        const reduced = profile && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const options = profile ? {
+            scrollWheelZoom: false,
+            zoomControl: false,
+            zoomAnimation: !reduced,
+            markerZoomAnimation: !reduced,
+            fadeAnimation: !reduced,
+            inertia: !reduced,
+        } : endpoint ? { scrollWheelZoom: false } : {};
+        const map = L.map(container, options).setView(center, endpoint ? 15 : 16);
+        if (profile) L.control.zoom({ zoomInTitle: 'Perbesar peta', zoomOutTitle: 'Perkecil peta' }).addTo(map);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors',
         }).addTo(map);
 
         const request = new AbortController();
+        let resizeObserver;
         if (endpoint) {
             fetch(endpoint, { signal: request.signal })
                 .then(response => response.json())
@@ -37,12 +49,34 @@ export function usePublicLeaflet(ref, { endpoint, location }) {
                 iconAnchor: [17, 34],
                 popupAnchor: [0, -32],
             });
-            L.marker(center, { icon }).addTo(map).bindPopup(createPublicMapPopup(location, false)).openPopup();
+            const marker = L.marker(center, profile ? { icon, title: location.name } : { icon }).addTo(map);
+            const popupOptions = profile ? { maxWidth: Math.max(100, Math.min(260, map.getSize().x - 48)), maxHeight: 140, autoPan: !reduced } : undefined;
+            marker.bindPopup(createPublicMapPopup(location, false), popupOptions);
+            if (profile) {
+                marker.getElement()?.setAttribute('aria-label', location.name || 'Lokasi usaha');
+                marker.on('popupopen', ({ popup }) => {
+                    const close = popup.getElement()?.querySelector('.leaflet-popup-close-button');
+                    close?.setAttribute('aria-label', 'Tutup informasi lokasi');
+                    close?.setAttribute('title', 'Tutup informasi lokasi');
+                });
+                if (typeof ResizeObserver !== 'undefined') {
+                    resizeObserver = new ResizeObserver(() => {
+                        map.invalidateSize({ animate: false });
+                        const popup = marker.getPopup();
+                        popup.options.maxWidth = Math.max(100, Math.min(260, map.getSize().x - 48));
+                        if (marker.isPopupOpen()) popup.update();
+                    });
+                    resizeObserver.observe(container);
+                }
+            }
+            marker.openPopup();
         }
 
         return () => {
             request.abort();
+            resizeObserver?.disconnect();
             map.remove();
+            if (profile) L.DomEvent.off(container);
         };
-    }, [ref, endpoint, location]);
+    }, [ref, endpoint, location, profile]);
 }

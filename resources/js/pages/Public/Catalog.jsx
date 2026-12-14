@@ -191,7 +191,7 @@ export default function Catalog({ layout, businesses, categories, categoryTotal,
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-                            {businesses.map((business, index) => <CatalogCard key={business.id} business={business} priority={index === 0} />)}
+                            {businesses.map((business, index) => <CatalogCard key={business.id} business={business} priority={index === 0} catalogOrigin={pageUrl} />)}
                         </div>
                     )}
 

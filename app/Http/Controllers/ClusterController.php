@@ -7,6 +7,7 @@ use App\Models\ClusterAssignment;
 use App\Models\Umkm;
 use App\Services\KModesService;
 use App\View\AdminPage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -18,43 +19,59 @@ class ClusterController extends Controller
      */
     public function index(Request $request): Response
     {
-        $runs = ClusterRun::with(['assignments.umkm', 'creator'])
-            ->latest()
-            ->paginate(10);
-
-        $latestRun = ClusterRun::with(['assignments.umkm'])->latest()->first();
+        $runs = $this->recentRuns()->paginate(10)->withQueryString();
+        $latestRun = $this->recentRuns()->with('assignments.umkm')->first();
+        $completed = $this->recentRuns()->where('status', 'completed');
+        $resultRun = (clone $completed)->has('assignments')->first() ?? $completed->first();
 
         $readyCount = Umkm::readyForClustering()->count();
         $totalCount = Umkm::count();
 
-        return AdminPage::render($request, 'Cluster/Index', 'Clustering K-Modes UMKM', 'Analisis & Segmentasi K-Modes UMKM', [
+        return AdminPage::render($request, 'Cluster/Index', 'Clustering K-Modes', 'Clustering K-Modes', [
             'runs' => $runs->getCollection()->map(fn (ClusterRun $run) => $this->runSummary($run)),
-            'latestRun' => $latestRun ? [
-                ...$this->runSummary($latestRun),
-                'completedAt' => $latestRun->completed_at?->format('d M Y, H:i:s'),
-                'version' => $latestRun->model_version,
-                'assignments' => $latestRun->assignments->map(function (ClusterAssignment $assignment) {
-                    $business = $assignment->umkm;
-
-                    return [
-                        'id' => $assignment->id,
-                        'cluster' => $assignment->cluster_label,
-                        'name' => $business->name,
-                        'address' => $business->address,
-                        'businessUrl' => route('admin.umkm.show', $business),
-                        'productType' => $business->product_type_label,
-                        'marketReach' => $business->market_reach_label,
-                        'serviceType' => $business->service_type_label,
-                        'legalityLabel' => $business->business_legality_label,
-                        'isLegal' => $business->business_legality === 'memiliki_legalitas',
-                        'ownershipLabel' => $business->ownership_status_label,
-                    ];
-                }),
-            ] : null,
+            'pagination' => AdminPage::pagination($runs),
+            'latestRun' => $latestRun ? $this->runDetails($latestRun, true) : null,
+            'displayedResultRun' => $resultRun ? $this->runDetails($resultRun, ! $resultRun->is($latestRun)) : null,
             'readyCount' => $readyCount,
             'totalCount' => $totalCount,
             'runUrl' => route('admin.cluster.run'),
         ]);
+    }
+
+    private function recentRuns(): Builder
+    {
+        return ClusterRun::query()->latest()->orderByDesc('id');
+    }
+
+    private function runDetails(ClusterRun $run, bool $includeAssignments): array
+    {
+        $details = [
+            ...$this->runSummary($run),
+            'completedAt' => $run->completed_at?->format('d M Y, H:i:s'),
+            'version' => $run->model_version,
+        ];
+
+        if ($includeAssignments) {
+            $details['assignments'] = $run->loadMissing('assignments.umkm')->assignments->map(function (ClusterAssignment $assignment) {
+                $business = $assignment->umkm;
+
+                return [
+                    'id' => $assignment->id,
+                    'cluster' => $assignment->cluster_label,
+                    'name' => $business->name,
+                    'address' => $business->address,
+                    'businessUrl' => route('admin.umkm.show', $business),
+                    'productType' => $business->product_type_label,
+                    'marketReach' => $business->market_reach_label,
+                    'serviceType' => $business->service_type_label,
+                    'legalityLabel' => $business->business_legality_label,
+                    'isLegal' => $business->business_legality === 'memiliki_legalitas',
+                    'ownershipLabel' => $business->ownership_status_label,
+                ];
+            });
+        }
+
+        return $details;
     }
 
     /**

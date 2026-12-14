@@ -73,10 +73,129 @@ class AdminClusteringMigrationTest extends TestCase
             ->assertJsonPath('props.latestRun.cost', '1.50')
             ->assertJsonPath('props.latestRun.assignments.0.cluster', 'Klaster 1')
             ->assertJsonPath('props.latestRun.assignments.0.businessUrl', route('admin.umkm.show', $business))
+            ->assertJsonPath('props.displayedResultRun.id', $run->id)
+            ->assertJsonMissingPath('props.displayedResultRun.assignments')
             ->assertJsonPath('props.runs.0.id', $run->id)
             ->assertJsonMissingPath('props.latestRun.error_message')
             ->assertJsonMissingPath('props.layout.user.password')
             ->assertDontSee('private model file location');
+    }
+
+    public function test_failed_latest_run_keeps_admin_results_and_map_retains_assignments_per_business(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $category = BusinessCategory::create(['name' => 'Batik', 'slug' => 'qa-batik']);
+        $first = $this->business($category, 'Satu');
+        $second = $this->business($category, 'Dua');
+        $old = $this->createRun('completed', 2, 2, 2);
+        $this->assign($old, $first, 'Klaster 3 (Lama - Lokal)');
+        $this->assign($old, $second, 'Klaster 3 (Lama - Lokal)');
+
+        $result = $this->createRun('completed', 4, 3, 0);
+        $this->assign($result, $first, 'Klaster 1 (Produk - Lokal)');
+        $first->update(['product_type' => 'minuman']);
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->createRun('failed', 5, 7);
+        }
+        $latest = ClusterRun::orderByDesc('id')->firstOrFail();
+        $url = route('admin.cluster.index');
+        $this->get($url, $this->inertiaHeaders())
+            ->assertOk()
+            ->assertJsonPath('props.latestRun.id', $latest->id)
+            ->assertJsonPath('props.latestRun.status', 'failed')
+            ->assertJsonPath('props.latestRun.cost', null)
+            ->assertJsonPath('props.latestRun.clusterCount', 5)
+            ->assertJsonPath('props.displayedResultRun.id', $result->id)
+            ->assertJsonPath('props.displayedResultRun.clusterCount', 4)
+            ->assertJsonPath('props.displayedResultRun.dataCount', 3)
+            ->assertJsonPath('props.displayedResultRun.cost', '0.00')
+            ->assertJsonCount(1, 'props.displayedResultRun.assignments')
+            ->assertJsonPath('props.displayedResultRun.assignments.0.productType', 'Minuman')
+            ->assertJsonPath('props.pagination.total', 12)
+            ->assertJsonPath('props.pagination.nextUrl', route('admin.cluster.index', ['page' => 2]))
+            ->assertJsonCount(10, 'props.runs');
+
+        $this->get(route('admin.cluster.index', ['page' => 2]), $this->inertiaHeaders())
+            ->assertOk()
+            ->assertJsonCount(2, 'props.runs')
+            ->assertJsonPath('props.pagination.currentPage', 2)
+            ->assertJsonPath('props.runs.0.id', $result->id)
+            ->assertJsonPath('props.latestRun.id', $latest->id)
+            ->assertJsonPath('props.displayedResultRun.id', $result->id);
+
+        $this->getJson(route('api.map.data'))->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonFragment(['cluster_label' => 'Klaster 1 (Produk - Lokal)'])
+            ->assertJsonFragment(['cluster_label' => 'Klaster 3 (Lama - Lokal)']);
+    }
+
+    public function test_empty_failed_running_and_completed_without_assignments_keep_their_actual_status(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $url = route('admin.cluster.index');
+        $headers = $this->inertiaHeaders();
+
+        $this->get($url, $headers)->assertOk()
+            ->assertJsonPath('props.totalCount', 0)
+            ->assertJsonPath('props.readyCount', 0)
+            ->assertJsonPath('props.latestRun', null)
+            ->assertJsonPath('props.displayedResultRun', null);
+
+        $failed = $this->createRun('failed', 3, 2);
+        $this->get($url, $headers)->assertOk()
+            ->assertJsonPath('props.latestRun.id', $failed->id)
+            ->assertJsonPath('props.latestRun.status', 'failed')
+            ->assertJsonPath('props.displayedResultRun', null);
+
+        $emptyResult = $this->createRun('completed', 3, 2);
+        $this->get($url, $headers)->assertOk()
+            ->assertJsonPath('props.latestRun.status', 'completed')
+            ->assertJsonCount(0, 'props.latestRun.assignments')
+            ->assertJsonPath('props.displayedResultRun.id', $emptyResult->id)
+            ->assertJsonMissingPath('props.displayedResultRun.assignments');
+
+        $running = $this->createRun('running', 4, 2);
+        $this->get($url, $headers)->assertOk()
+            ->assertJsonPath('props.latestRun.id', $running->id)
+            ->assertJsonPath('props.latestRun.status', 'running')
+            ->assertJsonPath('props.displayedResultRun.id', $emptyResult->id)
+            ->assertJsonCount(0, 'props.displayedResultRun.assignments');
+    }
+
+    private function business(BusinessCategory $category, string $name): Umkm
+    {
+        return Umkm::create([
+            'category_id' => $category->id,
+            'name' => $name,
+            'slug' => strtolower($name),
+            'address' => 'Dermo',
+            'latitude' => -7.8,
+            'longitude' => 111.9,
+            'product_type' => 'makanan',
+            'status' => 'published',
+        ]);
+    }
+
+    private function createRun(string $status, int $k, int $count, ?float $cost = null): ClusterRun
+    {
+        return ClusterRun::create([
+            'algorithm' => 'k-modes',
+            'cluster_count' => $k,
+            'data_count' => $count,
+            'status' => $status,
+            'cost' => $cost,
+            'completed_at' => $status === 'completed' ? now() : null,
+        ]);
+    }
+
+    private function assign(ClusterRun $run, Umkm $business, string $label): void
+    {
+        ClusterAssignment::create([
+            'cluster_run_id' => $run->id,
+            'umkm_id' => $business->id,
+            'cluster_label' => $label,
+        ]);
     }
 
     public function test_internal_training_errors_stay_out_of_inertia(): void

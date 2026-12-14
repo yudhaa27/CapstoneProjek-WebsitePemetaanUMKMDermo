@@ -6,6 +6,8 @@ Beranda publik menampilkan statistik UMKM, karya batik, pratinjau peta, dan lima
 
 Katalog menampilkan filter aktif yang bisa dihapus satu per satu, termasuk skala usaha yang dibuka melalui URL. Pagination mempertahankan kueri hasil. Kartu menampilkan profil dan kontak WhatsApp jika tersedia, dengan tampilan inisial saat foto kosong atau gagal dimuat.
 
+Profil usaha membedakan foto unggahan dari foto kontekstual. Tautan kembali dari katalog menyimpan pencarian, filter, dan halaman asal pada riwayat Inertia. Mini map tampil jika koordinat berada dalam rentang yang valid.
+
 Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan keterangan “Ilustrasi AI”. Penggantian ini menyelesaikan isu klaim promosi pada hero. Gambar lama masih dipakai sebagai thumbnail di pratinjau peta.
 
 ## Arsitektur

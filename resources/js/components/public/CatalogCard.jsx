@@ -1,10 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { rememberCatalogOrigin } from '../../navigation/profileCatalogContext';
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E5AA8]';
 const badgeText = 'line-clamp-2 wrap-anywhere text-xs leading-tight font-semibold';
 
-export default function CatalogCard({ business, priority = false }) {
+export default function CatalogCard({ business, priority = false, catalogOrigin }) {
     const [failedPhoto, setFailedPhoto] = useState(null);
     const hasPhoto = business.photoUrl && business.photoUrl !== failedPhoto;
     const attributes = [
@@ -79,6 +80,7 @@ export default function CatalogCard({ business, priority = false }) {
                     </a>
                 )}
                 <Link href={business.detailUrl} aria-label={'Lihat profil usaha: ' + business.name}
+                    onSuccess={page => rememberCatalogOrigin(page, catalogOrigin)}
                     className={'ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#EAF3FB] px-3 text-xs font-semibold text-[#1E5AA8] hover:bg-[#1E5AA8] hover:text-white motion-safe:transition-colors ' + focusClass}>
                     Lihat profil usaha <span aria-hidden="true">→</span>
                 </Link>

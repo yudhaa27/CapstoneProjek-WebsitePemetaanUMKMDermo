@@ -93,6 +93,8 @@ Bagian 4.1–4.7 mencatat riwayat transisi. Arsitektur aktif setelah cleanup dij
 
 - Dashboard dipilih sebagai halaman percontohan karena operasinya membaca data. Integrasi manual mempertahankan Vite 6.4.4 dan entry Blade. Dependensi tahap ini adalah React dan React DOM 19.3.1, `@inertiajs/react` 3.11.0, `inertiajs/inertia-laravel` 3.8.0, serta `@vitejs/plugin-react` 5.1.4.
 - URL, named route `admin.dashboard`, sesi web, desain, serta alur login dan logout mengikuti baseline. Controller Dashboard memberikan props yang dipilih secara eksplisit. Tautan ke halaman Blade memakai navigasi halaman penuh. PostgreSQL, Leaflet, dan layanan Python K-Modes mengikuti arsitektur pada bagian 4.
+
+**Penyempurnaan UI Dashboard Admin:** Ringkasan UMKM menggunakan hitungan terpisah untuk publikasi dan isian koordinat, serta menyajikan nilai k proses tercatat dengan label yang sesuai. Distribusi skala memakai total UMKM dari seluruh status publikasi. Layout admin bersama menyediakan menu lipat di bawah 1024 px dan sidebar di desktop.
 - Verifikasi mencakup build Vite, tiga tes Laravel pada SQLite terisolasi, serta login, logout, dan perbandingan Blade/React di Chrome pada 375, 768, 1024, dan 1440 px. Ukuran dan posisi elemen yang diukur sama. Perbedaan piksel di layar desktop berada pada tabel dan kurang dari 0,3% tangkapan layar.
 - Aktivasi migrasi untuk halaman lain menunggu persetujuan terpisah.
 

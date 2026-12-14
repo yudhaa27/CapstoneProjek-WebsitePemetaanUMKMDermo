@@ -12,6 +12,10 @@ Pengelola dapat menyimpan sampai lima foto JPEG, PNG, atau WebP per UMKM dengan 
 
 Dashboard pengelola menampilkan hitungan publikasi dan kelengkapan koordinat secara terpisah. Nilai k mengacu pada proses K-Modes terakhir yang tercatat. Navigasi admin dapat dibuka dan ditutup di layar sempit.
 
+Halaman Clustering memisahkan dataset saat ini, status proses terbaru, dan hasil yang ditampilkan. Hasil admin memakai run selesai terbaru yang memiliki penempatan, dengan fallback ke run selesai terbaru jika belum ada penempatan. Setelah proses gagal, hasil sebelumnya tetap dapat dibaca. Peta memilih assignment terakhir per UMKM, sehingga penandanya dapat berasal dari beberapa run. Distribusi admin memakai jumlah penempatan pada satu run sebagai penyebut. Nilai k, ukuran dataset tercatat, jumlah penempatan, jumlah label unik, dan skor dissimilarity ditampilkan sesuai definisinya. Atribut di tabel mengikuti data UMKM saat ini.
+
+Form Clustering memakai default k=3 dan pilihan 2–5. Server tetap menerima 2–10. Backlog analisis mencakup penyelarasan pemeriksaan spasi kosong pada SQL dan Python, serta penyimpanan modus lengkap atau snapshot atribut training jika dibutuhkan.
+
 Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan keterangan “Ilustrasi AI”. Penggantian ini menyelesaikan isu klaim promosi pada hero. Gambar lama masih dipakai sebagai thumbnail di pratinjau peta.
 
 ## Arsitektur

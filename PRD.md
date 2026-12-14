@@ -322,6 +322,12 @@ Definisi operasional dan pilihan kategori harus divalidasi dengan data lapangan.
 3. Skrip menjalankan KModes.fit_predict() dengan inisialisasi Huang, n_init=5, dan random_state=42.
 4. Laravel menyimpan assignment secara transaksional bersama cost dan status run. Detail kegagalan internal dicatat pada log aplikasi.
 
+**Penyajian admin.** Dataset saat ini mencakup semua status publikasi. Statistik kelengkapan mengikuti definisi scope SQL. SQL masih menerima string berisi spasi yang kemudian ditolak Python, sehingga penyelarasan validasi tercatat sebagai backlog. Form tetap default k=3 dengan pilihan 2–5, sementara Laravel menerima 2–10.
+
+Panel proses terbaru menampilkan status, nilai k, ukuran dataset tercatat, dan waktu dari run paling baru. Ringkasan dan tabel admin memakai run selesai terbaru yang memiliki penempatan, atau run selesai terbaru bila belum ada penempatan. Run gagal tidak mengganti sumber hasil itu. Pada peta, penempatan terakhir dipilih per UMKM sehingga hasil dapat berasal dari beberapa run.
+
+Kelompok aktual dihitung dari label unik; persentase distribusi memakai jumlah penempatan lengkap pada run hasil sebagai penyebut. Cost nol tampil sebagai nilai sah. Atribut pada tabel mengikuti data UMKM saat ini. Penyimpanan snapshot training dan panel modus lengkap tetap opsional.
+
 ### 9.3 Retraining dan backlog prediksi individual
 
 Training berikutnya memproses ulang dataset yang tersedia. Label cluster dapat berubah antarrun. Prediksi untuk satu UMKM, model aktif, artefak model, dan mekanisme retry masih berada di backlog.

@@ -76,6 +76,25 @@ class Umkm extends Model
         return $this->belongsTo(BusinessCategory::class, 'category_id');
     }
 
+    public function photos(): HasMany
+    {
+        return $this->hasMany(UmkmPhoto::class)->orderByDesc('is_primary')->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function primaryPhoto(): HasOne
+    {
+        return $this->hasOne(UmkmPhoto::class)->where('is_primary', true);
+    }
+
+    public function primaryPhotoUrl(): ?string
+    {
+        $primary = $this->relationLoaded('photos')
+            ? $this->photos->firstWhere('is_primary', true)
+            : $this->primaryPhoto;
+
+        return UmkmPhoto::publicUrl($primary?->path ?? $this->photo_path);
+    }
+
     public function clusterAssignments(): HasMany
     {
         return $this->hasMany(ClusterAssignment::class, 'umkm_id');

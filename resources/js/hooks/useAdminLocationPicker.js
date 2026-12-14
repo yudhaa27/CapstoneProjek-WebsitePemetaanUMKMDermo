@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import useAdminLeaflet from './useAdminLeaflet';
 
-const coordinatePattern = /(-?\d{1,2}\.\d{3,})[,\s]+(\d{1,3}\.\d{3,})/;
+const coordinatePattern = /^([+-]?\d+(?:\.\d+)?)[,\s]+\s*([+-]?\d+(?:\.\d+)?)$/;
+const dermoCenter = [-7.80345, 111.98612];
 
-export default function useAdminLocationPicker({ initial, editing, setData, resolveUrl, csrfToken }) {
+function coordinates(latitude, longitude) {
+    if ([latitude, longitude].some(value => value == null || String(value).trim() === '')) return null;
+    const point = [Number(latitude), Number(longitude)];
+    return point.every(Number.isFinite) && Math.abs(point[0]) <= 90 && Math.abs(point[1]) <= 180 ? point : null;
+}
+
+export default function useAdminLocationPicker({ initial, current, editing, setData, resolveUrl, csrfToken }) {
     const mapRef = useRef(null);
     const inputRef = useRef(null);
     const activeRequest = useRef(null);
@@ -11,13 +18,21 @@ export default function useAdminLocationPicker({ initial, editing, setData, reso
     const [feedback, setFeedback] = useState(null);
 
     function updateCoordinates(lat, lng) {
-        setData(data => ({ ...data, latitude: lat.toFixed(6), longitude: lng.toFixed(6) }));
+        cancelPending();
+        const point = coordinates(lat, lng);
+        if (!point) {
+            setFeedback({ message: 'Titik berada di luar rentang koordinat yang valid.', type: 'error' });
+            return;
+        }
+        setData(data => ({ ...data, latitude: point[0].toFixed(6), longitude: point[1].toFixed(6) }));
     }
 
+    const center = coordinates(initial.latitude, initial.longitude) ?? dermoCenter;
     const move = useAdminLeaflet(mapRef, {
-        latitude: parseFloat(initial.latitude) || -7.8034,
-        longitude: parseFloat(initial.longitude) || 111.9861,
+        latitude: center[0],
+        longitude: center[1],
         zoom: editing ? 16 : 15,
+        selectedPoint: coordinates(current.latitude, current.longitude),
         onCoordinates: updateCoordinates,
     });
 
@@ -35,8 +50,11 @@ export default function useAdminLocationPicker({ initial, editing, setData, reso
     const show = (message, type = 'success') => setFeedback({ message, type });
 
     function apply(lat, lng, source) {
-        const point = [parseFloat(lat), parseFloat(lng)];
-        if (!point.every(Number.isFinite)) return;
+        const point = coordinates(lat, lng);
+        if (!point) {
+            show('Latitude harus antara −90 dan 90, dan longitude antara −180 dan 180.', 'error');
+            return;
+        }
         updateCoordinates(...point);
         move(point, 17);
         show('Titik lokasi berhasil diterapkan dari ' + source + ' (' + point.map(value => value.toFixed(6)).join(', ') + ').');
@@ -82,10 +100,14 @@ export default function useAdminLocationPicker({ initial, editing, setData, reso
 
     function centerOnDermo() {
         cancelPending();
-        const center = [-7.80345, 111.98612];
-        updateCoordinates(...center);
-        move(center, 16);
-        show('Peta berhasil dipusatkan kembali ke wilayah Kelurahan Dermo.');
+        move(dermoCenter, 16);
+        show('Peta dipusatkan ke Dermo. Koordinat usaha tetap sama.');
+    }
+
+    function editCoordinate(event, onChange) {
+        cancelPending();
+        setFeedback(null);
+        onChange(event);
     }
 
     function useGps() {
@@ -113,5 +135,5 @@ export default function useAdminLocationPicker({ initial, editing, setData, reso
         );
     }
 
-    return { mapRef, inputRef, feedback, resolve, centerOnDermo, useGps };
+    return { mapRef, inputRef, feedback, resolve, centerOnDermo, useGps, editCoordinate };
 }

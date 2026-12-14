@@ -5,24 +5,28 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UmkmRequest;
 use App\Models\BusinessCategory;
 use App\Models\Umkm;
+use App\Models\UmkmPhoto;
 use App\Services\GoogleMapsLocationResolver;
+use App\Services\UmkmPhotoManager;
 use App\View\AdminPage;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Response;
 
 class UmkmController extends Controller
 {
+    public function __construct(private readonly UmkmPhotoManager $photos) {}
+
     /**
      * Display a listing of the resource for Admin.
      */
     public function index(Request $request): Response
     {
-        $query = Umkm::with(['category', 'latestClusterAssignment'])->latest();
+        $query = Umkm::with(['category', 'latestClusterAssignment', 'primaryPhoto'])->latest();
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -83,13 +87,7 @@ class UmkmController extends Controller
         }
         $data['slug'] = $slug;
 
-        // Upload photo if present
-        if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('umkm-images', 'public');
-            $data['photo_path'] = $path;
-        }
-
-        Umkm::create($data);
+        $this->photos->save($data);
 
         return redirect()->route('admin.umkm.index')
             ->with('success', 'Data UMKM berhasil ditambahkan ke database.');
@@ -100,11 +98,12 @@ class UmkmController extends Controller
      */
     public function show(Request $request, Umkm $umkm): Response
     {
-        $umkm->load('category', 'latestClusterAssignment');
+        $umkm->load('category', 'latestClusterAssignment', 'photos');
 
         return AdminPage::render($request, 'Umkm/Show', 'Detail UMKM: ' . $umkm->name, 'Profil Rinci UMKM', [
             'business' => [
                 ...$this->businessCard($umkm),
+                'photos' => $this->gallery($umkm),
                 'createdAt' => $umkm->created_at->format('d M Y, H:i'),
                 'publicUrl' => route('public.detail', $umkm->slug),
                 'description' => $umkm->description,
@@ -124,7 +123,7 @@ class UmkmController extends Controller
     {
         $categories = BusinessCategory::orderBy('name')->get();
 
-        return $this->formPage($request, $categories, $umkm);
+        return $this->formPage($request, $categories, $umkm->load('photos'));
     }
 
     /**
@@ -146,16 +145,7 @@ class UmkmController extends Controller
             $data['slug'] = $slug;
         }
 
-        // Handle photo upload & old photo removal
-        if ($request->hasFile('photo')) {
-            if ($umkm->photo_path && Storage::disk('public')->exists($umkm->photo_path)) {
-                Storage::disk('public')->delete($umkm->photo_path);
-            }
-            $path = $request->file('photo')->store('umkm-images', 'public');
-            $data['photo_path'] = $path;
-        }
-
-        $umkm->update($data);
+        $this->photos->save($data, $umkm);
 
         return redirect()->route('admin.umkm.index')
             ->with('success', 'Data UMKM berhasil diperbarui.');
@@ -166,11 +156,14 @@ class UmkmController extends Controller
      */
     public function destroy(Umkm $umkm): RedirectResponse
     {
-        if ($umkm->photo_path && Storage::disk('public')->exists($umkm->photo_path)) {
-            Storage::disk('public')->delete($umkm->photo_path);
-        }
+        try {
+            $this->photos->delete($umkm);
+        } catch (QueryException $exception) {
+            report($exception);
 
-        $umkm->delete();
+            return redirect()->route('admin.umkm.index')
+                ->with('error', 'Data UMKM belum bisa dihapus. Silakan coba kembali.');
+        }
 
         return redirect()->route('admin.umkm.index')
             ->with('success', 'Data UMKM berhasil dihapus.');
@@ -183,7 +176,7 @@ class UmkmController extends Controller
 
     private function businessCard(Umkm $business): array
     {
-        $hasCoordinates = $business->latitude && $business->longitude;
+        $hasCoordinates = $business->latitude !== null && $business->longitude !== null;
 
         return [
             'id' => $business->id,
@@ -201,7 +194,7 @@ class UmkmController extends Controller
             'coordinateText' => $hasCoordinates
                 ? number_format($business->latitude, 4) . ', ' . number_format($business->longitude, 4)
                 : null,
-            'photoUrl' => $business->photo_path ? asset('storage/' . $business->photo_path) : null,
+            'photoUrl' => $business->primaryPhotoUrl(),
             'showUrl' => route('admin.umkm.show', $business),
             'editUrl' => route('admin.umkm.edit', $business),
             'deleteUrl' => route('admin.umkm.destroy', $business),
@@ -224,8 +217,8 @@ class UmkmController extends Controller
             'ownership_status' => $business?->ownership_status ?? '',
             'public_phone' => $business?->public_phone ?? '',
             'status' => $business?->status ?? 'published',
-            'latitude' => $business?->latitude ?? -7.8034,
-            'longitude' => $business?->longitude ?? 111.9861,
+            'latitude' => $business?->latitude ?? '',
+            'longitude' => $business?->longitude ?? '',
         ];
         foreach ($values as $field => $value) {
             $old = $request->old($field, $value);
@@ -240,7 +233,8 @@ class UmkmController extends Controller
             [
                 'editing' => $business !== null,
                 'values' => $values,
-                'photoUrl' => $business?->photo_path ? asset('storage/' . $business->photo_path) : null,
+                'photoUrl' => $business?->primaryPhotoUrl(),
+                'photos' => $business ? $this->gallery($business) : [],
                 'cluster' => $business?->latestClusterAssignment?->cluster_label,
                 'categories' => $this->categoryOptions($categories),
                 'options' => [
@@ -254,6 +248,15 @@ class UmkmController extends Controller
                 'resolveUrl' => route('admin.umkm.resolve-location'),
             ],
         );
+    }
+
+    private function gallery(Umkm $business): array
+    {
+        return $business->photos->map(fn (UmkmPhoto $photo) => [
+            'id' => $photo->id,
+            'src' => UmkmPhoto::publicUrl($photo->path),
+            'primary' => $photo->is_primary,
+        ])->values()->all();
     }
 
     /**

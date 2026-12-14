@@ -12,7 +12,7 @@ const icon = L.icon({
     shadowSize: [41, 41],
 });
 
-export default function useAdminLeaflet(containerRef, { latitude, longitude, zoom, onCoordinates, name, address }) {
+export default function useAdminLeaflet(containerRef, { latitude, longitude, zoom, onCoordinates, name, address, selectedPoint }) {
     const instance = useRef(null);
     const onCoordinatesRef = useRef(onCoordinates);
     onCoordinatesRef.current = onCoordinates;
@@ -22,12 +22,18 @@ export default function useAdminLeaflet(containerRef, { latitude, longitude, zoo
         const container = containerRef.current;
         if (!container) return;
 
-        const map = L.map(container).setView([latitude, longitude], zoom);
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const map = L.map(container, {
+            zoomAnimation: !reduced,
+            fadeAnimation: !reduced,
+            markerZoomAnimation: !reduced,
+            inertia: !reduced,
+        }).setView([latitude, longitude], zoom);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors',
         }).addTo(map);
 
-        const marker = L.marker([latitude, longitude], { draggable, icon }).addTo(map);
+        const marker = L.marker([latitude, longitude], { draggable, icon });
         instance.current = { map, marker };
         const select = ({ lat, lng }) => onCoordinatesRef.current?.(lat, lng);
         const onClick = ({ latlng }) => {
@@ -39,6 +45,7 @@ export default function useAdminLeaflet(containerRef, { latitude, longitude, zoo
             map.on('click', onClick);
             marker.on('dragend', onDrag);
         } else {
+            marker.addTo(map);
             const popup = document.createElement('div');
             const label = document.createElement('b');
             label.textContent = name;
@@ -57,8 +64,16 @@ export default function useAdminLeaflet(containerRef, { latitude, longitude, zoo
         };
     }, [address, containerRef, draggable, latitude, longitude, name, zoom]);
 
+    const selectedLat = selectedPoint?.[0];
+    const selectedLng = selectedPoint?.[1];
+    useEffect(() => {
+        if (!draggable || !instance.current) return;
+        const { map, marker } = instance.current;
+        if (selectedLat === undefined || selectedLng === undefined) marker.remove();
+        else marker.setLatLng([selectedLat, selectedLng]).addTo(map);
+    }, [draggable, selectedLat, selectedLng, latitude, longitude, zoom]);
+
     return (point, targetZoom) => {
-        instance.current?.marker.setLatLng(point);
-        instance.current?.map.setView(point, targetZoom);
+        instance.current?.map.setView(point, targetZoom, { animate: false });
     };
 }

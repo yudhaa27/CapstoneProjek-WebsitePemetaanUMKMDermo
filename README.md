@@ -8,6 +8,8 @@ Katalog menampilkan filter aktif yang bisa dihapus satu per satu, termasuk skala
 
 Profil usaha membedakan foto unggahan dari foto kontekstual. Tautan kembali dari katalog menyimpan pencarian, filter, dan halaman asal pada riwayat Inertia. Mini map tampil jika koordinat berada dalam rentang yang valid.
 
+Pengelola dapat menyimpan sampai lima foto JPEG, PNG, atau WebP per UMKM dengan batas 2 MB untuk setiap unggahan baru. Foto utama muncul di katalog, dan galeri profil menampilkan seluruh foto unggahan. Pada form lokasi, pusat peta dapat dipindah tanpa mengisi koordinat usaha.
+
 Dashboard pengelola menampilkan hitungan publikasi dan kelengkapan koordinat secara terpisah. Nilai k mengacu pada proses K-Modes terakhir yang tercatat. Navigasi admin dapat dibuka dan ditutup di layar sempit.
 
 Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan keterangan “Ilustrasi AI”. Penggantian ini menyelesaikan isu klaim promosi pada hero. Gambar lama masih dipakai sebagai thumbnail di pratinjau peta.
@@ -40,6 +42,17 @@ Bangun ulang aset dan segarkan cache konfigurasi, route, serta view dengan `php 
 ## Pengujian dan status
 
 Jalankan `npm run build` dan `php artisan test` dengan koneksi khusus PostgreSQL pengujian dan Python yang tersedia. Siapkan schema di database uji dengan `php artisan migrate` dan isi fixture sintetis, termasuk admin, kategori, dan minimal tiga UMKM dengan lima atribut clustering lengkap. Sebagian tes memakai SQLite in-memory, sedangkan tes integrasi K-Modes memakai database uji yang dikonfigurasi. Tes upload memakai disk palsu. Untuk smoke test browser, gunakan database dan direktori foto sementara.
+
+## Deploy galeri foto UMKM
+
+1. Cadangkan database dan disk foto publik bersama-sama. Pastikan disk `public` memakai volume persisten pada deployment, termasuk saat rilis berganti. Jalankan `php artisan storage:link` bila tautan `public/storage` belum tersedia.
+2. Jalankan `php artisan umkm:photos-audit` pada salinan sebelum rilis. Periksa path kosong, file hilang, path bersama, serta lokasi di luar `umkm-images/`. Rekonsiliasi referensi bermasalah. Perintah ini hanya membaca data dan file.
+3. Setelah memeriksa koneksi target, backup, dan hasil uji pada salinan data, jeda perubahan UMKM selama migration dan pergantian versi aplikasi. Jalankan `php artisan migrate`. Migration menambah `umkm_photos` dan mengisi foto utama awal dari path lama yang valid. File lama tetap di tempatnya dan `umkms.photo_path` tetap dipakai untuk kompatibilitas. PostgreSQL dan SQLite memakai partial unique index untuk satu foto utama maksimum.
+4. Verifikasi konfigurasi PHP **web** dan reverse proxy. Contoh konfigurasi awal adalah `upload_max_filesize=2M`, `post_max_size=16M`, dan `max_file_uploads >= 5`. Samakan batas ukuran request di reverse proxy dengan kebutuhan multipart dan uji permintaan terlalu besar. Validasi aplikasi tetap membatasi lima foto tersimpan dan 2 MB per file baru.
+
+Jika deployment gagal, hentikan perubahan galeri sebelum mengganti versi aplikasi. Pertahankan tabel dan foto saat investigasi. Versi lama membaca foto utama melalui `photo_path`; menjalankan rollback migration akan membuang metadata foto pendukung. Untuk memulihkan satu titik waktu, pulihkan backup database dan foto dari pasangan yang sama.
+
+File lama dihapus setelah commit apabila kedua tabel sudah tidak mereferensikannya. Kegagalan dicatat sebagai `Unable to remove unreferenced UMKM photo.` atau `UMKM photo cleanup deferred.` Database dan filesystem tidak berbagi transaksi. Setelah crash atau kegagalan penghapusan, rekonsiliasi file yang disebut di log dengan kedua tabel sebelum mencoba ulang penghapusan.
 
 CRUD kategori dan prediksi UMKM individual masih berada di backlog. Lihat [PRD](PRD.md#49-penyempurnaan-antarmuka-dermora) untuk ringkasan penyempurnaan UI, validasi beranda, dan isu rilis yang masih terbuka.
 

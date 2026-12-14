@@ -69,9 +69,10 @@ class PublicFrontendMigrationTest extends TestCase
             ->assertJsonPath('component', 'Public/Detail')
             ->assertJsonPath('props.layout.title', 'batik-1 - Potensi UMKM Kelurahan Dermo')
             ->assertJsonPath('props.gallery.0.tag', 'FOTO UTAMA')
-            ->assertJsonPath('props.gallery.1.tag', 'KATALOG KARYA')
+            ->assertJsonPath('props.gallery.0.source', 'upload')
+            ->assertJsonPath('props.gallery.0.primary', true)
             ->assertJsonPath('props.location.lat', -7.8)
-            ->assertJsonCount(4, 'props.gallery')
+            ->assertJsonCount(1, 'props.gallery')
             ->assertJsonMissingPath('props.business.public_phone');
     }
 

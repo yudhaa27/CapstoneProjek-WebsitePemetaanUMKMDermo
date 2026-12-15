@@ -93,6 +93,35 @@ class PublicFrontendMigrationTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Public/Detail'));
     }
 
+    public function test_catalog_and_detail_share_whatsapp_normalization_and_detail_keeps_its_message(): void
+    {
+        $category = BusinessCategory::create(['name' => 'Batik Uji', 'slug' => 'batik-uji']);
+        $name = 'Batik Nusa & Kopi + Dermo';
+        $business = $this->business('kontak-valid', $category, [
+            'name' => $name,
+            'public_phone' => '0812-3456 7890',
+        ]);
+        $invalid = $this->business('kontak-invalid', $category, ['public_phone' => '0812 ABC 34567890']);
+        $missing = $this->business('tanpa-kontak', $category, ['public_phone' => null]);
+        $url = 'https://wa.me/6281234567890';
+
+        $catalog = $this->get(route('public.list'), $this->inertiaHeaders())->assertOk();
+        $links = collect($catalog->json('props.businesses'))->pluck('whatsappUrl', 'id')->all();
+        $this->assertSame($url, $links[$business->id]);
+        $this->assertNull($links[$invalid->id]);
+        $this->assertNull($links[$missing->id]);
+
+        $detail = $this->get(route('public.detail', $business->slug), $this->inertiaHeaders())->assertOk();
+        $message = "Halo $name, saya melihat produk/usaha Anda di Website Pemetaan UMKM Kelurahan Dermo.";
+        $detail->assertJsonPath('props.business.whatsappUrl', $url.'?text='.rawurlencode($message));
+
+        foreach ([$invalid, $missing] as $item) {
+            $this->get(route('public.detail', $item->slug), $this->inertiaHeaders())
+                ->assertOk()
+                ->assertJsonPath('props.business.whatsappUrl', null);
+        }
+    }
+
     public function test_public_layout_offers_dashboard_navigation_only_to_admins(): void
     {
         $category = BusinessCategory::create(['name' => 'Batik Uji', 'slug' => 'batik-uji']);

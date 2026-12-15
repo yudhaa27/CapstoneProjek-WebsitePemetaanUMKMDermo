@@ -1,9 +1,11 @@
+
 <?php
 
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -13,7 +15,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->prependToPriorityList(SubstituteBindings::class, EnsureUserIsAdmin::class);
+        $middleware->trustProxies(
+            at: ['127.0.0.1', '::1'],
+            headers: Request::HEADER_X_FORWARDED_PROTO
+        );
+
+        $middleware->prependToPriorityList(
+            SubstituteBindings::class,
+            EnsureUserIsAdmin::class
+        );
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BusinessCategory;
 use App\Models\ClusterRun;
 use App\Models\Umkm;
+use App\Support\WhatsAppNumber;
 use App\View\PublicUmkmGallery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -324,17 +325,19 @@ class PublicController extends Controller
 
     private function whatsappUrl(Umkm $umkm, bool $withMessage = false): ?string
     {
-        if (! $umkm->public_phone) {
+        $number = WhatsAppNumber::normalize($umkm->public_phone);
+        if ($number === null) {
             return null;
         }
 
-        $number = preg_replace('/[^0-9]/', '', $umkm->public_phone);
-        $name = urlencode($umkm->name);
-        $message = $withMessage
-            ? "?text=Halo%20$name,%20saya%20melihat%20produk/usaha%20Anda%20di%20Website%20Pemetaan%20UMKM%20Kelurahan%20Dermo."
-            : '';
+        $url = "https://wa.me/$number";
+        if (! $withMessage) {
+            return $url;
+        }
 
-        return "https://wa.me/$number$message";
+        $message = "Halo {$umkm->name}, saya melihat produk/usaha Anda di Website Pemetaan UMKM Kelurahan Dermo.";
+
+        return $url.'?text='.rawurlencode($message);
     }
 
     private function publicPage(Request $request, string $page, string $title, array $props): Response

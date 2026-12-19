@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import createPublicMapPopup from '../map/publicMapPopup';
+import { DERMO_CENTER } from '../map/dermoCenter';
 
 export function usePublicLeaflet(ref, { endpoint, location, profile = false }) {
     useEffect(() => {
@@ -8,7 +9,7 @@ export function usePublicLeaflet(ref, { endpoint, location, profile = false }) {
         if (!L || !ref.current || (!endpoint && !location)) return;
 
         const container = ref.current;
-        const center = location ? [location.lat, location.lng] : [-7.8038, 111.9861];
+        const center = location ? [location.lat, location.lng] : DERMO_CENTER.coordinates;
         const reduced = profile && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const options = profile ? {
             scrollWheelZoom: false,
@@ -18,7 +19,7 @@ export function usePublicLeaflet(ref, { endpoint, location, profile = false }) {
             fadeAnimation: !reduced,
             inertia: !reduced,
         } : endpoint ? { scrollWheelZoom: false } : {};
-        const map = L.map(container, options).setView(center, endpoint ? 15 : 16);
+        const map = L.map(container, options).setView(center, location ? 16 : DERMO_CENTER.zoom);
         if (profile) L.control.zoom({ zoomInTitle: 'Perbesar peta', zoomOutTitle: 'Perkecil peta' }).addTo(map);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors',
@@ -31,12 +32,10 @@ export function usePublicLeaflet(ref, { endpoint, location, profile = false }) {
                 .then(response => response.json())
                 .then(({ status, data }) => {
                     if (request.signal.aborted || status !== 'success' || !data.length) return;
-                    const bounds = data.map(item => {
+                    data.forEach(item => {
                         const point = [item.lat, item.lng];
                         L.marker(point).addTo(map).bindPopup(createPublicMapPopup(item, true));
-                        return point;
                     });
-                    map.fitBounds(bounds, { padding: [30, 30] });
                 })
                 .catch(error => {
                     if (!request.signal.aborted) console.error('Gagal memuat titik peta GIS:', error);

@@ -27,11 +27,11 @@ final class PublicUmkmGallery
         $category = strtolower($umkm->category?->name ?? '');
         $name = strtolower($umkm->name);
         if (str_contains($category, 'batik') || str_contains($name, 'batik')) {
-            $images = ['batik-product-1.jpg', 'village-canting.jpg', 'village-drying.jpg'];
+            $images = ['batik-product-1.png', 'village-canting.jpg', 'batik-product-5.png'];
         } elseif (str_contains($category, 'kuliner') || preg_match('/tahu|pecel|kopi|sambal|cenil/', $name)) {
             $images = ['village-tour.jpg', 'village-elders.jpg', 'village-culture.jpg'];
         } else {
-            $images = ['batik-product-2.jpg', 'village-tour.jpg', 'village-elders.jpg'];
+            $images = ['batik-product-2.png', 'village-tour.jpg', 'village-elders.jpg'];
         }
 
         return array_map(fn (string $image) => [

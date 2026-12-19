@@ -117,7 +117,7 @@ export default function Form({ editing, values, photoUrl, photos, cluster, categ
                         <textarea {...field('address')} rows={2} required />
                         {error('address')}
                     </div>
-                    <UmkmCoordinates field={field} error={error} current={form.data} editing={editing}
+                    <UmkmCoordinates field={field} error={error} current={form.data}
                         initial={initial} setData={form.setData} resolveUrl={resolveUrl} />
                 </Section>
 

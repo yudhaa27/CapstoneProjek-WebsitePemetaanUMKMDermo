@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPinIcon, drawClusterZones, markerPopup } from '../components/public/map/mapLayers';
+import { DERMO_CENTER } from '../map/dermoCenter';
 
-const center = [-7.8038, 111.9861];
 const initialFilters = { search: '', category: '', cluster: '', zones: false };
 
 function hasValidCoordinates(item) {
@@ -49,7 +49,7 @@ export default function useMainUmkmMap(containerRef, endpoint) {
             fadeAnimation: !motion.matches,
             markerZoomAnimation: !motion.matches,
             inertia: !motion.matches,
-        }).setView(center, 15);
+        }).setView(DERMO_CENTER.coordinates, DERMO_CENTER.zoom);
         L.control.zoom({ zoomInTitle: 'Perbesar peta', zoomOutTitle: 'Perkecil peta' }).addTo(map);
         function updateInertia() {
             map.options.inertia = !motion.matches;
@@ -195,7 +195,7 @@ export default function useMainUmkmMap(containerRef, endpoint) {
                 setItems(results);
                 setStatus('ready');
                 drawClusterZones(L, zones, results, zonesVisible);
-                if (results.length) {
+                if (results.length && (keyword || category || cluster)) {
                     map.fitBounds(results.map(item => [item.lat, item.lng]), {
                         padding: [32, 32],
                         maxZoom: 17,
@@ -233,7 +233,7 @@ export default function useMainUmkmMap(containerRef, endpoint) {
             reset() {
                 clearTimeout(searchTimer);
                 zonesVisible = false;
-                map.setView(center, 15);
+                map.setView(DERMO_CENTER.coordinates, DERMO_CENTER.zoom);
                 load(initialFilters);
             },
             select(item) {

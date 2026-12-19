@@ -27,8 +27,8 @@ class PublicController extends Controller
         $clusterCost = $latestClusterRun?->cost;
 
         $imageNames = [
-            'hero-artisan.jpg', 'batik-product-1.jpg', 'batik-product-2.jpg',
-            'batik-product-3.jpg', 'batik-product-4.jpg', 'village-drying.jpg',
+            'hero-artisan.jpg', 'batik-product-1.png', 'batik-product-2.png',
+            'batik-product-3.png', 'batik-product-4.png', 'batik-product-5.png',
             'dermo-batik.jpg', 'dermo-zero-waste.jpg', 'dermo-kkn-unp.jpg',
             'dermo-voli-antar-rt.jpg', 'dermo-musrenbang-musbangkel.jpg',
         ];

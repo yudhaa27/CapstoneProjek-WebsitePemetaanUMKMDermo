@@ -1,13 +1,14 @@
 import useAdminLayout from '../../hooks/useAdminLayout';
 import useAdminLocationPicker from '../../hooks/useAdminLocationPicker';
+import { DERMO_CENTER } from '../../map/dermoCenter';
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E5AA8]';
 const button = 'min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0B2A4A] hover:bg-[#EAF3FB] ' + focus;
 
-export default function UmkmCoordinates({ editing, field, error, initial, current, setData, resolveUrl }) {
+export default function UmkmCoordinates({ field, error, initial, current, setData, resolveUrl }) {
     const { csrfToken } = useAdminLayout();
     const { mapRef, inputRef, feedback, resolve, centerOnDermo, useGps, editCoordinate } =
-        useAdminLocationPicker({ initial, current, editing, setData, resolveUrl, csrfToken });
+        useAdminLocationPicker({ initial, current, setData, resolveUrl, csrfToken });
 
     return (
         <div className="space-y-4 rounded-xl border border-slate-200 bg-[#F5FAFF] p-3 sm:p-4">
@@ -16,7 +17,7 @@ export default function UmkmCoordinates({ editing, field, error, initial, curren
                 <p id="location-hint" className="text-sm text-slate-600">Tempel tautan Google Maps atau masukkan latitude dan longitude. Koordinat boleh dikosongkan.</p>
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <input id="sharelock-input" ref={inputRef} aria-describedby="location-hint"
-                        placeholder="Contoh: -7.80345, 111.98612"
+                        placeholder={'Contoh: ' + DERMO_CENTER.coordinates.join(', ')}
                         className={'min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm ' + focus} />
                     <button type="button" id="btn-parse-sharelock" onClick={resolve} disabled={feedback?.type === 'loading'}
                         className="min-h-11 rounded-lg bg-[#1E5AA8] px-4 text-sm font-semibold text-white hover:bg-[#164785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E5AA8] disabled:opacity-65">

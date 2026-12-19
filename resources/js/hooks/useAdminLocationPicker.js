@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import useAdminLeaflet from './useAdminLeaflet';
+import { DERMO_CENTER } from '../map/dermoCenter';
 
 const coordinatePattern = /^([+-]?\d+(?:\.\d+)?)[,\s]+\s*([+-]?\d+(?:\.\d+)?)$/;
-const dermoCenter = [-7.80345, 111.98612];
 
 function coordinates(latitude, longitude) {
     if ([latitude, longitude].some(value => value == null || String(value).trim() === '')) return null;
@@ -10,7 +10,7 @@ function coordinates(latitude, longitude) {
     return point.every(Number.isFinite) && Math.abs(point[0]) <= 90 && Math.abs(point[1]) <= 180 ? point : null;
 }
 
-export default function useAdminLocationPicker({ initial, current, editing, setData, resolveUrl, csrfToken }) {
+export default function useAdminLocationPicker({ initial, current, setData, resolveUrl, csrfToken }) {
     const mapRef = useRef(null);
     const inputRef = useRef(null);
     const activeRequest = useRef(null);
@@ -27,11 +27,11 @@ export default function useAdminLocationPicker({ initial, current, editing, setD
         setData(data => ({ ...data, latitude: point[0].toFixed(6), longitude: point[1].toFixed(6) }));
     }
 
-    const center = coordinates(initial.latitude, initial.longitude) ?? dermoCenter;
+    const center = coordinates(initial.latitude, initial.longitude) ?? DERMO_CENTER.coordinates;
     const move = useAdminLeaflet(mapRef, {
         latitude: center[0],
         longitude: center[1],
-        zoom: editing ? 16 : 15,
+        zoom: DERMO_CENTER.zoom,
         selectedPoint: coordinates(current.latitude, current.longitude),
         onCoordinates: updateCoordinates,
     });
@@ -100,7 +100,7 @@ export default function useAdminLocationPicker({ initial, current, editing, setD
 
     function centerOnDermo() {
         cancelPending();
-        move(dermoCenter, 16);
+        move(DERMO_CENTER.coordinates, DERMO_CENTER.zoom);
         show('Peta dipusatkan ke Dermo. Koordinat usaha tetap sama.');
     }
 

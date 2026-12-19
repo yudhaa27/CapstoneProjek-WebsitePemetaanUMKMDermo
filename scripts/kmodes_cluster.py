@@ -28,16 +28,6 @@ FEATURE_COLUMNS = [
     'ownership_status'
 ]
 
-def generate_cluster_label(cluster_index, mode_dict):
-    """
-    Menghasilkan label klaster yang informatif berdasarkan modus centroid
-    """
-    prod = mode_dict.get('product_type', '').capitalize()
-    reach = mode_dict.get('market_reach', '').capitalize()
-    if prod and reach:
-        return f"Klaster {cluster_index + 1} ({prod} - {reach})"
-    return f"Klaster {cluster_index + 1}"
-
 def run_kmodes_clustering(input_data):
     k = int(input_data.get('k', 3))
     raw_records = input_data.get('data', [])
@@ -84,11 +74,10 @@ def run_kmodes_clustering(input_data):
     X = np.array(X, dtype=object)
 
     try:
-        # Jalankan K-Modes dengan inisialisasi Huang dan random_state tetap untuk reproduktibilitas
+        # Cao bersifat deterministik (library memakai n_init=1); random_state=42 dipertahankan untuk konsistensi internal
         km = KModes(
             n_clusters=k,
-            init='Huang',
-            n_init=5,
+            init='Cao',
             verbose=0,
             random_state=42
         )
@@ -96,9 +85,9 @@ def run_kmodes_clustering(input_data):
         cost = float(km.cost_)
         centroids = km.cluster_centroids_
 
-        # Bentuk deskripsi centroid per klaster
+        # Bentuk deskripsi centroid dan profil per klaster
         centroid_summaries = {}
-        cluster_labels = {}
+        cluster_profiles = []
         for c_idx in range(k):
             mode_row = centroids[c_idx]
             mode_dict = {
@@ -106,9 +95,33 @@ def run_kmodes_clustering(input_data):
                 for f_idx in range(len(FEATURE_COLUMNS))
             }
             centroid_summaries[c_idx] = mode_dict
-            cluster_labels[c_idx] = generate_cluster_label(c_idx, mode_dict)
 
-        # Bentuk output assignments
+            member_indices = [
+                idx for idx, pred in enumerate(cluster_predictions) if int(pred) == c_idx
+            ]
+            size = len(member_indices)
+            attributes = {}
+            for f_idx, col in enumerate(FEATURE_COLUMNS):
+                mode_val = mode_dict[col]
+                if size > 0:
+                    count = sum(1 for idx in member_indices if str(X[idx, f_idx]) == mode_val)
+                    share = round(count / size, 4)
+                else:
+                    count = 0
+                    share = 0.0
+                attributes[col] = {
+                    "mode": mode_val,
+                    "count": count,
+                    "share": share
+                }
+
+            cluster_profiles.append({
+                "index": c_idx,
+                "size": size,
+                "attributes": attributes
+            })
+
+        # Bentuk output assignments (tanpa cluster_label; label dibentuk di Laravel)
         assignments = []
         cluster_counts = {c_idx: 0 for c_idx in range(k)}
 
@@ -118,7 +131,6 @@ def run_kmodes_clustering(input_data):
             assignments.append({
                 "umkm_id": umkm_id,
                 "cluster_index": c_idx,
-                "cluster_label": cluster_labels[c_idx],
                 "features": {
                     FEATURE_COLUMNS[f_idx]: str(X[idx, f_idx])
                     for f_idx in range(len(FEATURE_COLUMNS))
@@ -134,6 +146,7 @@ def run_kmodes_clustering(input_data):
             "cost": cost,
             "centroids": centroid_summaries,
             "cluster_counts": cluster_counts,
+            "cluster_profiles": cluster_profiles,
             "assignments": assignments
         }
 

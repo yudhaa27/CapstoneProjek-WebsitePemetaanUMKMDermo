@@ -30,6 +30,8 @@ class PhotoStorageTest extends TestCase
         $api->shouldReceive('upload')->once()->andReturnUsing(function ($file, $options) {
             $id = $options['public_id'];
             $this->assertFalse($options['overwrite']);
+            $this->assertSame('dermora/umkm', $options['asset_folder']);
+            $this->assertArrayNotHasKey('use_asset_folder_as_public_id_prefix', $options);
             $this->assertMatchesRegularExpression('~^dermora/umkm/[a-f0-9-]{36}$~', $id);
 
             return new ApiResponse([

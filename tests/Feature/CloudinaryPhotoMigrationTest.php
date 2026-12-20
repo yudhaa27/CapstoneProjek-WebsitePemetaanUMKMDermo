@@ -60,6 +60,8 @@ class CloudinaryPhotoMigrationTest extends TestCase
         });
         $upload->shouldReceive('upload')->once()->andReturnUsing(function ($file, $options) use (&$asset) {
             $this->assertFalse($options['overwrite']);
+            $this->assertSame('dermora/umkm', $options['asset_folder']);
+            $this->assertArrayNotHasKey('use_asset_folder_as_public_id_prefix', $options);
             $id = $options['public_id'];
             $asset = [
                 'public_id' => $id,

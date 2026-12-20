@@ -14,6 +14,8 @@ use Throwable;
 
 final class CloudinaryPhotoStorage implements PhotoStorage
 {
+    private const ASSET_FOLDER = 'dermora/umkm';
+
     public function __construct(private UploadApi $api, private string $cloudName, private ?AdminApi $admin = null) {}
 
     public static function configured(): self
@@ -42,6 +44,7 @@ final class CloudinaryPhotoStorage implements PhotoStorage
             } catch (NotFound) {
                 $this->api->upload($file, [
                     'public_id' => $id,
+                    'asset_folder' => self::ASSET_FOLDER,
                     'resource_type' => 'image',
                     'overwrite' => false,
                     'context' => ['dermora_migration' => $owner],
@@ -83,6 +86,7 @@ final class CloudinaryPhotoStorage implements PhotoStorage
         try {
             $result = $this->api->upload($file->getPathname(), [
                 'public_id' => $id,
+                'asset_folder' => self::ASSET_FOLDER,
                 'resource_type' => 'image',
                 'overwrite' => false,
             ]);

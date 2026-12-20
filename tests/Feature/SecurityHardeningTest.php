@@ -49,6 +49,56 @@ class SecurityHardeningTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
+    public function test_interactive_admin_provisioning_creates_without_overwriting(): void
+    {
+        $password = bin2hex(random_bytes(24));
+        $this->artisan('admin:provision')
+            ->expectsQuestion('Nama pengelola', 'Pengelola Uji')
+            ->expectsQuestion('Email pengelola', 'ADMIN@example.test')
+            ->expectsQuestion('Kata sandi baru (16–72 byte)', $password)
+            ->expectsQuestion('Ulangi kata sandi', $password)
+            ->assertSuccessful();
+
+        $user = User::where('email', 'admin@example.test')->firstOrFail();
+        $this->assertTrue($user->isAdmin());
+        $this->assertTrue(Hash::check($password, $user->password));
+        $this->artisan('admin:provision')
+            ->expectsQuestion('Nama pengelola', 'Nama Pengganti')
+            ->expectsQuestion('Email pengelola', 'ADMIN@example.test')
+            ->assertFailed();
+        $this->assertSame('Pengelola Uji', $user->fresh()->name);
+    }
+
+    public function test_postgresql_connection_reads_railway_style_database_url(): void
+    {
+        $config = config('database.connections.pgsql');
+        $config['url'] = 'postgresql://fixture:fixture@postgres.railway.internal:5432/dermora';
+        $connection = (new \Illuminate\Support\ConfigurationUrlParser)->parseConfiguration($config);
+
+        $this->assertSame('pgsql', $connection['driver']);
+        $this->assertSame('postgres.railway.internal', $connection['host']);
+        $this->assertSame('dermora', $connection['database']);
+        $this->assertSame(5432, (int) $connection['port']);
+    }
+
+    public function test_proxy_trust_is_limited_to_the_https_scheme(): void
+    {
+        config(['trustedproxy.proxies' => ['127.0.0.1']]);
+        foreach (['127.0.0.1' => true, '192.0.2.10' => false] as $peer => $secure) {
+            $request = \Illuminate\Http\Request::create('http://dermora.test', server: [
+                'REMOTE_ADDR' => $peer,
+                'HTTP_X_FORWARDED_PROTO' => 'https',
+                'HTTP_X_FORWARDED_HOST' => 'untrusted.example',
+                'HTTP_X_FORWARDED_FOR' => '192.0.2.99',
+            ]);
+
+            app(\Illuminate\Http\Middleware\TrustProxies::class)->handle($request, fn () => response()->noContent());
+            $this->assertSame($secure, $request->isSecure());
+            $this->assertSame('dermora.test', $request->getHost());
+            $this->assertSame($peer, $request->ip());
+        }
+    }
+
     public function test_login_has_a_separate_budget_for_the_client_ip(): void
     {
         for ($i = 0; $i < 30; $i++) {

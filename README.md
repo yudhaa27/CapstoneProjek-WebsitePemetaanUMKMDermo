@@ -41,6 +41,26 @@ Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipa
 
 ## Deploy setelah cleanup
 
+### Environment production Railway
+
+Atur variabel pada layanan Laravel. Simpan `APP_KEY` unik dan stabil di Railway, di luar Git. Jangan gunakan awalan `VITE_` untuk secret karena nilai dengan awalan itu dapat masuk bundel frontend.
+
+| Variabel | Nilai |
+| --- | --- |
+| `APP_ENV`, `APP_DEBUG` | `production`, `false` |
+| `APP_KEY` | Hasil `php artisan key:generate --show` dari terminal tepercaya |
+| `APP_URL` | Origin publik HTTPS DERMORA |
+| `ASSET_URL` | Kosongkan jika aset dilayani dari origin aplikasi |
+| `TRUSTED_PROXIES` | IP/CIDR ingress yang sudah diverifikasi. Gunakan `*` hanya jika layanan hanya dapat diakses melalui ingress tepercaya yang menimpa `X-Forwarded-Proto`. |
+| `DB_CONNECTION`, `DB_URL` | `pgsql` dan referensi `${{Postgres.DATABASE_URL}}`. Sesuaikan `Postgres` dengan nama layanan database. |
+| `DB_SSLMODE` | `require` |
+| `SESSION_DRIVER`, `CACHE_STORE` | `database`. Biarkan `SESSION_DOMAIN` kosong untuk cookie host-only. |
+| `LOG_LEVEL` | `warning` |
+
+Laravel membaca `DB_URL` melalui konfigurasi PostgreSQL. Gunakan referensi database privat. Cookie sesi production memakai Secure, HttpOnly, SameSite=Lax, dan payload sesi terenkripsi. Hanya header skema dari proxy tepercaya yang dipakai. Header host dan alamat klien dari proxy tidak dipercaya. Sampai IP klien diverifikasi di staging, beberapa pengunjung dapat berbagi kuota login per IP ingress.
+
+Setelah tabel pengguna tersedia, jalankan `php artisan admin:provision` dari terminal interaktif yang terhubung ke layanan. Kata sandi diminta secara tersembunyi dan akun yang sudah ada tidak ditimpa. Jangan gunakan seeder lokal di production.
+
 Bangun ulang aset dan segarkan cache konfigurasi, route, serta view dengan `php artisan optimize:clear` pada lingkungan yang dituju. Entri konfigurasi lama untuk memilih renderer dapat dihapus dari konfigurasi deployment. Jika perlu memulihkan versi sebelum cleanup, rilis ulang kode dan aset dari checkpoint Git `checkpoint/pre-full-react-cleanup`.
 
 ## Pengujian dan status

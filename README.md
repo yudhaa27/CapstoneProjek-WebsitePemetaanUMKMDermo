@@ -43,10 +43,10 @@ Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipa
 
 ### Fondasi penyimpanan foto UMKM
 
-Pada Phase 2C, `UmkmPhotoManager` masih menulis ke disk lokal. Konfigurasi berikut hanya memilih adapter saat `PhotoStorage` diakses. Jangan mengaktifkan penulisan Cloudinary sebelum seluruh pembaca URL, sinkronisasi foto utama dan penghapusan pascatransaksi mendukung kedua penyedia.
+Pada Phase 2D, `UmkmPhotoManager` memakai `UMKM_PHOTO_PROVIDER` untuk unggahan baru. URL dan penghapusan memakai provider pada setiap baris. Mengganti konfigurasi ke lokal tetap memerlukan kredensial Cloudinary untuk menghapus foto cloud lama. Jika foto utama berada di Cloudinary, `umkms.photo_path` bernilai null dan URL foto utama berasal dari relasi `umkm_photos`.
 
 - Development menggunakan `UMKM_PHOTO_PROVIDER=local`. Untuk adapter production, tetapkan `UMKM_PHOTO_PROVIDER=cloudinary`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` di lingkungan server dan `CLOUDINARY_TIMEOUT=30` (1–120 detik). Simpan kredensial di luar Git dan variabel Vite.
-- Pertahankan validasi Laravel sebelum memanggil adapter, maksimal lima foto per UMKM dan 2 MB per JPG/JPEG, PNG atau WebP. Saat timeout, periksa public ID dari pesan kegagalan sebelum mencoba lagi untuk menghindari aset yatim.
+- Validasi Laravel membatasi lima foto per UMKM dan 2 MB per JPG/JPEG, PNG atau WebP. Kegagalan transaksi memicu cleanup foto baru yang terkonfirmasi. Penghapusan foto lama dijalankan setelah commit dan setelah pemeriksaan referensi. Untuk timeout upload atau kegagalan cleanup, cari `public_id` atau `path` di log, periksa status aset dan referensi database, lalu hapus hanya aset yang terbukti tidak terpakai. Pesan log menyimpan identitas aset tanpa respons SDK atau kredensial.
 - Sebelum migrasi, hentikan penulisan foto, cadangkan PostgreSQL dan storage, lalu uji restore. Migrasi `2026_12_20_000000_add_umkm_photo_storage.php` memberi baris lama provider lokal dan mempertahankan path, urutan, serta foto utama.
 - Untuk rollback, hentikan penulisan, pastikan seluruh foto Cloudinary sudah disalin ke storage lokal dan verifikasi hash. Dalam transaksi, pulihkan path lokal dan provider, kosongkan kedua kolom Cloudinary dan sinkronkan `umkms.photo_path` ke foto utama. Simpan pemetaan ID dan URL dalam backup. Jalankan audit foto dan periksa galeri. Jika migrasi ini paling akhir, jalankan `php artisan migrate:rollback --step=1`. Rollback diblokir selama ada metadata cloud. Pertahankan backup dan aset cloud sampai pemulihan terverifikasi.
 

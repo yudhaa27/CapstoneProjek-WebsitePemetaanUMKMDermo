@@ -16,9 +16,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(PhotoStorage::class, fn () => match (config('umkm_photos.provider')) {
-            'local' => new LocalPhotoStorage,
-            'cloudinary' => CloudinaryPhotoStorage::configured(),
+        $this->app->bind(CloudinaryPhotoStorage::class, fn () => CloudinaryPhotoStorage::configured());
+        $this->app->bind(PhotoStorage::class, fn ($app) => match (config('umkm_photos.provider')) {
+            'local' => $app->make(LocalPhotoStorage::class),
+            'cloudinary' => $app->make(CloudinaryPhotoStorage::class),
             default => throw new RuntimeException('Tentukan UMKM_PHOTO_PROVIDER yang valid.'),
         });
     }

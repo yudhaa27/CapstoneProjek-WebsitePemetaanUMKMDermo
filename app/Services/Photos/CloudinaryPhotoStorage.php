@@ -5,6 +5,7 @@ namespace App\Services\Photos;
 use Cloudinary\Api\Upload\UploadApi;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
 
@@ -38,6 +39,7 @@ final class CloudinaryPhotoStorage implements PhotoStorage
                 'overwrite' => false,
             ]);
         } catch (Throwable) {
+            Log::warning('Cloudinary upload outcome requires reconciliation.', ['public_id' => $id]);
             throw new RuntimeException("Unggahan Cloudinary gagal. Periksa status aset $id.");
         }
 
@@ -46,9 +48,21 @@ final class CloudinaryPhotoStorage implements PhotoStorage
             || ! is_string($url) || ! filter_var($url, FILTER_VALIDATE_URL)
             || ! str_starts_with($url, "https://res.cloudinary.com/{$this->cloudName}/image/upload/")
             || ! str_contains($url, "/$id.")) {
+            Log::warning('Cloudinary upload response requires reconciliation.', ['public_id' => $id]);
             throw new RuntimeException("Respons Cloudinary tidak valid. Periksa aset $id.");
         }
 
         return ['storage_provider' => 'cloudinary', 'path' => null, 'public_id' => $id, 'secure_url' => $url];
+    }
+
+    public function delete(string $identifier): bool
+    {
+        try {
+            $response = $this->api->destroy($identifier, ['resource_type' => 'image', 'invalidate' => true]);
+
+            return in_array($response['result'] ?? null, ['ok', 'not found'], true);
+        } catch (Throwable) {
+            return false;
+        }
     }
 }

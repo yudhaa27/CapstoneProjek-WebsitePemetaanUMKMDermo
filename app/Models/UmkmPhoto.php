@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UmkmPhoto extends Model
 {
-    protected $fillable = ['path', 'is_primary', 'sort_order'];
+    protected $fillable = ['path', 'storage_provider', 'public_id', 'secure_url', 'is_primary', 'sort_order'];
 
     protected $casts = ['is_primary' => 'boolean', 'sort_order' => 'integer'];
 
@@ -31,6 +31,18 @@ class UmkmPhoto extends Model
     public static function publicUrl(?string $path): ?string
     {
         return self::safePath($path) ? asset('storage/' . $path) : null;
+    }
+
+    public function url(): ?string
+    {
+        if ($this->storage_provider === 'cloudinary') {
+            $url = $this->secure_url;
+
+            return is_string($url) && str_starts_with($url, 'https://res.cloudinary.com/')
+                && filter_var($url, FILTER_VALIDATE_URL) ? $url : null;
+        }
+
+        return self::publicUrl($this->path);
     }
 }
 

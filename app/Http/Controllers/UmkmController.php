@@ -254,7 +254,7 @@ class UmkmController extends Controller
     {
         return $business->photos->map(fn (UmkmPhoto $photo) => [
             'id' => $photo->id,
-            'src' => UmkmPhoto::publicUrl($photo->path),
+            'src' => $photo->url(),
             'primary' => $photo->is_primary,
         ])->values()->all();
     }

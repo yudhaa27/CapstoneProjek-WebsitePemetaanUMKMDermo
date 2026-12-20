@@ -70,7 +70,7 @@ class PublicController extends Controller
     public function mapData(Request $request): JsonResponse
     {
         $runId = $this->latestSuccessfulRun()?->id;
-        $query = Umkm::with(['category', 'clusterAssignments' => $this->assignmentsForRun($runId)])
+        $query = Umkm::with(['category', 'primaryPhoto', 'clusterAssignments' => $this->assignmentsForRun($runId)])
             ->where('status', 'published')
             ->whereNotNull('latitude')
             ->whereNotNull('longitude');
@@ -107,7 +107,7 @@ class PublicController extends Controller
                 'business_scale' => ucfirst($item->business_scale),
                 'sales_channel' => ucfirst($item->sales_channel),
                 'phone' => $item->public_phone,
-                'photo_url' => $item->photo_path ? asset('storage/' . $item->photo_path) : null,
+                'photo_url' => $item->primaryPhotoUrl(),
                 'detail_url' => route('public.detail', $item->slug),
                 'cluster_label' => $item->clusterAssignments->first()?->cluster_label,
                 'product_type_label' => $item->product_type_label,

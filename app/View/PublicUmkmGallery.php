@@ -10,7 +10,7 @@ final class PublicUmkmGallery
     public static function slides(Umkm $umkm): array
     {
         $uploads = $umkm->photos->map(fn (UmkmPhoto $photo) => [
-            'src' => UmkmPhoto::publicUrl($photo->path),
+            'src' => $photo->url(),
             'source' => 'upload',
             'primary' => $photo->is_primary,
             'tag' => $photo->is_primary ? 'FOTO UTAMA' : 'FOTO USAHA',

@@ -92,7 +92,7 @@ class Umkm extends Model
             ? $this->photos->firstWhere('is_primary', true)
             : $this->primaryPhoto;
 
-        return UmkmPhoto::publicUrl($primary?->path ?? $this->photo_path);
+        return $primary?->url() ?? UmkmPhoto::publicUrl($this->photo_path);
     }
 
     public function clusterAssignments(): HasMany

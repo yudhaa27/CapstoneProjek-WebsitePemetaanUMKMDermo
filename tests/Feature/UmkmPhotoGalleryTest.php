@@ -8,6 +8,9 @@ use App\Models\Umkm;
 use App\Models\UmkmPhoto;
 use App\Models\User;
 use App\Services\LegacyUmkmPhotoBackfill;
+use App\Services\Photos\CloudinaryPhotoStorage;
+use Cloudinary\Api\ApiResponse;
+use Cloudinary\Api\Upload\UploadApi;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -20,11 +23,17 @@ class UmkmPhotoGalleryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config([
-            'database.default' => 'sqlite',
-            'database.connections.sqlite.database' => ':memory:',
-            'database.connections.sqlite.url' => null,
-        ]);
+        if (DB::getDriverName() === 'pgsql') {
+            $identity = DB::selectOne('select current_database() as name, inet_server_port() as port');
+            $this->assertStringStartsWith('photo_2d_', $identity->name);
+            $this->assertSame(55549, (int) $identity->port);
+        } else {
+            config([
+                'database.default' => 'sqlite',
+                'database.connections.sqlite.database' => ':memory:',
+                'database.connections.sqlite.url' => null,
+            ]);
+        }
         $this->withoutVite();
         $this->artisan('migrate')->assertSuccessful();
         Storage::fake('public');
@@ -200,6 +209,62 @@ class UmkmPhotoGalleryTest extends TestCase
         $business->photos()->create(['path' => 'umkm-images/one.png', 'is_primary' => true]);
         $this->expectException(QueryException::class);
         $business->photos()->create(['path' => 'umkm-images/two.png', 'is_primary' => true]);
+    }
+
+    public function test_mixed_provider_crud_and_cleanup_follow_each_photo(): void
+    {
+        $api = \Mockery::mock(UploadApi::class);
+        $this->app->instance(CloudinaryPhotoStorage::class, new CloudinaryPhotoStorage($api, 'fixture'));
+        $data = [...$this->businessData(), 'latitude' => -7.77, 'longitude' => 111.99];
+        config(['umkm_photos.provider' => 'local']);
+        $this->post(route('admin.umkm.store'), [...$data, 'photos' => [$this->file('local.png')]])->assertSessionHasNoErrors();
+        $business = Umkm::where('name', $data['name'])->latest('id')->firstOrFail();
+        $local = $business->photos()->firstOrFail();
+
+        $response = fn ($file, $options) => new ApiResponse([
+            'public_id' => $options['public_id'],
+            'secure_url' => "https://res.cloudinary.com/fixture/image/upload/v1/{$options['public_id']}.png",
+        ], []);
+        config(['umkm_photos.provider' => 'cloudinary']);
+        $api->shouldReceive('upload')->once()->andReturnUsing($response);
+        $this->put(route('admin.umkm.update', $business), [
+            ...$data, 'photos' => [$this->file('cloud.png')], 'primary_photo_index' => 0,
+        ])->assertSessionHasNoErrors();
+        $cloud = $business->photos()->where('storage_provider', 'cloudinary')->firstOrFail();
+        $this->assertTrue($cloud->is_primary);
+        $this->assertNull($business->fresh()->photo_path);
+        $this->getJson(route('api.map.data'))->assertJsonFragment(['photo_url' => $cloud->secure_url]);
+        $this->get(route('public.detail', $business->slug), $this->publicHeaders())
+            ->assertJsonFragment(['src' => $cloud->secure_url])->assertJsonFragment(['src' => $local->url()]);
+
+        $api->shouldReceive('upload')->once()->andReturnUsing($response);
+        $api->shouldReceive('destroy')->once()->withArgs(fn ($id) => $id !== $cloud->public_id)
+            ->andReturn(new ApiResponse(['result' => 'ok'], []));
+        $this->put(route('admin.umkm.update', $business), [
+            ...$data, 'photos' => [$this->file('rollback.png')], 'remove_photo_ids' => [PHP_INT_MAX],
+        ])->assertSessionHasErrors();
+        $this->assertSame(2, $business->photos()->count());
+
+        Log::spy();
+        $api->shouldReceive('upload')->once()->andReturnUsing($response);
+        $api->shouldReceive('upload')->once()->andThrow(new \RuntimeException('temporary failure'));
+        $api->shouldReceive('destroy')->once()->withArgs(fn ($id) => $id !== $cloud->public_id)
+            ->andReturn(new ApiResponse(['result' => 'ok'], []));
+        $this->put(route('admin.umkm.update', $business), [
+            ...$data, 'photos' => [$this->file('partial.png'), $this->file('timeout.png')],
+        ])->assertSessionHasErrors('photos');
+        $this->assertSame(2, $business->photos()->count());
+
+        config(['umkm_photos.provider' => 'local']);
+        $api->shouldReceive('destroy')->once()->with($cloud->public_id, ['resource_type' => 'image', 'invalidate' => true])
+            ->andThrow(new \RuntimeException('internal diagnostic'));
+        $this->put(route('admin.umkm.update', $business), [
+            ...$data, 'remove_photo_ids' => [$cloud->id],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame($local->path, $business->fresh()->photo_path);
+        Log::shouldHaveReceived('warning')->with('Unable to remove unreferenced UMKM photo.', ['public_id' => $cloud->public_id]);
+        $this->delete(route('admin.umkm.destroy', $business))->assertRedirect();
+        Storage::disk('public')->assertMissing($local->path);
     }
 
     private function file(string $name): UploadedFile

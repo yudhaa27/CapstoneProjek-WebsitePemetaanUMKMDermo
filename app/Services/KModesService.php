@@ -10,6 +10,89 @@ use Symfony\Component\Process\Process;
 
 class KModesService
 {
+    public const PROFILE_THRESHOLD = 0.6;
+
+    private const ATTRIBUTE_PRIORITY = [
+        'market_reach',
+        'business_legality',
+        'service_type',
+        'ownership_status',
+        'product_type',
+    ];
+
+    /**
+     * Bentuk label klaster yang mudah dibaca dari profil klaster hasil Python.
+     */
+    public function buildClusterLabel(int $index, array $profile): string
+    {
+        $clusterNumber = $index + 1;
+        $attributes = $profile['attributes'] ?? [];
+
+        $candidates = [];
+        foreach (self::ATTRIBUTE_PRIORITY as $priority => $column) {
+            if (!isset($attributes[$column]) || !is_array($attributes[$column])) {
+                continue;
+            }
+
+            $share = (float) ($attributes[$column]['share'] ?? 0.0);
+            $mode = (string) ($attributes[$column]['mode'] ?? '');
+
+            if ($mode === '' || $share < self::PROFILE_THRESHOLD) {
+                continue;
+            }
+
+            $candidates[] = [
+                'column' => $column,
+                'mode' => $mode,
+                'share' => $share,
+                'priority' => $priority,
+            ];
+        }
+
+        if ($candidates === []) {
+            return "Klaster {$clusterNumber} (tanpa ciri dominan)";
+        }
+
+        usort($candidates, static function (array $a, array $b): int {
+            $shareCmp = $b['share'] <=> $a['share'];
+            if ($shareCmp !== 0) {
+                return $shareCmp;
+            }
+
+            return $a['priority'] <=> $b['priority'];
+        });
+
+        $topTraits = array_slice($candidates, 0, 3);
+        $labels = array_map(
+            fn (array $item): string => $this->formatAttributeLabel($item['column'], $item['mode']),
+            $topTraits
+        );
+
+        return "Klaster {$clusterNumber} (" . implode(', ', $labels) . ')';
+    }
+
+    private function formatAttributeLabel(string $column, string $mode): string
+    {
+        if ($mode === 'lainnya') {
+            return match ($column) {
+                'product_type' => 'Produk lainnya',
+                'ownership_status' => 'Kepemilikan lainnya',
+                default => 'Lainnya',
+            };
+        }
+
+        $map = match ($column) {
+            'market_reach' => Umkm::MARKET_REACHES,
+            'business_legality' => Umkm::LEGALITY_STATUSES,
+            'service_type' => Umkm::SERVICE_TYPES,
+            'ownership_status' => Umkm::OWNERSHIP_STATUSES,
+            'product_type' => Umkm::PRODUCT_TYPES,
+            default => [],
+        };
+
+        return $map[$mode] ?? ucfirst(str_replace('_', ' ', $mode));
+    }
+
     /**
      * Jalankan proses clustering K-Modes menggunakan Python
      *
@@ -21,7 +104,7 @@ class KModesService
     public function runClustering(int $k = 3, ?int $userId = null): ClusterRun
     {
         // 1. Ambil data UMKM yang memiliki kelima atribut clustering lengkap
-        $umkms = Umkm::readyForClustering()->get();
+        $umkms = Umkm::readyForClustering()->orderBy('id')->get();
 
         if ($umkms->count() < 2) {
             throw new \RuntimeException(
@@ -61,11 +144,12 @@ class KModesService
 
         // 4. Jalankan script Python kmodes_cluster.py
         $scriptPath = base_path('scripts/kmodes_cluster.py');
-        $pythonBinary = 'python';
+        $pythonBinary = config('kmodes.python', 'python');
+        $timeout = (int) config('kmodes.timeout', 60);
 
         $process = new Process([$pythonBinary, $scriptPath]);
         $process->setInput($payload);
-        $process->setTimeout(60);
+        $process->setTimeout($timeout);
 
         try {
             $process->mustRun();
@@ -81,13 +165,22 @@ class KModesService
                 throw new \RuntimeException($errorMsg);
             }
 
-            // 5. Simpan hasil clustering ke database dalam transaksi
-            DB::transaction(function () use ($run, $result) {
+            // 5. Bangun label klaster dari cluster_profiles lalu simpan ke database
+            $clusterLabels = [];
+            foreach ($result['cluster_profiles'] ?? [] as $profile) {
+                $cIdx = (int) $profile['index'];
+                $clusterLabels[$cIdx] = $this->buildClusterLabel($cIdx, $profile);
+            }
+
+            DB::transaction(function () use ($run, $result, $clusterLabels) {
                 foreach ($result['assignments'] as $assign) {
+                    $cIdx = (int) $assign['cluster_index'];
+                    $label = $clusterLabels[$cIdx] ?? ('Klaster ' . ($cIdx + 1) . ' (tanpa ciri dominan)');
+
                     ClusterAssignment::create([
                         'cluster_run_id' => $run->id,
                         'umkm_id' => $assign['umkm_id'],
-                        'cluster_label' => $assign['cluster_label'],
+                        'cluster_label' => $label,
                     ]);
                 }
 

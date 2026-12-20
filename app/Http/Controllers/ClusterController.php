@@ -83,7 +83,7 @@ class ClusterController extends Controller
             'k' => ['nullable', 'integer', 'min:2', 'max:10'],
         ]);
 
-        $k = (int) $request->input('k', 3);
+        $k = (int) ($request->input('k') ?? 3);
 
         try {
             $run = $service->runClustering($k, auth()->id());
@@ -92,9 +92,13 @@ class ClusterController extends Controller
                 'success',
                 "Clustering K-Modes berhasil dijalankan dengan {$run->cluster_count} klaster untuk {$run->data_count} UMKM."
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $message = $e->getMessage();
-            $expected = preg_match('/^Data UMKM yang memiliki atribut clustering lengkap belum mencukupi \(saat ini: \d+ UMKM\)\. Minimal dibutuhkan 2 data UMKM\.$/D', $message);
+            $expected = in_array($message, [
+                KModesService::INSUFFICIENT_RECORDS,
+                KModesService::INSUFFICIENT_PATTERNS,
+                KModesService::TRAINING_IN_PROGRESS,
+            ], true) || preg_match('/^Data UMKM yang memiliki atribut clustering lengkap belum mencukupi \(saat ini: \d+ UMKM\)\. Minimal dibutuhkan 2 data UMKM\.$/D', $message);
 
             if (! $expected) {
                 report($e);

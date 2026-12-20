@@ -26,9 +26,11 @@ class RunKModesClusterCommand extends Command
      */
     public function handle(KModesService $kmodesService): int
     {
-        $k = (int) $this->option('k');
-        if ($k < 1) {
-            $this->error('Nilai k harus lebih besar dari 0.');
+        $k = filter_var($this->option('k'), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 2, 'max_range' => 10],
+        ]);
+        if ($k === false) {
+            $this->error('Jumlah klaster (k) harus bilangan bulat antara 2 dan 10.');
             return self::FAILURE;
         }
 
@@ -72,7 +74,7 @@ class RunKModesClusterCommand extends Command
             );
 
             return self::SUCCESS;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->error("Gagal menjalankan clustering: " . $e->getMessage());
             return self::FAILURE;
         }

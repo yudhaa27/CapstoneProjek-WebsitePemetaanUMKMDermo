@@ -96,4 +96,32 @@ class KModesServiceTest extends TestCase
             $service->buildClusterLabel(0, $profile)
         );
     }
+
+    public function test_invalid_python_cost_and_assignment_ids_are_rejected(): void
+    {
+        $method = new \ReflectionMethod(KModesService::class, 'validateResult');
+        $header = [
+            'success' => true, 'algorithm' => 'k-modes', 'cost' => 0,
+            'k' => 2, 'data_count' => 2, 'skipped_count' => 0, 'cluster_profiles' => [[], []],
+        ];
+        $features = array_fill_keys([
+            'market_reach', 'business_legality', 'service_type', 'ownership_status', 'product_type',
+        ], 'fixture');
+        $assignment = ['umkm_id' => 1, 'cluster_index' => 0, 'features' => $features];
+        $validIds = [$assignment, array_replace($assignment, ['umkm_id' => 2])];
+
+        foreach ([
+            array_replace($header, ['cost' => INF, 'assignments' => $validIds]),
+            array_replace($header, ['cost' => -1, 'assignments' => $validIds]),
+            array_replace($header, ['assignments' => [$assignment, $assignment]]),
+            array_replace($header, ['assignments' => [$assignment, array_replace($assignment, ['umkm_id' => 3])]]),
+        ] as $result) {
+            try {
+                $method->invoke(new KModesService, $result, 2, [1, 2]);
+                $this->fail('Output tidak valid harus ditolak.');
+            } catch (\UnexpectedValueException $error) {
+                $this->assertSame('Output K-Modes tidak sesuai kontrak.', $error->getMessage());
+            }
+        }
+    }
 }

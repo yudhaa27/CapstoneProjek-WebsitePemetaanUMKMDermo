@@ -21,9 +21,8 @@ class PublicController extends Controller
     public function home(Request $request): Response
     {
         $totalUmkm = Umkm::where('status', 'published')->count();
-        $latestClusterRun = ClusterRun::where('status', 'completed')->latest()->first()
-            ?? ClusterRun::latest()->first();
-        $clusterCount = $latestClusterRun?->cluster_count ?? 3;
+        $latestClusterRun = $this->latestSuccessfulRun();
+        $clusterCount = $latestClusterRun?->cluster_count;
         $clusterCost = $latestClusterRun?->cost;
 
         $imageNames = [
@@ -49,8 +48,7 @@ class PublicController extends Controller
     public function map(Request $request): Response
     {
         $categories = BusinessCategory::orderBy('name')->get();
-        $latestRun = ClusterRun::where('status', 'completed')->latest()->first() 
-            ?? ClusterRun::latest()->first();
+        $latestRun = $this->latestSuccessfulRun();
 
         $clusters = $latestRun 
             ? $latestRun->assignments()->select('cluster_label')->distinct()->pluck('cluster_label')
@@ -71,7 +69,8 @@ class PublicController extends Controller
      */
     public function mapData(Request $request): JsonResponse
     {
-        $query = Umkm::with(['category', 'latestClusterAssignment'])
+        $runId = $this->latestSuccessfulRun()?->id;
+        $query = Umkm::with(['category', 'clusterAssignments' => $this->assignmentsForRun($runId)])
             ->where('status', 'published')
             ->whereNotNull('latitude')
             ->whereNotNull('longitude');
@@ -82,8 +81,8 @@ class PublicController extends Controller
 
         if ($request->filled('cluster')) {
             $cluster = $request->input('cluster');
-            $query->whereHas('latestClusterAssignment', function ($q) use ($cluster) {
-                $q->where('cluster_label', $cluster);
+            $query->whereHas('clusterAssignments', function ($q) use ($cluster, $runId) {
+                $q->where('cluster_run_id', $runId)->where('cluster_label', $cluster);
             });
         }
 
@@ -110,7 +109,7 @@ class PublicController extends Controller
                 'phone' => $item->public_phone,
                 'photo_url' => $item->photo_path ? asset('storage/' . $item->photo_path) : null,
                 'detail_url' => route('public.detail', $item->slug),
-                'cluster_label' => $item->latestClusterAssignment?->cluster_label,
+                'cluster_label' => $item->clusterAssignments->first()?->cluster_label,
                 'product_type_label' => $item->product_type_label,
                 'market_reach_label' => $item->market_reach_label,
                 'service_type_label' => $item->service_type_label,
@@ -131,7 +130,9 @@ class PublicController extends Controller
      */
     public function list(Request $request): Response
     {
-        $query = Umkm::with(['category', 'latestClusterAssignment', 'primaryPhoto'])->where('status', 'published');
+        $latestRun = $this->latestSuccessfulRun();
+        $runId = $latestRun?->id;
+        $query = Umkm::with(['category', 'clusterAssignments' => $this->assignmentsForRun($runId), 'primaryPhoto'])->where('status', 'published');
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -152,8 +153,8 @@ class PublicController extends Controller
 
         if ($request->filled('cluster')) {
             $cluster = $request->input('cluster');
-            $query->whereHas('latestClusterAssignment', function ($q) use ($cluster) {
-                $q->where('cluster_label', $cluster);
+            $query->whereHas('clusterAssignments', function ($q) use ($cluster, $runId) {
+                $q->where('cluster_run_id', $runId)->where('cluster_label', $cluster);
             });
         }
 
@@ -161,9 +162,6 @@ class PublicController extends Controller
         $categories = BusinessCategory::withCount(['umkms' => function ($q) {
             $q->where('status', 'published');
         }])->get();
-
-        $latestRun = ClusterRun::where('status', 'completed')->latest()->first() 
-            ?? ClusterRun::latest()->first();
 
         $clusters = $latestRun 
             ? $latestRun->assignments()->select('cluster_label')->distinct()->pluck('cluster_label')
@@ -248,7 +246,8 @@ class PublicController extends Controller
      */
     public function detail(Request $request, string $slug): Response
     {
-        $umkm = Umkm::with(['category', 'latestClusterAssignment', 'photos'])
+        $runId = $this->latestSuccessfulRun()?->id;
+        $umkm = Umkm::with(['category', 'clusterAssignments' => $this->assignmentsForRun($runId), 'photos'])
             ->where('slug', $slug)
             ->where('status', 'published')
             ->firstOrFail();
@@ -309,19 +308,28 @@ class PublicController extends Controller
         ];
     }
 
-    private function cluster(Umkm $umkm, bool $short = false): ?array
+    private function latestSuccessfulRun(): ?ClusterRun
     {
-        $label = $umkm->latestClusterAssignment?->cluster_label;
-        if ($label === null) {
-            return null;
-        }
+        return ClusterRun::where('status', 'completed')->latest()->orderByDesc('id')->first();
+    }
 
+    private function assignmentsForRun(?int $runId): \Closure
+    {
+        return fn ($query) => $query->where('cluster_run_id', $runId);
+    }
+
+    private function cluster(Umkm $umkm, bool $short = false): array
+    {
+        $label = $umkm->clusterAssignments->first()?->cluster_label;
         static $colors = null;
         $colors ??= json_decode(file_get_contents(config_path('cluster_colors.json')), true, flags: JSON_THROW_ON_ERROR);
+        if ($label === null || $label === '') {
+            return ['label' => 'Belum dikelompokkan', 'color' => "bg-[{$colors['empty']}]"];
+        }
 
         $hex = preg_match('/^Klaster\s+(\d+)\b/i', $label, $matches)
             ? ($colors['clusters'][$matches[1]] ?? $colors['fallback'])
-            : $colors['clusters']['1'];
+            : $colors['fallback'];
 
         return [
             'label' => $short && str_starts_with($label, 'Klaster') ? explode('(', $label)[0] : $label,

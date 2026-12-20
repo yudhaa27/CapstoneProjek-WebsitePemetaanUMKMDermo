@@ -175,4 +175,65 @@ class KModesParityTest extends TestCase
         $this->assertSame('Lokal, Offline, Milik Sendiri', $traitsBySize[5] ?? null);
         $this->assertSame('Memiliki Legalitas, Online, Kepemilikan lainnya', $traitsBySize[4] ?? null);
     }
+
+    public function test_identical_patterns_fail_without_replacing_previous_assignments(): void
+    {
+        $this->seedUmkmsFromCsv();
+        $service = app(KModesService::class);
+        $previous = $service->runClustering(3, $this->admin->id);
+        $assignments = $previous->assignments()->count();
+        $first = Umkm::firstOrFail();
+        Umkm::query()->update($first->only([
+            'product_type', 'market_reach', 'service_type', 'business_legality', 'ownership_status',
+        ]));
+
+        try {
+            $service->runClustering(3, $this->admin->id);
+            $this->fail('Pola identik harus ditolak.');
+        } catch (\RuntimeException $error) {
+            $this->assertSame(KModesService::INSUFFICIENT_PATTERNS, $error->getMessage());
+        }
+
+        $failed = ClusterRun::latest('id')->firstOrFail();
+        $this->assertSame('failed', $failed->status);
+        $this->assertSame(0, $failed->assignments()->count());
+        $this->assertSame($assignments, $previous->assignments()->count());
+        $this->assertSame('completed', $previous->fresh()->status);
+    }
+
+    public function test_training_is_rejected_while_the_database_lock_is_held(): void
+    {
+        $database = \Illuminate\Support\Facades\DB::connection();
+        if ($database->getDriverName() === 'pgsql') {
+            config(['database.connections.kmodes_lock_test' => $database->getConfig()]);
+            $other = \Illuminate\Support\Facades\DB::connection('kmodes_lock_test');
+            $this->assertTrue($other->selectOne('select pg_try_advisory_lock(174674, 1) as acquired')->acquired);
+            $release = static fn () => \Illuminate\Support\Facades\DB::purge('kmodes_lock_test');
+        } else {
+            $lock = \Illuminate\Support\Facades\Cache::store('database')->lock('kmodes:training', 30);
+            $this->assertTrue($lock->get());
+            $release = static fn () => $lock->release();
+        }
+
+        try {
+            app(KModesService::class)->runClustering(3, $this->admin->id);
+            $this->fail('Proses kedua harus ditolak.');
+        } catch (\RuntimeException $error) {
+            $this->assertSame(KModesService::TRAINING_IN_PROGRESS, $error->getMessage());
+        } finally {
+            $release();
+        }
+
+        $this->assertDatabaseCount('cluster_runs', 0);
+    }
+
+    public function test_fewer_eligible_records_than_k_are_rejected_before_training(): void
+    {
+        $this->seedUmkmsFromCsv();
+        Umkm::query()->update(['market_reach' => ' ']);
+        Umkm::firstOrFail()->update(['market_reach' => 'lokal']);
+
+        $this->expectExceptionMessage(KModesService::INSUFFICIENT_RECORDS);
+        app(KModesService::class)->runClustering(2, $this->admin->id);
+    }
 }

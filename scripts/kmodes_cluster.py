@@ -29,7 +29,9 @@ FEATURE_COLUMNS = [
 ]
 
 def run_kmodes_clustering(input_data):
-    k = int(input_data.get('k', 3))
+    k = input_data.get('k', 3)
+    if type(k) is not int or not 2 <= k <= 10:
+        return {'success': False, 'error': 'Jumlah klaster (k) harus bilangan bulat antara 2 dan 10.'}
     raw_records = input_data.get('data', [])
 
     if not raw_records:
@@ -59,10 +61,6 @@ def run_kmodes_clustering(input_data):
             "skipped_count": skipped_count
         }
 
-    # Sesuaikan k jika jumlah data valid lebih sedikit dari k
-    if total_valid < k:
-        k = max(1, total_valid)
-
     # Susun matriks fitur kategorikal (X)
     X = []
     record_ids = []
@@ -70,6 +68,11 @@ def run_kmodes_clustering(input_data):
         record_ids.append(item.get('id'))
         row = [str(item[col]).strip().lower() for col in FEATURE_COLUMNS]
         X.append(row)
+
+    if total_valid < k:
+        return {'success': False, 'error': 'Jumlah data UMKM valid lebih kecil dari k.'}
+    if len({tuple(row) for row in X}) < k:
+        return {'success': False, 'error': 'Jumlah pola atribut unik lebih kecil dari k.'}
 
     X = np.array(X, dtype=object)
 
@@ -88,8 +91,7 @@ def run_kmodes_clustering(input_data):
         # Bentuk deskripsi centroid dan profil per klaster
         centroid_summaries = {}
         cluster_profiles = []
-        for c_idx in range(k):
-            mode_row = centroids[c_idx]
+        for c_idx, mode_row in enumerate(centroids):
             mode_dict = {
                 FEATURE_COLUMNS[f_idx]: str(mode_row[f_idx])
                 for f_idx in range(len(FEATURE_COLUMNS))
@@ -123,7 +125,7 @@ def run_kmodes_clustering(input_data):
 
         # Bentuk output assignments (tanpa cluster_label; label dibentuk di Laravel)
         assignments = []
-        cluster_counts = {c_idx: 0 for c_idx in range(k)}
+        cluster_counts = {c_idx: 0 for c_idx in range(len(centroids))}
 
         for idx, umkm_id in enumerate(record_ids):
             c_idx = int(cluster_predictions[idx])

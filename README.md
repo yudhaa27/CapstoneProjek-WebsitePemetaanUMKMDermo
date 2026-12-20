@@ -37,7 +37,7 @@ Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan ke
 
 ### PHP dan K-Modes pada Windows
 
-Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipakai server, aktifkan `extension=curl` untuk resolver tautan pendek dan set `variables_order=EGPCS` agar PHP dapat meneruskan lingkungan ke Python. Proses PHP dan Python harus mewarisi `SystemRoot` Windows. Mulai ulang server dan verifikasi cURL dengan `php --ri curl`. Untuk PHP built-in server dengan cURL yang belum aktif di konfigurasi, gunakan `php -d extension=curl -d variables_order=EGPCS -S 127.0.0.1:8000 -t public`.
+Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipakai server, aktifkan `extension=curl` untuk resolver tautan pendek. Di Windows, jalankan PHP dengan `SystemRoot` tersedia pada lingkungan proses. Laravel meneruskan variabel tersebut ke Python meskipun `variables_order=GPCS`. Mulai ulang server dan verifikasi cURL dengan `php --ri curl`. Untuk PHP built-in server dengan cURL yang belum aktif di konfigurasi, gunakan `php -d extension=curl -S 127.0.0.1:8000 -t public`.
 
 ## Deploy setelah cleanup
 

@@ -81,7 +81,7 @@ class AdminClusteringMigrationTest extends TestCase
             ->assertDontSee('private model file location');
     }
 
-    public function test_failed_latest_run_keeps_admin_results_and_map_retains_assignments_per_business(): void
+    public function test_failed_latest_run_keeps_admin_results_and_public_map_uses_only_the_successful_run(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         $category = BusinessCategory::create(['name' => 'Batik', 'slug' => 'qa-batik']);
@@ -127,7 +127,15 @@ class AdminClusteringMigrationTest extends TestCase
         $this->getJson(route('api.map.data'))->assertOk()
             ->assertJsonCount(2, 'data')
             ->assertJsonFragment(['cluster_label' => 'Klaster 1 (Produk - Lokal)'])
-            ->assertJsonFragment(['cluster_label' => 'Klaster 3 (Lama - Lokal)']);
+            ->assertJsonFragment(['id' => $second->id, 'cluster_label' => null])
+            ->assertJsonMissing(['cluster_label' => 'Klaster 3 (Lama - Lokal)']);
+
+        $this->getJson(route('api.map.data', ['cluster' => 'Klaster 3 (Lama - Lokal)']))
+            ->assertOk()->assertJsonCount(0, 'data');
+        $this->get(route('public.list'), $this->inertiaHeaders())
+            ->assertOk()->assertJsonFragment(['label' => 'Belum dikelompokkan']);
+        $this->get(route('public.detail', $second->slug), $this->inertiaHeaders())
+            ->assertOk()->assertJsonPath('props.business.cluster.label', 'Belum dikelompokkan');
     }
 
     public function test_empty_failed_running_and_completed_without_assignments_keep_their_actual_status(): void

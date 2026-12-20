@@ -7,10 +7,13 @@ use App\Models\ClusterRun;
 use App\Models\Umkm;
 use App\Models\User;
 use App\Services\KModesService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class UmkmClusteringAttributesTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected User $admin;
     protected BusinessCategory $category;
 
@@ -18,13 +21,14 @@ class UmkmClusteringAttributesTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::first() ?? User::factory()->create([
+        $this->admin = User::factory()->create([
+            'role' => 'admin',
             'email' => 'admin@dermo.test',
             'name' => 'Admin Dermo',
             'password' => bcrypt('password'),
         ]);
 
-        $this->category = BusinessCategory::first() ?? BusinessCategory::create([
+        $this->category = BusinessCategory::create([
             'name' => 'Kuliner',
             'slug' => 'kuliner',
         ]);
@@ -153,12 +157,19 @@ class UmkmClusteringAttributesTest extends TestCase
     }
 
     /**
-     * Test 5: Data UMKM lama tetap dapat diakses di detail publik dan admin
+     * Test 5: Data UMKM lama (tanpa atribut clustering) tetap dapat diakses di detail publik dan admin
      */
     public function test_existing_umkms_remain_accessible(): void
     {
-        $umkm = Umkm::first();
-        $this->assertNotNull($umkm);
+        $umkm = Umkm::create([
+            'category_id' => $this->category->id,
+            'name' => 'UMKM Lama Dermo',
+            'slug' => 'umkm-lama-dermo',
+            'address' => 'Jl. Dermo Lama No. 1',
+            'business_scale' => 'mikro',
+            'sales_channel' => 'offline',
+            'status' => 'published',
+        ]);
 
         // Akses admin show
         $adminShow = $this->actingAs($this->admin)->get(route('admin.umkm.show', $umkm->id));
@@ -176,6 +187,76 @@ class UmkmClusteringAttributesTest extends TestCase
      */
     public function test_kmodes_clustering_processes_attributes_and_saves_results(): void
     {
+        $dataset = [
+            // Kelompok 1: Makanan lokal offline legal milik sendiri
+            [
+                'name' => 'Warung Dermo 1',
+                'slug' => 'warung-dermo-1',
+                'product_type' => 'makanan',
+                'market_reach' => 'lokal',
+                'service_type' => 'offline',
+                'business_legality' => 'memiliki_legalitas',
+                'ownership_status' => 'milik_sendiri',
+            ],
+            [
+                'name' => 'Warung Dermo 2',
+                'slug' => 'warung-dermo-2',
+                'product_type' => 'makanan',
+                'market_reach' => 'lokal',
+                'service_type' => 'offline',
+                'business_legality' => 'memiliki_legalitas',
+                'ownership_status' => 'milik_sendiri',
+            ],
+            // Kelompok 2: Kerajinan regional online belum legal sewa
+            [
+                'name' => 'Kerajinan Dermo 1',
+                'slug' => 'kerajinan-dermo-1',
+                'product_type' => 'kerajinan',
+                'market_reach' => 'regional',
+                'service_type' => 'online',
+                'business_legality' => 'belum_memiliki_legalitas',
+                'ownership_status' => 'sewa',
+            ],
+            [
+                'name' => 'Kerajinan Dermo 2',
+                'slug' => 'kerajinan-dermo-2',
+                'product_type' => 'kerajinan',
+                'market_reach' => 'regional',
+                'service_type' => 'online',
+                'business_legality' => 'belum_memiliki_legalitas',
+                'ownership_status' => 'sewa',
+            ],
+            // Kelompok 3: Pakaian nasional offline+online legal milik sendiri
+            [
+                'name' => 'Batik Dermo 1',
+                'slug' => 'batik-dermo-1',
+                'product_type' => 'pakaian',
+                'market_reach' => 'nasional',
+                'service_type' => 'offline_dan_online',
+                'business_legality' => 'memiliki_legalitas',
+                'ownership_status' => 'milik_sendiri',
+            ],
+            [
+                'name' => 'Batik Dermo 2',
+                'slug' => 'batik-dermo-2',
+                'product_type' => 'pakaian',
+                'market_reach' => 'nasional',
+                'service_type' => 'offline_dan_online',
+                'business_legality' => 'memiliki_legalitas',
+                'ownership_status' => 'milik_sendiri',
+            ],
+        ];
+
+        foreach ($dataset as $item) {
+            Umkm::create(array_merge($item, [
+                'category_id' => $this->category->id,
+                'address' => 'Jl. Dermo',
+                'business_scale' => 'mikro',
+                'sales_channel' => 'offline',
+                'status' => 'published',
+            ]));
+        }
+
         $service = app(KModesService::class);
         $run = $service->runClustering(3, $this->admin->id);
 
@@ -183,10 +264,12 @@ class UmkmClusteringAttributesTest extends TestCase
         $this->assertEquals('completed', $run->status);
         $this->assertEquals('k-modes', $run->algorithm);
         $this->assertGreaterThan(0, $run->assignments->count());
+        $this->assertCount(count($dataset), $run->assignments);
 
-        // Verifikasi setiap assignment memiliki cluster_label yang valid
+        // Verifikasi setiap assignment memiliki cluster_label format baru ("Klaster N (...)")
         foreach ($run->assignments as $assignment) {
             $this->assertNotEmpty($assignment->cluster_label);
+            $this->assertMatchesRegularExpression('/^Klaster \d+ \(.+\)$/', $assignment->cluster_label);
             $this->assertNotNull($assignment->umkm);
             $this->assertTrue($assignment->umkm->hasCompleteClusteringAttributes());
         }

@@ -1,6 +1,13 @@
+import clusterColors from '../../../config/cluster_colors.json';
+
+// Tailwind classes used by PublicController::cluster():
+// bg-[#1E5AA8] bg-[#0B2A4A] bg-[#047857] bg-[#6D28D9] bg-[#BE123C] bg-[#935416]
+
 export function getClusterTheme(label) {
-    if (!label) return { bg: '#526174', tag: 'C0' };
+    if (!label) return { bg: clusterColors.empty, tag: 'C0' };
     const number = /^Klaster\s+(\d+)\b/i.exec(label)?.[1];
-    const colors = { 1: '#1E5AA8', 2: '#0B2A4A', 3: '#047857' };
-    return { bg: colors[number] ?? '#935416', tag: number ? `C${number}` : 'CK' };
+    return {
+        bg: clusterColors.clusters[number] ?? clusterColors.fallback,
+        tag: number ? `C${number}` : 'CK',
+    };
 }

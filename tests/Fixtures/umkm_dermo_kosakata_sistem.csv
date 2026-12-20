@@ -1,0 +1,21 @@
+id_umkm,nama_umkm,jenis_produk,jangkauan_pemasaran,jenis_pelayanan,legalitas_usaha,status_kepemilikan
+UMKM-001,Dapur Mbak Rani,makanan,lokal,offline,belum_memiliki_legalitas,milik_sendiri
+UMKM-002,Kue Tradisional Bu Sari,makanan,lokal,offline,belum_memiliki_legalitas,milik_sendiri
+UMKM-003,Warung Sembako Barokah,lainnya,lokal,offline,belum_memiliki_legalitas,milik_sendiri
+UMKM-004,Camilan Renyah Dermo,makanan,lokal,offline_dan_online,belum_memiliki_legalitas,milik_sendiri
+UMKM-005,Butik Nusa Fashion,pakaian,lokal,offline,memiliki_legalitas,milik_sendiri
+UMKM-006,Jasa Jahit Melati,lainnya,lokal,offline,belum_memiliki_legalitas,milik_sendiri
+UMKM-007,Bakso Berkah Mandiri,makanan,regional,offline_dan_online,memiliki_legalitas,milik_sendiri
+UMKM-008,Kerajinan Anyam Lestari,kerajinan,regional,offline_dan_online,memiliki_legalitas,milik_sendiri
+UMKM-009,Mode Kita Dermo,pakaian,regional,offline_dan_online,memiliki_legalitas,milik_sendiri
+UMKM-010,Aneka Rasa Bu Dina,makanan,regional,offline_dan_online,memiliki_legalitas,milik_sendiri
+UMKM-011,Toko Sembako Makmur,lainnya,regional,offline,memiliki_legalitas,milik_sendiri
+UMKM-012,Kriya Bambu Dermo,kerajinan,regional,online,memiliki_legalitas,milik_sendiri
+UMKM-013,Servis Elektronik Jaya,lainnya,regional,offline_dan_online,memiliki_legalitas,milik_sendiri
+UMKM-014,Frozen Food Nirmala,makanan,nasional,online,memiliki_legalitas,milik_sendiri
+UMKM-015,Batik Arunika,kerajinan,regional,online,memiliki_legalitas,lainnya
+UMKM-016,Dermo Trend Collection,pakaian,nasional,online,memiliki_legalitas,lainnya
+UMKM-017,Sambal Rumahan Bu Wati,makanan,nasional,offline_dan_online,memiliki_legalitas,lainnya
+UMKM-018,Aksesoris Anyam Laras,kerajinan,regional,online,memiliki_legalitas,lainnya
+UMKM-019,Busana Nirmala,pakaian,nasional,online,memiliki_legalitas,milik_sendiri
+UMKM-020,Olahan Singkong Rasa Desa,makanan,regional,offline_dan_online,memiliki_legalitas,lainnya

@@ -312,14 +312,20 @@ class PublicController extends Controller
     private function cluster(Umkm $umkm, bool $short = false): ?array
     {
         $label = $umkm->latestClusterAssignment?->cluster_label;
+        if ($label === null) {
+            return null;
+        }
 
-        return $label === null ? null : [
+        static $colors = null;
+        $colors ??= json_decode(file_get_contents(config_path('cluster_colors.json')), true, flags: JSON_THROW_ON_ERROR);
+
+        $hex = preg_match('/^Klaster\s+(\d+)\b/i', $label, $matches)
+            ? ($colors['clusters'][$matches[1]] ?? $colors['fallback'])
+            : $colors['clusters']['1'];
+
+        return [
             'label' => $short && str_starts_with($label, 'Klaster') ? explode('(', $label)[0] : $label,
-            'color' => match (true) {
-                str_contains($label, 'Klaster 2') => 'bg-[#0B2A4A]',
-                str_contains($label, 'Klaster 3') => 'bg-[#059669]',
-                default => 'bg-[#1E5AA8]',
-            },
+            'color' => "bg-[{$hex}]",
         ];
     }
 

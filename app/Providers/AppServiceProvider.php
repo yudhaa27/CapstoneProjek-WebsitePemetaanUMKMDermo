@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\Photos\CloudinaryPhotoStorage;
+use App\Services\Photos\LocalPhotoStorage;
+use App\Services\Photos\PhotoStorage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use RuntimeException;
@@ -13,7 +16,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(PhotoStorage::class, fn () => match (config('umkm_photos.provider')) {
+            'local' => new LocalPhotoStorage,
+            'cloudinary' => CloudinaryPhotoStorage::configured(),
+            default => throw new RuntimeException('Tentukan UMKM_PHOTO_PROVIDER yang valid.'),
+        });
     }
 
     /**

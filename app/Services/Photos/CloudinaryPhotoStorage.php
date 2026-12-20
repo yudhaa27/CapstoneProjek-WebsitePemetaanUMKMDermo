@@ -2,16 +2,19 @@
 
 namespace App\Services\Photos;
 
+use Cloudinary\Api\Admin\AdminApi;
+use Cloudinary\Api\Exception\NotFound;
 use Cloudinary\Api\Upload\UploadApi;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
 
 final class CloudinaryPhotoStorage implements PhotoStorage
 {
-    public function __construct(private UploadApi $api, private string $cloudName) {}
+    public function __construct(private UploadApi $api, private string $cloudName, private ?AdminApi $admin = null) {}
 
     public static function configured(): self
     {
@@ -23,10 +26,55 @@ final class CloudinaryPhotoStorage implements PhotoStorage
             throw new RuntimeException('Konfigurasi Cloudinary belum valid.');
         }
 
-        return new self(new UploadApi([
+        $options = [
             'cloud' => $cloud,
             'api' => ['timeout' => $timeout, 'upload_timeout' => $timeout, 'connection_timeout' => min(5, $timeout)],
-        ]), $cloud['cloud_name']);
+        ];
+
+        return new self(new UploadApi($options), $cloud['cloud_name'], new AdminApi($options));
+    }
+
+    public function migrateLocalFile(string $file, string $id, string $owner): array
+    {
+        try {
+            try {
+                $this->migrationAsset($id);
+            } catch (NotFound) {
+                $this->api->upload($file, [
+                    'public_id' => $id,
+                    'resource_type' => 'image',
+                    'overwrite' => false,
+                    'context' => ['dermora_migration' => $owner],
+                ]);
+            }
+
+            $asset = $this->migrationAsset($id);
+            $url = $asset['secure_url'] ?? null;
+            $marker = $asset['context']['custom']['dermora_migration'] ?? null;
+            if (($asset['public_id'] ?? null) !== $id || ! is_string($marker) || ! hash_equals($owner, $marker)
+                || ! is_string($url) || ! filter_var($url, FILTER_VALIDATE_URL)
+                || ! str_starts_with($url, "https://res.cloudinary.com/{$this->cloudName}/image/upload/")
+                || ! str_contains(parse_url($url, PHP_URL_PATH) ?? '', "/$id.")) {
+                throw new RuntimeException('Asset ownership or URL could not be verified.');
+            }
+
+            $response = Http::withoutRedirecting()->connectTimeout(5)->timeout(15)->head($url);
+            if (! $response->ok() || ! str_starts_with(strtolower($response->header('Content-Type') ?? ''), 'image/')) {
+                throw new RuntimeException('Image delivery could not be verified.');
+            }
+        } catch (Throwable $error) {
+            Log::warning('Cloudinary migration asset requires reconciliation.', [
+                'public_id' => $id, 'error' => $error::class,
+            ]);
+            throw new RuntimeException("Migrasi Cloudinary gagal. Periksa aset $id.");
+        }
+
+        return ['storage_provider' => 'cloudinary', 'path' => null, 'public_id' => $id, 'secure_url' => $url];
+    }
+
+    private function migrationAsset(string $id): \Cloudinary\Api\ApiResponse
+    {
+        return $this->admin->asset($id, ['resource_type' => 'image', 'type' => 'upload', 'context' => true]);
     }
 
     public function upload(UploadedFile $file): array

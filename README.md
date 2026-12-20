@@ -43,6 +43,12 @@ Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipa
 
 ### Fondasi penyimpanan foto UMKM
 
+Periksa foto lama dengan `php artisan umkm:photos-migrate-cloudinary`. Dry-run membaca database dan memeriksa file gambar lokal. Untuk eksekusi setelah backup diverifikasi, gunakan `php artisan umkm:photos-migrate-cloudinary --execute` dengan kredensial yang dapat mengunggah dan membaca metadata aset. Gunakan satu proses, pertahankan `APP_KEY` selama retry, dan hentikan perubahan foto sampai migrasi selesai. Foto lama diproses independen. Exit code gagal berarti sebagian foto mungkin sudah berhasil dimigrasi.
+
+Cadangkan `storage/app/private/cloudinary-photo-migration.jsonl` bersama file lokal. Jurnal mencatat niat sebelum upload dan mungkin berisi percobaan tanpa commit. Setelah timeout atau rollback transaksi, jalankan ulang command. Public ID ditentukan dari baris, path, dan hash file. Aset dengan ID yang sama hanya digunakan kembali setelah Admin API mengonfirmasi penanda kepemilikan dan URL gambar lolos verifikasi HTTPS. Jika isi file atau kunci aplikasi berubah, periksa public ID lama di jurnal. Hapus aset yatim secara terpisah hanya setelah penanda kepemilikan cocok dan database tidak lagi mereferensikannya.
+
+Untuk rollback metadata, hentikan perubahan foto dan cocokkan setiap baris `cloudinary` dengan `photo_id`, `umkm_id`, dan `public_id` dalam jurnal. Verifikasi SHA-256 file lokal. Untuk setiap pasangan yang cocok, kunci UMKM lalu foto dalam satu transaksi. Pastikan status foto utama masih cocok atau tinjau perubahan sejak migrasi. Set `storage_provider=local`, pulihkan `path`, kosongkan `public_id` dan `secure_url`, lalu set `umkms.photo_path` ke path foto utama jika foto yang dipulihkan menjadi utama. Pertahankan `sort_order` dan foto lain. Jalankan audit dan periksa galeri sebelum memutuskan penghapusan aset cloud.
+
 Pada Phase 2D, `UmkmPhotoManager` memakai `UMKM_PHOTO_PROVIDER` untuk unggahan baru. URL dan penghapusan memakai provider pada setiap baris. Mengganti konfigurasi ke lokal tetap memerlukan kredensial Cloudinary untuk menghapus foto cloud lama. Jika foto utama berada di Cloudinary, `umkms.photo_path` bernilai null dan URL foto utama berasal dari relasi `umkm_photos`.
 
 - Development menggunakan `UMKM_PHOTO_PROVIDER=local`. Untuk adapter production, tetapkan `UMKM_PHOTO_PROVIDER=cloudinary`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` di lingkungan server dan `CLOUDINARY_TIMEOUT=30` (1–120 detik). Simpan kredensial di luar Git dan variabel Vite.

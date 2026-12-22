@@ -1,0 +1,15 @@
+[global]
+daemonize = no
+error_log = /proc/self/fd/2
+
+[www]
+listen = 127.0.0.1:9000
+clear_env = no
+pm = ondemand
+pm.max_children = 2
+pm.process_idle_timeout = 15s
+pm.max_requests = 200
+request_terminate_timeout = @FPM_TIMEOUT@s
+catch_workers_output = yes
+decorate_workers_output = no
+security.limit_extensions = .php

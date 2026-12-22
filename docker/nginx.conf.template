@@ -1,0 +1,48 @@
+worker_processes 1;
+pid @RUNTIME_DIR@/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 512;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log /dev/stdout;
+    server_tokens off;
+    sendfile on;
+    client_body_temp_path @RUNTIME_DIR@/client_body;
+    fastcgi_temp_path @RUNTIME_DIR@/fastcgi;
+    proxy_temp_path @RUNTIME_DIR@/proxy;
+    uwsgi_temp_path @RUNTIME_DIR@/uwsgi;
+    scgi_temp_path @RUNTIME_DIR@/scgi;
+
+    server {
+        listen 0.0.0.0:@PORT@;
+        server_name _;
+        root /app/public;
+        index index.php;
+        client_max_body_size 16m;
+
+        location / {
+            try_files $uri $uri/ /index.php?$query_string;
+        }
+
+        location = /index.php {
+            include /etc/nginx/fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /app/public/index.php;
+            fastcgi_param HTTP_PROXY "";
+            fastcgi_pass 127.0.0.1:9000;
+            fastcgi_read_timeout @NGINX_TIMEOUT@s;
+        }
+
+        location ~* \.php(?:/|$) {
+            return 404;
+        }
+
+        location ~ /\. {
+            return 404;
+        }
+    }
+}

@@ -1,0 +1,43 @@
+# For legacy services already using Railway Config as Code.
+# For new services, apply the matching Dashboard settings documented in README.md.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/up"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+preDeployCommand = [
+  '''
+php -r '
+$sha = getenv("RAILWAY_GIT_COMMIT_SHA");
+$approval = getenv("DERMORA_MIGRATION_APPROVED_SHA");
+if (!$sha || !$approval || !hash_equals($sha, $approval)) {
+    fwrite(STDERR, "Migration blocked. Verify the backup and approve this commit SHA.\n");
+    exit(1);
+}
+try {
+    require "vendor/autoload.php";
+    $app = require "bootstrap/app.php";
+    $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    $db = $app->make("db")->connection();
+    $host = getenv("DERMORA_EXPECTED_DB_HOST");
+    $name = getenv("DERMORA_EXPECTED_DB_NAME");
+    if (!$host || !$name || !str_ends_with($host, ".railway.internal")
+        || $db->getDriverName() !== "pgsql" || $db->getConfig("host") !== $host
+        || $db->getConfig("database") !== $name
+        || !in_array($db->getConfig("sslmode"), ["require", "verify-ca", "verify-full"], true)
+        || $db->selectOne("select current_database() as name")->name !== $name) {
+        throw new RuntimeException("Database target mismatch.");
+    }
+} catch (Throwable) {
+    fwrite(STDERR, "Migration blocked. Verify the private PostgreSQL target and TLS configuration.\n");
+    exit(1);
+}
+passthru("php artisan migrate --force", $status);
+exit($status);
+'
+''',
+]

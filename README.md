@@ -95,17 +95,32 @@ Atur variabel pada layanan Laravel. Simpan `APP_KEY` unik dan stabil di Railway,
 | `APP_KEY` | Hasil `php artisan key:generate --show` dari terminal tepercaya |
 | `APP_URL` | Origin publik HTTPS DERMORA |
 | `ASSET_URL` | Kosongkan jika aset dilayani dari origin aplikasi |
+| `PORT` | Gunakan nilai yang diinjeksi Railway. Jika target port ditetapkan manual, samakan nilainya dengan port Nginx. |
 | `TRUSTED_PROXIES` | IP/CIDR ingress yang sudah diverifikasi. Gunakan `*` hanya jika layanan hanya dapat diakses melalui ingress tepercaya yang menimpa `X-Forwarded-Proto`. |
 | `DB_CONNECTION`, `DB_URL` | `pgsql` dan referensi `${{Postgres.DATABASE_URL}}`. Sesuaikan `Postgres` dengan nama layanan database. |
 | `DB_SSLMODE` | `require` |
+| `DERMORA_EXPECTED_DB_HOST`, `DERMORA_EXPECTED_DB_NAME` | Host privat `*.railway.internal` dan nama database tujuan yang sudah diverifikasi. Isi secara independen dari `DB_URL`. |
+| `DERMORA_MIGRATION_APPROVED_SHA` | SHA commit yang sama dengan `RAILWAY_GIT_COMMIT_SHA`, setelah backup dan restore uji untuk rilis tersebut terverifikasi. |
 | `SESSION_DRIVER`, `CACHE_STORE` | `database`. Biarkan `SESSION_DOMAIN` kosong untuk cookie host-only. |
 | `LOG_LEVEL` | `warning` |
+| `LOG_CHANNEL` | `stderr`, sudah menjadi default image |
+| `KMODES_PYTHON`, `KMODES_TIMEOUT` | `/opt/venv/bin/python` dan `60`, sudah menjadi default image |
+| `UMKM_PHOTO_PROVIDER` | `cloudinary` |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_TIMEOUT` | Key Media Library User dengan role folder Manager hanya pada `dermora/umkm`. Timeout awal 30 detik. |
 
 Laravel membaca `DB_URL` melalui konfigurasi PostgreSQL. Gunakan referensi database privat. Cookie sesi production memakai Secure, HttpOnly, SameSite=Lax, dan payload sesi terenkripsi. Hanya header skema dari proxy tepercaya yang dipakai. Header host dan alamat klien dari proxy tidak dipercaya. Sampai IP klien diverifikasi di staging, beberapa pengunjung dapat berbagi kuota login per IP ingress.
 
 Setelah tabel pengguna tersedia, jalankan `php artisan admin:provision` dari terminal interaktif yang terhubung ke layanan. Kata sandi diminta secara tersembunyi dan akun yang sudah ada tidak ditimpa. Jangan gunakan seeder lokal di production.
 
-Bangun ulang aset dan segarkan cache konfigurasi, route, serta view dengan `php artisan optimize:clear` pada lingkungan yang dituju. Entri konfigurasi lama untuk memilih renderer dapat dihapus dari konfigurasi deployment. Jika perlu memulihkan versi sebelum cleanup, rilis ulang kode dan aset dari checkpoint Git `checkpoint/pre-full-react-cleanup`.
+### Deployment dan pemulihan Railway
+
+1. Buat layanan aplikasi dan PostgreSQL 16 terpisah dalam project dan environment yang sama. Pakai template PostgreSQL yang mendukung TLS, biarkan akses database tetap privat, lalu periksa bahwa `DB_URL` mengarah ke host privat. `DB_SSLMODE=require` mewajibkan enkripsi. Gunakan `verify-full` jika sertifikat server, CA, dan nama host sudah dapat diverifikasi. Aktifkan domain HTTPS hanya pada layanan aplikasi.
+2. Untuk layanan legacy yang sudah memakai Config as Code, [railway.toml](railway.toml) menetapkan Dockerfile, health check `/up`, batas tunggu kesiapan startup 300 detik, dan restart On Failure maksimal tiga kali. Menurut [dokumentasi Railway](https://docs.railway.com/config-as-code), dukungan legacy berakhir 1 Januari 2027 dan layanan baru tidak dapat mengaktifkannya. Untuk layanan baru, salin pengaturan tersebut ke Dashboard, termasuk perintah dalam `preDeployCommand`. Railway dapat mendeteksi Dockerfile di root. Biarkan Start Command bawaan agar entrypoint image tetap dipakai. Validasi sumber pengaturan pada detail deployment.
+3. Jeda deploy otomatis dan penulisan selama pengambilan backup jika dibutuhkan. Gunakan koneksi privat atau tunnel SSH terotorisasi, lalu buat dump PostgreSQL custom dengan `pg_dump --format=custom --file=<backup.dump>` memakai konfigurasi koneksi privat. Simpan di luar repositori bersama manifest SHA-256, file foto lokal, jurnal migrasi foto, dan daftar aset Cloudinary yang direferensikan. Verifikasi dengan `pg_restore --exit-on-error --single-transaction --dbname=<database-uji> <backup.dump>` pada database terpisah, lalu cocokkan jumlah data, referensi foto, dan hasil `php artisan migrate:status`. Uji migration di salinan tersebut. Cadangkan file lokal di luar container. Volume PostgreSQL Free bisa memakai satu-satunya slot volume, sehingga fallback unggahan lokal memerlukan storage persisten yang tersedia terlebih dahulu.
+4. Verifikasi host dan nama database target, kemudian set SHA persetujuan untuk rilis yang ditinjau. Pre-deploy memeriksa SHA, koneksi PostgreSQL privat, nama database, dan mode SSL sebelum menjalankan `php artisan migrate --force`. Tahap ini berjalan dalam jaringan privat dan gagal tertutup jika pemeriksaan gagal. Jalankan deploy dari sumber Git yang menyediakan `RAILWAY_GIT_COMMIT_SHA`. Ulangi verifikasi backup sebelum redeploy, termasuk untuk SHA yang sama. Entrypoint Docker dan Compose lokal tidak menjalankan migration otomatis.
+5. Setelah `/up` lulus, periksa aplikasi di domain HTTPS, cookie sesi, pengalihan URL, akses PostgreSQL, dan foto existing. `/up` mengukur kesiapan boot aplikasi. Lakukan pemeriksaan database dan Cloudinary secara terpisah. Gunakan terminal interaktif layanan untuk provisioning yang dijelaskan di atas.
+6. Untuk rollback aplikasi, pilih deployment sehat sebelumnya melalui Railway setelah memastikan image lama kompatibel dengan schema dan metadata foto saat ini. Pertahankan `APP_KEY` dan kredensial storage. Jika schema tidak kompatibel, hentikan penulisan dan uji pemulihan backup pada database terpisah sebelum memindahkan koneksi. Rollback aplikasi tidak memulihkan PostgreSQL atau aset Cloudinary secara otomatis. Jangan jalankan rollback schema foto dengan metadata Cloudinary yang masih aktif.
+7. Pantau RAM puncak, CPU, restart/OOM, status health check, log PHP/Nginx, egress, dan volume PostgreSQL. Peak lokal sekitar 153 MiB pada fixture K-Modes 20 UMKM belum mewakili beban production. Free saat ini menyediakan satu project, hingga tiga layanan dengan batas 1 vCPU dan 0,5 GB RAM per layanan, satu volume 0,5 GB, dan kredit pemakaian US$5/bulan. Layanan dapat sleep saat idle. Pantau pemakaian dan cold start di staging. [Railway Free](https://docs.railway.com/pricing/free-plan)
 
 ## Pengujian dan status
 

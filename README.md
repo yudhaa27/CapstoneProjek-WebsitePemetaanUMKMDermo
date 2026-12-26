@@ -130,6 +130,23 @@ Setelah tabel pengguna tersedia, jalankan `php artisan admin:provision` dari ter
 
 ## Pengujian dan status
 
+### Benchmark K-Modes di Docker
+
+Phase 4B memakai image terkunci, PostgreSQL testing terpisah, 512 MiB RAM, 1 vCPU, dan dua worker PHP-FPM. Fixture sintetis deterministik memilih nilai dari lima daftar kategori aplikasi melalui hash indeks baris dan nama atribut. Setiap skenario memakai container aplikasi baru agar `memory.peak` dari cgroup tidak terbawa.
+
+| UMKM | k | Clustering (detik) | CPU cgroup (detik) | Peak RAM (MiB) | Cost | Distribusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| 20 | 3 | 5,29 | 6,67 | 150,9 | 41 | 11/5/4 |
+| 100 | 3 | 2,92 | 3,43 | 151,3 | 236 | 55/27/18 |
+| 250 | 3 | 5,83 | 6,07 | 149,9 | 582 | 126/79/45 |
+| 500 | 3 | 5,27 | 5,29 | 149,8 | 1.183 | 248/147/105 |
+| 1.000 | 3 | 9,40 | 9,49 | 157,2 | 2.416 | 488/300/212 |
+| 1.000 | 5 + HTTP | 21,19 | 22,29 | 171,6 | 2.064 | 331/236/172/148/113 |
+
+Semua skenario menghasilkan satu assignment per UMKM, exit 0, `/up` HTTP 200, nol OOM, dan nol restart. Pada skenario bersamaan, masing-masing 12 request katalog dan API peta berhasil. Median dan p95 nearest-rank katalog adalah 0,32 dan 1,40 detik, sedangkan API peta 1,05 dan 1,70 detik. Peak tertinggi jauh di bawah ambang 450 MiB. Peta lebih lambat daripada katalog dalam beban ini. Sampel lokal ini belum menetapkan batas kapasitas production atau penyebab perbedaan latensi.
+
+Log awal mencatat satu entri ERROR pada masing-masing skenario 100 dan 1.000 UMKM k=3. Penyebabnya belum teridentifikasi. Pengulangan terarah pada 1.000 UMKM k=3 menghasilkan cost dan distribusi yang sama, 6,19 detik, peak 157,6 MiB, serta nol entri ERROR. Database dan container benchmark dibersihkan setelah selesai.
+
 Jalankan `npm run build` dan `php artisan test` dengan koneksi khusus PostgreSQL pengujian dan Python yang tersedia. Siapkan schema di database uji dengan `php artisan migrate` dan isi fixture sintetis, termasuk admin, kategori, dan minimal tiga UMKM dengan lima atribut clustering lengkap. Sebagian tes memakai SQLite in-memory, sedangkan tes integrasi K-Modes memakai database uji yang dikonfigurasi. Tes upload memakai disk palsu. Untuk smoke test browser, gunakan database dan direktori foto sementara.
 
 ## Deploy galeri foto UMKM

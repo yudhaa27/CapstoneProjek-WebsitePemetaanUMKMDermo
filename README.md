@@ -99,7 +99,7 @@ Atur variabel pada layanan Laravel. Simpan `APP_KEY` unik dan stabil di Railway,
 | --- | --- |
 | `APP_ENV`, `APP_DEBUG` | `production`, `false` |
 | `APP_KEY` | Hasil `php artisan key:generate --show` dari terminal tepercaya |
-| `APP_URL` | Origin publik HTTPS DERMORA |
+| `APP_URL` | Origin HTTPS DERMORA untuk environment tersebut. Pakai origin HTTPS terpisah untuk staging. |
 | `ASSET_URL` | Kosongkan jika aset dilayani dari origin aplikasi |
 | `PORT` | Gunakan nilai yang diinjeksi Railway. Jika target port ditetapkan manual, samakan nilainya dengan port Nginx. |
 | `TRUSTED_PROXIES` | IP/CIDR ingress yang sudah diverifikasi. Gunakan `*` hanya jika layanan hanya dapat diakses melalui ingress tepercaya yang menimpa `X-Forwarded-Proto`. |
@@ -113,6 +113,13 @@ Atur variabel pada layanan Laravel. Simpan `APP_KEY` unik dan stabil di Railway,
 | `KMODES_PYTHON`, `KMODES_TIMEOUT` | `/opt/venv/bin/python` dan `60`, sudah menjadi default image |
 | `UMKM_PHOTO_PROVIDER` | `cloudinary` |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_TIMEOUT` | Key Media Library User dengan role folder Manager hanya pada `dermora/umkm`. Timeout awal 30 detik. |
+
+Kelompokkan variabel Railway sebagai berikut.
+
+- **Wajib untuk deployment Git** — `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY`, `DB_CONNECTION`, `DB_URL`, `DB_SSLMODE`, `DERMORA_EXPECTED_DB_HOST`, `DERMORA_EXPECTED_DB_NAME`, dan `DERMORA_MIGRATION_APPROVED_SHA`. Isi `TRUSTED_PROXIES` hanya dengan ingress yang telah diverifikasi saat pengujian HTTPS.
+- **Rahasia** — `APP_KEY`, URL database yang sudah di-resolve, dan kredensial Cloudinary. Simpan melalui Railway. Aktifkan `UMKM_PHOTO_PROVIDER=cloudinary` dan isi ketiga variabel Cloudinary saat pengujian Cloudinary berizin. Untuk smoke privat awal gunakan provider lokal dan fixture.
+- **Referensi layanan dan platform** — `DB_URL` mengambil referensi database privat pada environment yang sama. `RAILWAY_GIT_COMMIT_SHA` dan `PORT` berasal dari Railway. Cocokkan SHA sebelum mengizinkan migration dan cocokkan target port dengan listener Nginx. Deployment image langsung tidak dijadikan jalur migrasi karena guard memerlukan SHA sumber Git.
+- **Opsional atau memiliki default** — `ASSET_URL`, `SESSION_DOMAIN`, `SESSION_DRIVER`, `CACHE_STORE`, `LOG_CHANNEL`, `LOG_LEVEL`, `KMODES_PYTHON`, `KMODES_TIMEOUT`, dan `CLOUDINARY_TIMEOUT`. Pertahankan path interpreter yang dibangun image dan biarkan `SESSION_DOMAIN` kosong untuk cookie host-only.
 
 Laravel membaca `DB_URL` melalui konfigurasi PostgreSQL. Gunakan referensi database privat. Cookie sesi production memakai Secure, HttpOnly, SameSite=Lax, dan payload sesi terenkripsi. Hanya header skema dari proxy tepercaya yang dipakai. Header host dan alamat klien dari proxy tidak dipercaya. Sampai IP klien diverifikasi di staging, beberapa pengunjung dapat berbagi kuota login per IP ingress.
 
@@ -129,6 +136,14 @@ Setelah tabel pengguna tersedia, jalankan `php artisan admin:provision` dari ter
 7. Pantau RAM puncak, CPU, restart/OOM, status health check, log PHP/Nginx, egress, dan volume PostgreSQL. Peak lokal sekitar 153 MiB pada fixture K-Modes 20 UMKM belum mewakili beban production. Free saat ini menyediakan satu project, hingga tiga layanan dengan batas 1 vCPU dan 0,5 GB RAM per layanan, satu volume 0,5 GB, dan kredit pemakaian US$5/bulan. Layanan dapat sleep saat idle. Pantau pemakaian dan cold start di staging. [Railway Free](https://docs.railway.com/pricing/free-plan)
 
 ## Pengujian dan status
+
+### Kandidat dan gate rilis
+
+- Kandidat sumber Phase 5C adalah `246c0a4`. Perubahan setelah commit runtime `73938fe` hingga kandidat tersebut hanya dokumentasi. Image uji `dermora:phase4c5-candidate` memiliki digest lokal `sha256:88a5e5d11084dd836b73071846654aaa842a0e2a29c74c1e2fe57093bd94477c`. Cocokkan ulang SHA sumber dan digest hasil build Railway sebelum promosi karena tag base image dapat berubah.
+- Mulai dengan environment privat baru, PostgreSQL terpisah, data sintetis, dan tanpa domain publik atau TCP proxy database. Nginx mendengarkan IPv4 pada `PORT`; pastikan jaringan privat mendukung IPv4 atau gunakan terminal layanan dan loopback untuk pemeriksaan awal. Uji `/up`, akses database, aset Vite, login, CSRF, katalog, profil, peta, dan parity. Gunakan akses HTTPS terbatas untuk memeriksa proxy dan cookie. Jalankan transfer data setelah mendapat otorisasi terpisah. [Railway private domains](https://docs.railway.com/networking/domains/working-with-domains)
+- Batasi Laravel ke 512 MiB dan dua worker PHP-FPM. Pantau penggunaan aplikasi serta PostgreSQL, OOM/restart, cold start, ruang volume, egress, dan kredit. Periksa kuota aktual sebelum staging dan pertahankan opsi rollback ke deployment sehat yang kompatibel.
+- Sebelum rilis publik, verifikasi jalur XML tak tepercaya pada libxml2/Expat, jalur konversi karakter glibc, serta opsi aktual SDK HTTP terkait proxy, redirect, header Host, cookie, dan reuse autentikasi. Periksa metode autentikasi PostgreSQL dan konfirmasi TLS yang dinegosiasikan melalui `pg_stat_ssl`, selain mode SSL di konfigurasi. Verifikasi Cloudinary TLS dengan kredensial staging terbatas dan cek akses foto yang akan dipublikasikan saat diizinkan. Catat keputusan pemilik untuk risiko residual, penanggung jawab, tenggat, dan pemicu peninjauan ulang.
+- Backlog QA mencakup notebook referensi asli yang belum tersedia, portabilitas suite PostgreSQL karena konfigurasi dan trigger fixture khusus SQLite, serta dua ERROR Phase 4B pada skenario 100 dan 1.000 UMKM yang penyebabnya belum terverifikasi. Phase 5A lulus 81 tes dan 961 assertion memakai adaptasi fixture pada salinan sementara. Hasil paritas membandingkan partisi dengan fixture repository.
 
 ### Pemindahan data ke PostgreSQL Railway
 

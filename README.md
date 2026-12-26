@@ -130,6 +130,14 @@ Setelah tabel pengguna tersedia, jalankan `php artisan admin:provision` dari ter
 
 ## Pengujian dan status
 
+### Pemindahan data ke PostgreSQL Railway
+
+1. Sebelum cutover, jeda penulisan UMKM, unggahan, dan clustering. Pastikan antrean sudah ditangani. Verifikasi identitas PostgreSQL lokal, lalu ambil backup format custom dengan `pg_dump --format=custom`. Salin disk `storage/app/public` pada periode yang sama. Simpan dump, salinan file, dan manifest SHA-256 di lokasi privat di luar repo. Verifikasi hash sebelum transfer dan uji `pg_restore --exit-on-error --single-transaction` pada PostgreSQL terisolasi.
+2. Pertahankan backup asli sebagai titik pemulihan. Siapkan dump transfer dari salinan terverifikasi. Kecualikan isi tabel sesi, cache, dan lock cache dengan `--exclude-table-data` sambil mempertahankan skemanya. Tinjau antrean, akun demo, dan record pengujian sebelum mengecualikan atau menghapus data apa pun. Periksa relasi pengguna dengan riwayat clustering sebelum menonaktifkan akun.
+3. Setelah cutover disetujui, pastikan target Railway kosong, versinya kompatibel, dan identitas databasenya benar. Pindahkan dump melalui koneksi privat atau tunnel resmi dengan TLS. Pulihkan menggunakan `pg_restore --exit-on-error --single-transaction --no-owner --no-privileges`. Periksa migration status sebelum menjalankan migration pending melalui prosedur pre-deploy. Gunakan provisioning admin interaktif untuk akun pengelola yang diperlukan dengan kredensial tersendiri.
+4. Cocokkan jumlah baris domain, foreign key, nilai sequence, metadata galeri, foto utama, serta run dan assignment clustering. Pindahkan foto lokal yang masih direferensikan ke storage persisten dan verifikasi URL. Untuk foto Cloudinary, pertahankan `public_id` dan `secure_url`. Uji akses HTTPS di staging sebelum membuka layanan publik. Jalankan smoke test beranda, katalog, profil, peta, dan login admin sebelum mengaktifkan penulisan.
+5. Jika validasi gagal, pertahankan jeda penulisan dan alihkan kembali ke sumber yang masih utuh. Jika target sudah menerima perubahan, ambil backup target dan rekonsiliasi transaksi baru sebelum rollback. Uji pemulihan database dan storage sebagai satu pasangan serta pertahankan aset Cloudinary.
+
 ### Risiko keamanan image Bookworm
 
 Image runtime menghapus compiler, alat paket pengembangan, dan header kernel setelah dependensi layanan terpasang. Kompilasi ekstensi PHP tetap di build stage. Library C++ dan OpenMP dipertahankan untuk wheel Python. Pemindaian Trivy 0.77.0 memakai database 26 Desember 2026 yang sama untuk kedua image. Jumlah paket Debian turun dari 194 menjadi 141, temuan Critical per paket dari 6 menjadi 3, dan High dari 241 menjadi 108. CVE unik per tingkat turun dari 6 menjadi 3 dan dari 170 menjadi 44. Penghapusan mengecilkan filesystem runtime, sedangkan layer dasar yang diwarisi masih memuat data paket asli.

@@ -27,7 +27,7 @@ FROM debian:bookworm-slim AS python-dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates python3-venv \
     && rm -rf /var/lib/apt/lists/*
 COPY scripts/requirements.txt /tmp/requirements.txt
-RUN python3 -m venv /opt/venv \
+RUN python3 -m venv --copies /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: -r /tmp/requirements.txt \
     && /opt/venv/bin/pip check \
     && /opt/venv/bin/python -c "from kmodes.kmodes import KModes"

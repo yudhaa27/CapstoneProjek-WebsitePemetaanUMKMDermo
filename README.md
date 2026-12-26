@@ -39,6 +39,12 @@ Gambar utama beranda menggunakan `public/images/hero-batik-dermo.webp` dengan ke
 
 Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipakai server, aktifkan `extension=curl` untuk resolver tautan pendek. Di Windows, jalankan PHP dengan `SystemRoot` tersedia pada lingkungan proses. Laravel meneruskan variabel tersebut ke Python meskipun `variables_order=GPCS`. Mulai ulang server dan verifikasi cURL dengan `php --ri curl`. Untuk PHP built-in server dengan cURL yang belum aktif di konfigurasi, gunakan `php -d extension=curl -S 127.0.0.1:8000 -t public`.
 
+### Dependency Python untuk container Linux
+
+Untuk development Windows, instal `scripts/requirements.txt` pada venv development. Image production memakai `scripts/requirements-linux-py311.lock` yang mengunci seluruh graph runtime untuk Linux x86_64 dan Python 3.11. Build memakai wheel saja dan menjalankan `pip check` sebelum mengeluarkan pip dari venv runtime. Setuptools juga dikeluarkan karena tidak dibutuhkan oleh runtime.
+
+Untuk update, buat venv sementara pada Linux dengan versi Python yang sama. Instal `scripts/requirements.txt`, jalankan `pip check`, lalu tinjau versi langsung dan transitif dari `pip freeze`. Audit setiap versi melalui PyPI atau `pip-audit`, tinjau perubahan graph, dan perbarui pin di lock Linux. Jika versi langsung berubah, tinjau juga requirements Windows. Jalankan `docker build -t dermora:local-test .` dengan cache, verifikasi import dan versi dalam image, lalu jalankan ulang parity K-Modes k=3 terhadap fixture 20 UMKM di PostgreSQL testing. Lakukan update saat cost 23, partisi, dan distribusi 5/11/4 tetap sesuai referensi.
+
 ## Deploy setelah cleanup
 
 ### Smoke test dengan Docker Compose

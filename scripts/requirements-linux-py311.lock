@@ -1,0 +1,12 @@
+# Tested with CPython 3.11 on Linux x86_64.
+# Application dependencies.
+kmodes==0.12.2
+numpy==2.4.6
+
+# Transitive dependencies of kmodes, NumPy, and scikit-learn.
+cloudpickle==3.1.3
+joblib==1.6.0
+narwhals==2.31.0
+scikit-learn==1.9.1
+scipy==1.17.1
+threadpoolctl==3.8.0

@@ -26,10 +26,12 @@ RUN composer dump-autoload --no-dev --optimize --no-scripts && composer check-pl
 FROM debian:bookworm-slim AS python-dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates python3-venv \
     && rm -rf /var/lib/apt/lists/*
-COPY scripts/requirements.txt /tmp/requirements.txt
+COPY scripts/requirements-linux-py311.lock /tmp/requirements-linux-py311.lock
 RUN python3 -m venv --copies /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: -r /tmp/requirements.txt \
+    && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: --no-deps -r /tmp/requirements-linux-py311.lock \
+    && /opt/venv/bin/pip uninstall -y setuptools \
     && /opt/venv/bin/pip check \
+    && /opt/venv/bin/pip uninstall -y pip \
     && /opt/venv/bin/python -c "from kmodes.kmodes import KModes"
 
 FROM php-base AS runtime

@@ -1,0 +1,51 @@
+name: dermora-smoke
+
+services:
+  app:
+    image: dermora:local-test
+    pull_policy: never
+    ports:
+      - "127.0.0.1:8183:8183"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:8183
+      APP_KEY: ${DERMORA_SMOKE_APP_KEY:?Set a dedicated test APP_KEY}
+      PORT: "8183"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: dermora_smoke
+      DB_USERNAME: dermora_smoke
+      DB_PASSWORD: ${DERMORA_SMOKE_DB_PASSWORD:?Set a dedicated test database password}
+      DB_SSLMODE: disable
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      UMKM_PHOTO_PROVIDER: local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - photo-data:/app/storage/app/public
+
+  postgres:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: dermora_smoke
+      POSTGRES_USER: dermora_smoke
+      POSTGRES_PASSWORD: ${DERMORA_SMOKE_DB_PASSWORD:?Set a dedicated test database password}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "dermora_smoke", "-d", "dermora_smoke"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+networks:
+  default:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  photo-data:

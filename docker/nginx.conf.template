@@ -18,6 +18,11 @@ http {
     uwsgi_temp_path @RUNTIME_DIR@/uwsgi;
     scgi_temp_path @RUNTIME_DIR@/scgi;
 
+    map $host $dermora_fastcgi_host {
+        default $host;
+        127.0.0.1 "$host:$server_port";
+    }
+
     server {
         listen 0.0.0.0:@PORT@;
         server_name _;
@@ -30,7 +35,8 @@ http {
         }
 
         location = /index.php {
-            include /etc/nginx/fastcgi_params;
+            include @RUNTIME_DIR@/fastcgi_params;
+            fastcgi_param HTTP_HOST $dermora_fastcgi_host;
             fastcgi_param SCRIPT_FILENAME /app/public/index.php;
             fastcgi_param HTTP_PROXY "";
             fastcgi_pass 127.0.0.1:9000;

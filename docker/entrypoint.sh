@@ -36,6 +36,9 @@ nginx_timeout=$((fpm_timeout + 5))
 
 DERMORA_RUNTIME_DIR=$(mktemp -d)
 export DERMORA_RUNTIME_DIR
+# Supply our own normalized HTTP_HOST after the distribution's FastCGI parameters.
+sed '/^[[:space:]]*fastcgi_param[[:space:]]\+HTTP_HOST[[:space:]]/d' \
+    /etc/nginx/fastcgi_params > "$DERMORA_RUNTIME_DIR/fastcgi_params"
 sed -e "s|@PORT@|$port|g" -e "s|@NGINX_TIMEOUT@|$nginx_timeout|g" \
     -e "s|@RUNTIME_DIR@|$DERMORA_RUNTIME_DIR|g" \
     /app/docker/nginx.conf.template > "$DERMORA_RUNTIME_DIR/nginx.conf"

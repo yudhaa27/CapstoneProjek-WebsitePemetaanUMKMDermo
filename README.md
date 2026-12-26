@@ -41,6 +41,34 @@ Gunakan `php --ini` untuk memeriksa berkas konfigurasi. Pada `php.ini` yang dipa
 
 ## Deploy setelah cleanup
 
+### Smoke test dengan Docker Compose
+
+Mulai dari image lokal `dermora:local-test`. Buat file env khusus tes di luar repositori dengan dua nilai acak. Gunakan file yang sama saat restart agar sesi dan volume PostgreSQL tetap dapat digunakan.
+
+```powershell
+$smokeEnv = Join-Path $env:USERPROFILE 'DERMORA-Smoke/compose-smoke.env'
+New-Item -ItemType Directory -Path (Split-Path $smokeEnv) -Force | Out-Null
+if (!(Test-Path -LiteralPath $smokeEnv)) {
+    @(
+        'DERMORA_SMOKE_APP_KEY=base64:' + [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+        'DERMORA_SMOKE_DB_PASSWORD=' + [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+    ) | Set-Content -LiteralPath $smokeEnv
+}
+docker compose --env-file $smokeEnv up -d --no-build --wait
+docker compose --env-file $smokeEnv exec app php artisan migrate --force
+docker compose --env-file $smokeEnv exec app php artisan admin:provision
+```
+
+Buka `http://127.0.0.1:8183`. PostgreSQL 16 hanya dapat dijangkau pada jaringan Compose. Profil ini memakai HTTP loopback, disk foto lokal, dan volume bernama milik project `dermora-smoke`.
+
+```powershell
+docker compose --env-file $smokeEnv stop --timeout 35
+docker compose --env-file $smokeEnv up -d --no-build --wait
+docker compose --env-file $smokeEnv down
+# Hapus juga database dan foto testing jika fixture sudah tidak diperlukan.
+docker compose --env-file $smokeEnv down --volumes
+```
+
 ### Fondasi penyimpanan foto UMKM
 
 Periksa foto lama dengan `php artisan umkm:photos-migrate-cloudinary`. Dry-run membaca database dan memeriksa file gambar lokal. Untuk eksekusi setelah backup diverifikasi, gunakan `php artisan umkm:photos-migrate-cloudinary --execute` dengan kredensial yang dapat mengunggah dan membaca metadata aset. Gunakan satu proses, pertahankan `APP_KEY` selama retry, dan hentikan perubahan foto sampai migrasi selesai. Foto lama diproses independen. Exit code gagal berarti sebagian foto mungkin sudah berhasil dimigrasi.

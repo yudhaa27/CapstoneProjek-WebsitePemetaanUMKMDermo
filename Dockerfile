@@ -38,6 +38,9 @@ FROM php-base AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl libpq5 nginx python3 supervisor \
     && rm -rf /var/lib/apt/lists/*
+# Keep native runtime libraries used by the Python wheels out of autoremove.
+RUN apt-mark manual libgomp1 libstdc++6 \
+    && apt-get purge -y --auto-remove $PHPIZE_DEPS libc6-dev linux-libc-dev
 WORKDIR /app
 COPY --from=php-extensions /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=php-extensions /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/

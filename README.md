@@ -130,6 +130,16 @@ Setelah tabel pengguna tersedia, jalankan `php artisan admin:provision` dari ter
 
 ## Pengujian dan status
 
+### Risiko keamanan image Bookworm
+
+Image runtime menghapus compiler, alat paket pengembangan, dan header kernel setelah dependensi layanan terpasang. Kompilasi ekstensi PHP tetap di build stage. Library C++ dan OpenMP dipertahankan untuk wheel Python. Pemindaian Trivy 0.77.0 memakai database 26 Desember 2026 yang sama untuk kedua image. Jumlah paket Debian turun dari 194 menjadi 141, temuan Critical per paket dari 6 menjadi 3, dan High dari 241 menjadi 108. CVE unik per tingkat turun dari 6 menjadi 3 dan dari 170 menjadi 44. Penghapusan mengecilkan filesystem runtime, sedangkan layer dasar yang diwarisi masih memuat data paket asli.
+
+- PHP-FPM memuat libxml2, libcurl, dan SQLite. Audit source aplikasi tidak menemukan jalur yang memproses XML dari pengguna. Unggahan foto memakai validasi tipe gambar yang sudah ada. K-Modes bertukar JSON dengan PHP. PostgreSQL adalah database deployment. Temuan SQLite memerlukan jalur SQLite, dan temuan zlib CVE-2023-45853 merujuk pada MiniZip yang tidak dibangun oleh paket zlib Bookworm. [Debian libxml2](https://security-tracker.debian.org/tracker/source-package/libxml2) · [Debian SQLite](https://security-tracker.debian.org/tracker/CVE-2025-7458) · [Debian MiniZip](https://security-tracker.debian.org/tracker/CVE-2023-45853)
+- Resolver Google Maps memakai allowlist HTTPS, validasi alamat IP publik, pengikatan DNS ke IP yang diperiksa, dan validasi ulang setiap redirect. Permintaan pengecekan URL foto Cloudinary menggunakan HTTPS dan mematikan redirect otomatis. Kedua jalur mempertahankan verifikasi TLS. Temuan curl/libcurl berkaitan dengan kondisi seperti SFTP/SCP, STARTTLS, Host kustom, proxy, atau penggunaan kembali koneksi. Penggunaan kembali koneksi tetap perlu ditinjau sebagai risiko library, terutama pada klien SDK. [Debian curl](https://security-tracker.debian.org/tracker/source-package/curl)
+- Temuan lain mencakup Kerberos/GSSAPI, LDAP, pustaka sistem, dan Expat Python. Aplikasi tidak menjalankan KDC, kadmind, atau systemd-homed. Risiko masih bergantung pada fitur yang digunakan dan konfigurasi deployment. Scanner belum mencatat versi perbaikan Bookworm untuk Critical/High yang tersisa.
+
+Phase 5 menunggu peninjauan dan persetujuan risiko residual. Jika diterima, catat pemilik risiko, tanggal peninjauan ulang, dan pemicu rebuild setelah Debian menyediakan patch. Trixie tetap backlog karena CVE libxml2 masih ada dan perpindahan memerlukan validasi lock Python 3.13, parity K-Modes, PostgreSQL SSL, dan Cloudinary TLS.
+
 ### Benchmark K-Modes di Docker
 
 Phase 4B memakai image terkunci, PostgreSQL testing terpisah, 512 MiB RAM, 1 vCPU, dan dua worker PHP-FPM. Fixture sintetis deterministik memilih nilai dari lima daftar kategori aplikasi melalui hash indeks baris dan nama atribut. Setiap skenario memakai container aplikasi baru agar `memory.peak` dari cgroup tidak terbawa.

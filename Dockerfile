@@ -27,11 +27,11 @@ FROM debian:bookworm-slim AS python-dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates python3-venv \
     && rm -rf /var/lib/apt/lists/*
 COPY scripts/requirements-linux-py311.lock /tmp/requirements-linux-py311.lock
-RUN python3 -m venv --copies /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: --no-deps -r /tmp/requirements-linux-py311.lock \
-    && /opt/venv/bin/pip uninstall -y setuptools \
-    && /opt/venv/bin/pip check \
-    && /opt/venv/bin/pip uninstall -y pip \
+ADD --checksum=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13 https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl /tmp/pip-26.3-py3-none-any.whl
+# Run the verified wheel directly so the venv never installs bootstrap tools.
+RUN python3 -m venv --copies --without-pip /opt/venv \
+    && PYTHONPATH=/tmp/pip-26.3-py3-none-any.whl /opt/venv/bin/python -m pip --disable-pip-version-check install --no-cache-dir --only-binary=:all: --no-deps -r /tmp/requirements-linux-py311.lock \
+    && PYTHONPATH=/tmp/pip-26.3-py3-none-any.whl /opt/venv/bin/python -m pip --disable-pip-version-check check \
     && /opt/venv/bin/python -c "from kmodes.kmodes import KModes"
 
 FROM php-base AS runtime
